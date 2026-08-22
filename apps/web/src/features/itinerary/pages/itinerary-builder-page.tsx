@@ -14,6 +14,7 @@ import {
   useUpdatePlannedActivity,
   useDeletePlannedActivity,
   useReorderPlannedActivities,
+  useGenerateAiSuggestions,
 } from "../hooks/use-itinerary";
 import { useUpdateTrip } from "../../trips/hooks/use-trips";
 import { ItineraryHeader } from "../components/itinerary-header";
@@ -82,6 +83,7 @@ export function ItineraryBuilderPage() {
     tripId,
     activeStopId,
   );
+  const generateAiMutation = useGenerateAiSuggestions(tripId);
 
   if (isLoading) {
     return (
@@ -201,9 +203,7 @@ export function ItineraryBuilderPage() {
         onOpenAddStop={() => setIsCityDrawerOpen(true)}
         onEditTrip={() => setIsTripEditModalOpen(true)}
         onOpenAiSuggestions={() => {
-          toast.success("AI travel assistant suggestions ready!", {
-            icon: "🤖",
-          });
+          generateAiMutation.mutate({ pace: "moderate" });
         }}
         onOpenShareModal={() => {
           toast.success("Share link copied to clipboard!");

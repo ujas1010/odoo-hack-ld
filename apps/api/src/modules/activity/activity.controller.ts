@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { ActivityListQuery } from "@template/shared";
+import { activityListQuerySchema } from "./activity.schema.js";
 import { asyncHandler } from "../../lib/async-handler.js";
 import { sendOk } from "../../lib/response.js";
 import { AppError } from "../../middleware/error-handler.js";
@@ -12,9 +12,8 @@ import {
 
 export const listActivitiesHandler = asyncHandler(
   async (req: Request, res: Response) => {
-    const result = await listActivitiesService(
-      req.query as unknown as ActivityListQuery,
-    );
+    const query = activityListQuerySchema.parse(req.query);
+    const result = await listActivitiesService(query);
     return sendOk(res, result);
   },
 );

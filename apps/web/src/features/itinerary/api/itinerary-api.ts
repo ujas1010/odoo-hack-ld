@@ -114,3 +114,15 @@ export async function reorderPlannedActivities(
     items,
   });
 }
+
+// ─── AI Suggestions Generator ───────────────────────────────────────────────
+export async function generateAiSuggestions(
+  tripId: string,
+  payload?: { interests?: string[]; pace?: "relaxed" | "moderate" | "packed" },
+): Promise<{ message: string; suggestions: unknown[] }> {
+  const { data } = await apiClient.post(
+    `/trips/${tripId}/ai-suggestions`,
+    payload ?? {},
+  );
+  return data.data;
+}

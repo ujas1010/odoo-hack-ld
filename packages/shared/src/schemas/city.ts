@@ -26,6 +26,7 @@ export const cityResponseSchema = z.object({
     .optional(),
 });
 
-export type CityListQuery = z.infer<typeof cityListQuerySchema>;
+export type CityListQuery = z.input<typeof cityListQuerySchema>;
+export type CityListOutputQuery = z.output<typeof cityListQuerySchema>;
 export type CityListInput = z.input<typeof cityListQuerySchema>;
 export type CityResponse = z.infer<typeof cityResponseSchema>;

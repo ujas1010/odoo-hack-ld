@@ -17,6 +17,7 @@ import {
   updatePlannedActivity,
   deletePlannedActivity,
   reorderPlannedActivities,
+  generateAiSuggestions,
 } from "../api/itinerary-api";
 
 export const ITINERARY_KEYS = {
@@ -186,6 +187,24 @@ export function useReorderPlannedActivities(tripId: string, stopId: string) {
     },
     onError: (err: unknown) => {
       toast.error(getErrorMessage(err, "Failed to reorder activities."));
+    },
+  });
+}
+
+export function useGenerateAiSuggestions(tripId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload?: {
+      interests?: string[];
+      pace?: "relaxed" | "moderate" | "packed";
+    }) => generateAiSuggestions(tripId, payload),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.full(tripId) });
+      toast.success(data.message || "Smart activity suggestions generated!");
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err, "Failed to generate suggestions."));
     },
   });
 }

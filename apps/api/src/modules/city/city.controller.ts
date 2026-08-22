@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { CityListQuery } from "@template/shared";
+import { cityListQuerySchema } from "./city.schema.js";
 import { asyncHandler } from "../../lib/async-handler.js";
 import { sendOk } from "../../lib/response.js";
 import { AppError } from "../../middleware/error-handler.js";
@@ -8,9 +8,8 @@ import { getCityByIdService, listCitiesService } from "./city.service.js";
 
 export const listCitiesHandler = asyncHandler(
   async (req: Request, res: Response) => {
-    const result = await listCitiesService(
-      req.query as unknown as CityListQuery,
-    );
+    const query = cityListQuerySchema.parse(req.query);
+    const result = await listCitiesService(query);
     return sendOk(res, result);
   },
 );
