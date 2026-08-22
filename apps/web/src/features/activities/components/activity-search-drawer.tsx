@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useActivities, useActivityCategories } from "../hooks/use-activities";
 import toast from "react-hot-toast";
+import { formatINR } from "@/lib/format";
 
 interface ActivitySearchDrawerProps {
   isOpen: boolean;
@@ -295,7 +296,7 @@ export function ActivitySearchDrawer({
                         <span />
                       )}
                       <span className="font-bold text-secondary text-xs">
-                        ${Number(act.estimatedCost).toFixed(2)}
+                        {formatINR(act.estimatedCost)}
                       </span>
                     </div>
                   </div>

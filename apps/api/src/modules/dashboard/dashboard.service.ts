@@ -113,7 +113,11 @@ export async function getDashboardSummaryService(
       {
         id: "budget",
         label: "Estimated Budget",
-        value: `$${totalBudget.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`,
+        value: totalBudget.toLocaleString("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 0,
+        }),
         trend: "Calculated across activities & expenses",
         tone: "success" as const,
       },

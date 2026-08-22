@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { BudgetSummary } from "@template/shared";
 import { Badge } from "@/components/ui/badge";
+import { formatINR } from "@/lib/format";
 
 interface BudgetCounterProps {
   budget: BudgetSummary;
@@ -139,7 +140,7 @@ export function BudgetCounter({
         <div className="space-y-1.5 pt-1">
           <div className="flex items-center justify-between text-xs font-semibold">
             <span className="text-muted-foreground">
-              ${totalCost.toFixed(2)} of ${targetBudget.toFixed(2)} budget
+              {formatINR(totalCost)} of {formatINR(targetBudget)} budget
             </span>
             <span
               className={`font-bold ${

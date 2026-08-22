@@ -19,6 +19,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useFullItinerary } from "../hooks/use-itinerary";
 import { ItineraryHeader } from "../components/itinerary-header";
 import { webRoutes } from "@/config/routes";
+import { formatINR } from "@/lib/format";
 
 export function TripTimelinePage() {
   const { id: tripId } = useParams<{ id: string }>();
@@ -101,7 +102,7 @@ export function TripTimelinePage() {
               Activities Total
             </span>
             <span className="text-sm font-extrabold text-foreground">
-              ${(budget.byCategory?.activities || 0).toLocaleString()}
+              {formatINR(budget.byCategory?.activities || 0)}
             </span>
           </div>
           <div className="h-8 w-px bg-border/60" />
@@ -110,7 +111,7 @@ export function TripTimelinePage() {
               Estimated Spend
             </span>
             <span className="text-sm font-extrabold text-primary">
-              ${budget.total.toLocaleString()}
+              {formatINR(budget.total)}
             </span>
           </div>
         </div>
@@ -148,7 +149,7 @@ export function TripTimelinePage() {
                   {day.activities.length === 1 ? "activity" : "activities"}
                 </span>
                 <span className="text-xs font-bold text-success bg-success-light/15 px-2.5 py-1 rounded-xl">
-                  ${day.totalDayCost.toLocaleString()}
+                  {formatINR(day.totalDayCost)}
                 </span>
               </div>
             </div>

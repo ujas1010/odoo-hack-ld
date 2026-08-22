@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { ItineraryDayActivity } from "@template/shared";
 import { Badge } from "@/components/ui/badge";
+import { formatINR } from "@/lib/format";
 
 interface PlannedActivityCardProps {
   activity: ItineraryDayActivity;
@@ -133,7 +134,7 @@ export function PlannedActivityCard({
             )}
             <span>•</span>
             <span className="font-semibold text-primary">
-              Cost: ${Number(activity.cost).toFixed(2)}
+              Cost: {formatINR(activity.cost)}
             </span>
           </div>
 

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useDashboardSummary } from "@/features/dashboard/hooks/use-dashboard-summary";
+import { formatINR } from "@/lib/format";
 
 interface NotificationItem {
   id: string;
@@ -61,7 +62,7 @@ export function NotificationPopover() {
       title: "Live Budget Tracking",
       message:
         totalBudget > 0
-          ? `Current active investment across all trips: $${totalBudget.toLocaleString()}.`
+          ? `Current active investment across all trips: ${formatINR(totalBudget)}.`
           : "Log your flight, hotel, and dining receipts to keep expenses optimized.",
       time: "1h ago",
       read: false,

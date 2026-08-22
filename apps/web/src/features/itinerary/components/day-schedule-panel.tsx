@@ -14,6 +14,7 @@ import type {
 } from "@template/shared";
 import { Button } from "@/components/ui/button";
 import { PlannedActivityCard } from "./planned-activity-card";
+import { formatINR } from "@/lib/format";
 
 type ItineraryStop = FullItineraryResponse["stops"][number];
 
@@ -307,7 +308,7 @@ export function DaySchedulePanel({
                         Day Total
                       </span>
                       <p className="text-sm font-black text-foreground">
-                        ${Number(day.totalDayCost).toFixed(2)}
+                        {formatINR(day.totalDayCost)}
                       </p>
                     </div>
 

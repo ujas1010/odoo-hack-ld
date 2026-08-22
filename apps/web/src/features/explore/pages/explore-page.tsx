@@ -27,6 +27,7 @@ import type {
   TripResponse,
 } from "@template/shared";
 import toast from "react-hot-toast";
+import { costTier } from "@/lib/format";
 
 const REGION_FILTERS = [
   "All",
@@ -235,7 +236,7 @@ export function ExplorePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCities.map((city) => {
             const isSaved = savedDestinations.includes(city.id);
-            const costLevel = "$".repeat(city.costIndex ?? 2);
+            const costLevel = costTier(city.costIndex);
 
             return (
               <Card

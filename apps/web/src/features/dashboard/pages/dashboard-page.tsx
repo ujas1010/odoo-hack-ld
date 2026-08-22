@@ -19,6 +19,7 @@ import { TripFormModal } from "@/features/trips/components/trip-form-modal";
 import { useCreateTrip } from "@/features/trips/hooks/use-trips";
 import type { CreateTripInput, TripResponse } from "@template/shared";
 import toast from "react-hot-toast";
+import { formatINR } from "@/lib/format";
 
 export function DashboardPage() {
   const { data, isPending, isError, error, isFetching, refetch } =
@@ -304,7 +305,7 @@ export function DashboardPage() {
                 Tracked Budget
               </p>
               <p className="text-3xl font-extrabold text-success">
-                ${(stats?.totalBudget ?? 0).toLocaleString()}
+                {formatINR(stats?.totalBudget ?? 0)}
               </p>
             </Card>
           </>

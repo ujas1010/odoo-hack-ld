@@ -2,6 +2,7 @@ import { CheckCircle } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { BudgetSummary } from "@template/shared";
+import { formatINR } from "@/lib/format";
 
 interface BudgetSummaryCardProps {
   budget: BudgetSummary;
@@ -20,7 +21,7 @@ export function BudgetSummaryCard({ budget }: BudgetSummaryCardProps) {
             Total Trip Investment
           </span>
           <h3 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight mt-0.5">
-            ${budget.total.toLocaleString()}
+            {formatINR(budget.total)}
           </h3>
         </div>
 
@@ -30,7 +31,7 @@ export function BudgetSummaryCard({ budget }: BudgetSummaryCardProps) {
               Target Budget
             </span>
             <span className="text-lg font-bold text-foreground">
-              ${budget.budgetTarget.toLocaleString()}
+              {formatINR(budget.budgetTarget)}
             </span>
             <Badge
               tone={budget.overBudget ? "warning" : "success"}
@@ -73,7 +74,7 @@ export function BudgetSummaryCard({ budget }: BudgetSummaryCardProps) {
             Daily Average
           </span>
           <p className="text-xl font-bold text-foreground">
-            ${Math.round(budget.perDayAverage).toLocaleString()}/day
+            {formatINR(Math.round(budget.perDayAverage))}/day
           </p>
           <span className="text-[10px] text-muted-foreground">
             {budget.durationDays} total days
@@ -85,7 +86,7 @@ export function BudgetSummaryCard({ budget }: BudgetSummaryCardProps) {
             Planned Activities
           </span>
           <p className="text-xl font-bold text-primary">
-            ${budget.plannedActivitiesCost.toLocaleString()}
+            {formatINR(budget.plannedActivitiesCost)}
           </p>
           <span className="text-[10px] text-muted-foreground">
             From itinerary schedule
@@ -97,7 +98,7 @@ export function BudgetSummaryCard({ budget }: BudgetSummaryCardProps) {
             Logged Expenses
           </span>
           <p className="text-xl font-bold text-secondary">
-            ${budget.manualExpensesCost.toLocaleString()}
+            {formatINR(budget.manualExpensesCost)}
           </p>
           <span className="text-[10px] text-muted-foreground">
             {budget.expensesCount} receipts

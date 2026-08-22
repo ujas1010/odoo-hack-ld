@@ -17,6 +17,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useCities } from "../hooks/use-cities";
 import { CityDetailModal } from "./city-detail-modal";
 import toast from "react-hot-toast";
+import { costTier } from "@/lib/format";
 
 interface CitySearchDrawerProps {
   isOpen: boolean;
@@ -264,7 +265,7 @@ export function CitySearchDrawer({
                             tone="neutral"
                             className="text-[10px] px-1.5 py-0 font-bold"
                           >
-                            {"$".repeat(city.costIndex ?? 2)}
+                            {costTier(city.costIndex)}
                           </Badge>
                           <span className="text-[11px] text-amber-500 font-semibold">
                             ★ {(city.popularity ?? 4.5).toFixed(1)}

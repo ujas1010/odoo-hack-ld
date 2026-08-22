@@ -13,6 +13,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useFullItinerary } from "../hooks/use-itinerary";
 import { ItineraryHeader } from "../components/itinerary-header";
 import { webRoutes } from "@/config/routes";
+import { formatINR } from "@/lib/format";
 
 export function TripCalendarPage() {
   const { id: tripId } = useParams<{ id: string }>();
@@ -72,7 +73,7 @@ export function TripCalendarPage() {
           <span className="text-xs font-semibold text-muted-foreground">
             Total Budget:{" "}
             <strong className="text-primary font-bold">
-              ${budget.total.toLocaleString()}
+              {formatINR(budget.total)}
             </strong>
           </span>
           <Link to={`/app/trips/${tripId}/builder`}>
@@ -128,7 +129,7 @@ export function TripCalendarPage() {
                         </span>
                       </div>
                       <span className="text-[11px] font-black text-success shrink-0">
-                        ${Number(act.cost).toLocaleString()}
+                        {formatINR(act.cost)}
                       </span>
                     </div>
                   ))}
@@ -147,7 +148,7 @@ export function TripCalendarPage() {
             <div className="pt-2.5 border-t border-border/40 flex items-center justify-between text-[11px] text-muted-foreground">
               <span>{day.activities.length} planned</span>
               <span className="font-extrabold text-foreground">
-                ${day.totalDayCost.toLocaleString()}
+                {formatINR(day.totalDayCost)}
               </span>
             </div>
           </Card>

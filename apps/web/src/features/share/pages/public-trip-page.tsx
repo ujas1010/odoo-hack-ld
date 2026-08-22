@@ -18,6 +18,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { usePublicTrip, useDuplicatePublicTrip } from "../hooks/use-share";
 import { useAuthStore } from "@/stores/auth-store";
 import { webRoutes } from "@/config/routes";
+import { formatINR } from "@/lib/format";
 
 export function PublicTripPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -279,7 +280,7 @@ export function PublicTripPage() {
                             </span>
                           )}
                           <span className="text-xs font-black text-success">
-                            ${Number(act.cost).toLocaleString()}
+                            {formatINR(act.cost)}
                           </span>
                         </div>
                       </div>

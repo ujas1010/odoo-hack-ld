@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useCity } from "../hooks/use-cities";
+import { costTier, formatINR } from "@/lib/format";
 
 interface CityDetailModalProps {
   cityId: string | null;
@@ -21,14 +22,7 @@ export function CityDetailModal({
 
   if (!isOpen || !cityId) return null;
 
-  const costLevel =
-    (city?.costIndex ?? 3) > 4
-      ? "$$$$"
-      : (city?.costIndex ?? 3) > 3
-        ? "$$$"
-        : (city?.costIndex ?? 3) > 2
-          ? "$$"
-          : "$";
+  const costLevel = costTier(city?.costIndex);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in">
@@ -175,7 +169,7 @@ export function CityDetailModal({
                               </span>
                             )}
                             <span className="font-semibold text-primary">
-                              ${Number(act.estimatedCost).toFixed(2)}
+                              {formatINR(act.estimatedCost)}
                             </span>
                           </div>
                         </div>

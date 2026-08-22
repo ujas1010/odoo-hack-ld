@@ -11,6 +11,7 @@ import {
 import type { FullItineraryResponse } from "@template/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { costTier } from "@/lib/format";
 
 type ItineraryStop = FullItineraryResponse["stops"][number];
 
@@ -127,7 +128,7 @@ export function StopItem({
               {stop.activitiesCount === 1 ? "Activity" : "Activities"}
             </span>
             <span>•</span>
-            <span>Cost: {"$".repeat(stop.city.costIndex ?? 2)}</span>
+            <span>Cost: {costTier(stop.city.costIndex)}</span>
           </div>
         </div>
       </div>
