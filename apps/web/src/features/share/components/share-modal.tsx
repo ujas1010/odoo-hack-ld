@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Share2, Copy, Check, Lock, Globe, ExternalLink } from "lucide-react";
+import {
+  Share2,
+  Copy,
+  Check,
+  Lock,
+  Globe,
+  ExternalLink,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useGenerateShareLink, useRevokeShareLink } from "../hooks/use-share";
@@ -56,51 +64,51 @@ export function ShareModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <Card className="w-full max-w-md p-6 rounded-3xl space-y-6 shadow-2xl border border-border/80 bg-surface">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fade-in">
+      <Card className="w-full max-w-md p-6 rounded-2xl space-y-5 shadow-2xl border border-white/10 bg-[#1D2129]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border/50 pb-4">
+        <div className="flex items-center justify-between border-b border-white/5 pb-3.5">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Share2 className="size-5" />
+            <div className="flex size-9 items-center justify-center rounded-xl bg-[#FF6B3D]/10 text-[#FF6B3D]">
+              <Share2 className="size-4.5" />
             </div>
             <div>
-              <h3 className="font-bold text-lg text-foreground">
+              <h3 className="font-heading font-bold text-base text-[#F7F8FA]">
                 Share Itinerary
               </h3>
-              <p className="text-xs text-muted-foreground truncate max-w-[220px]">
+              <p className="text-xs text-[#A1A7B3] truncate max-w-[220px]">
                 {tripName}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full size-8 flex items-center justify-center text-muted-foreground hover:bg-surface-muted hover:text-foreground text-sm"
+            className="rounded-lg p-1.5 text-[#A1A7B3] hover:bg-white/5 hover:text-[#F7F8FA] cursor-pointer"
           >
-            ✕
+            <X className="size-4" />
           </button>
         </div>
 
         {/* Share Status Banner */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between p-3.5 rounded-2xl bg-surface-muted/40 border border-border/60">
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#13181F] border border-white/5">
             <div className="flex items-center gap-2.5">
               {shareSlug || isPublic ? (
-                <div className="flex size-8 items-center justify-center rounded-xl bg-success/15 text-success">
-                  <Globe className="size-4" />
+                <div className="flex size-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+                  <Globe className="size-3.5" />
                 </div>
               ) : (
-                <div className="flex size-8 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                  <Lock className="size-4" />
+                <div className="flex size-7 items-center justify-center rounded-lg bg-white/5 text-[#A1A7B3]">
+                  <Lock className="size-3.5" />
                 </div>
               )}
               <div>
-                <p className="text-xs font-bold text-foreground">
+                <p className="text-xs font-bold text-[#F7F8FA]">
                   {shareSlug || isPublic
                     ? "Public Sharing Active"
                     : "Private Trip"}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[11px] text-[#A1A7B3]">
                   {shareSlug || isPublic
                     ? "Anyone with the link can view and duplicate"
                     : "Only you can see this itinerary"}
@@ -114,7 +122,7 @@ export function ShareModal({
                 size="sm"
                 onClick={handleRevoke}
                 disabled={revokeLinkMutation.isPending}
-                className="text-xs text-danger hover:bg-danger/10 hover:text-danger"
+                className="text-xs text-rose-400 hover:bg-rose-500/10"
               >
                 {revokeLinkMutation.isPending ? "Revoking..." : "Make Private"}
               </Button>
@@ -123,7 +131,7 @@ export function ShareModal({
                 size="sm"
                 onClick={handleGenerate}
                 disabled={generateLinkMutation.isPending}
-                className="text-xs font-semibold"
+                className="text-xs font-bold"
               >
                 {generateLinkMutation.isPending
                   ? "Publishing..."
@@ -134,8 +142,8 @@ export function ShareModal({
 
           {/* Link Box */}
           {(shareSlug || isPublic) && (
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-muted-foreground">
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
                 Public Shareable Link
               </label>
               <div className="flex items-center gap-2">
@@ -143,16 +151,16 @@ export function ShareModal({
                   type="text"
                   readOnly
                   value={currentUrl}
-                  className="flex-1 rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-xs text-foreground select-all font-mono"
+                  className="flex-1 rounded-xl border border-white/10 bg-[#13181F] px-3 py-2 text-xs text-[#F7F8FA] select-all font-mono"
                 />
                 <Button
                   size="sm"
                   onClick={handleCopy}
-                  className="shrink-0 gap-1.5"
+                  className="shrink-0 gap-1.5 text-xs font-bold"
                 >
                   {copied ? (
                     <>
-                      <Check className="size-3.5 text-success" />
+                      <Check className="size-3.5 text-white" />
                       <span>Copied!</span>
                     </>
                   ) : (
@@ -164,12 +172,12 @@ export function ShareModal({
                 </Button>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-1">
+              <div className="flex items-center justify-end gap-2 pt-0.5">
                 <a
                   href={currentUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF6B3D] hover:underline"
                 >
                   <ExternalLink className="size-3" />
                   <span>Preview Public Page</span>
@@ -180,8 +188,13 @@ export function ShareModal({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-2 pt-2 border-t border-border/40">
-          <Button variant="outline" size="sm" onClick={onClose}>
+        <div className="flex justify-end gap-2 pt-2 border-t border-white/5">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onClose}
+            className="border-white/10 bg-[#13181F] text-xs"
+          >
             Done
           </Button>
         </div>

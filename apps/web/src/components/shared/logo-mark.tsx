@@ -4,16 +4,16 @@ import { cn } from "@/lib/cn";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-white shadow-lg shadow-primary/20">
-        <Compass className="size-6" />
+      <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF6B3D] via-[#FF6B38] to-[#FFC87A] text-white shadow-md shadow-[#FF6B3D]/30">
+        <Compass className="size-5" />
       </div>
-      <div>
-        <p className="text-lg font-extrabold tracking-tight text-foreground">
+      <div className="flex flex-col">
+        <span className="font-heading text-lg font-extrabold tracking-tight text-[#F7F8FA] leading-tight">
           GlobeTrotter
-        </p>
-        <p className="text-xs font-bold tracking-widest text-primary uppercase -mt-0.5">
-          Travel Planner
-        </p>
+        </span>
+        <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF6B3D]">
+          TRAVEL PLANNER
+        </span>
       </div>
     </div>
   );

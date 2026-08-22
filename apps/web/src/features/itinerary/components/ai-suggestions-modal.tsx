@@ -3,7 +3,6 @@ import {
   Sparkles,
   Bot,
   Clock,
-  DollarSign,
   Plus,
   Check,
   CheckCheck,
@@ -148,19 +147,19 @@ export function AiSuggestionsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-3xl rounded-3xl border border-white/20 bg-surface shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fade-in">
+      <div className="relative w-full max-w-3xl rounded-2xl border border-white/10 bg-[#1D2129] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header Banner */}
-        <div className="p-6 sm:p-7 bg-gradient-to-r from-primary/30 via-secondary/20 to-primary-light/20 border-b border-border/60 flex items-start justify-between gap-4 shrink-0">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/20 border border-primary/30 px-3 py-1 text-xs font-bold text-primary">
+        <div className="p-6 bg-[#13181F] border-b border-white/5 flex items-start justify-between gap-4 shrink-0">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FF6B3D]/15 border border-[#FF6B3D]/30 px-3 py-0.5 text-xs font-bold text-[#FF6B3D]">
               <Bot className="size-3.5" />
               <span>AI Itinerary Generator</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-foreground">
+            <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#F7F8FA]">
               Smart Activity Recommendations
             </h2>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-[#A1A7B3]">
               Curate and schedule personalized activities across your{" "}
               {stops.length} destination stops.
             </p>
@@ -169,19 +168,19 @@ export function AiSuggestionsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full size-8 flex items-center justify-center text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+            className="rounded-lg p-1.5 text-[#A1A7B3] hover:bg-white/5 hover:text-[#F7F8FA] cursor-pointer"
           >
             <X className="size-5" />
           </button>
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="p-6 sm:p-7 overflow-y-auto space-y-6 flex-1">
+        <div className="p-6 overflow-y-auto space-y-5 flex-1">
           {/* Configuration Form */}
-          <div className="space-y-5 rounded-2xl bg-surface-muted/30 p-4 sm:p-5 border border-border/50">
+          <div className="space-y-4 rounded-xl bg-[#13181F] p-4 sm:p-5 border border-white/5">
             {/* Travel Pace */}
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
                 1. Select Travel Pace
               </label>
               <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -190,17 +189,17 @@ export function AiSuggestionsModal({
                     key={p.id}
                     type="button"
                     onClick={() => setPace(p.id)}
-                    className={`p-3 rounded-2xl border text-left transition-all ${
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       pace === p.id
-                        ? "border-primary bg-primary/10 shadow-sm"
-                        : "border-border/60 bg-surface hover:bg-surface-muted"
+                        ? "border-[#FF6B3D] bg-[#FF6B3D]/10 shadow-xs"
+                        : "border-white/5 bg-[#1D2129] hover:bg-[#1D2129]/80"
                     }`}
                   >
                     <span className="text-lg">{p.emoji}</span>
-                    <p className="font-bold text-xs text-foreground mt-1">
+                    <p className="font-heading font-bold text-xs text-[#F7F8FA] mt-1">
                       {p.label}
                     </p>
-                    <p className="text-xs text-muted-foreground">{p.desc}</p>
+                    <p className="text-[11px] text-[#A1A7B3]">{p.desc}</p>
                   </button>
                 ))}
               </div>
@@ -208,10 +207,10 @@ export function AiSuggestionsModal({
 
             {/* Travel Interests */}
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
                 2. Select Interests & Experiences
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {INTEREST_TAGS.map((t) => {
                   const Icon = t.icon;
                   const isSelected = selectedInterests.includes(t.id);
@@ -220,10 +219,10 @@ export function AiSuggestionsModal({
                       key={t.id}
                       type="button"
                       onClick={() => toggleInterest(t.id)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-primary text-white shadow-xs"
-                          : "bg-surface border border-border/60 text-muted-foreground hover:text-foreground"
+                          ? "bg-[#FF6B3D] text-white shadow-xs"
+                          : "bg-[#1D2129] border border-white/5 text-[#A1A7B3] hover:text-[#F7F8FA]"
                       }`}
                     >
                       <Icon className="size-3.5" />
@@ -239,16 +238,16 @@ export function AiSuggestionsModal({
               <Button
                 onClick={handleGenerate}
                 disabled={generateMutation.isPending || stops.length === 0}
-                className="font-bold shadow-md shadow-primary/20"
+                className="font-bold shadow-xs text-xs"
               >
                 {generateMutation.isPending ? (
                   <>
-                    <Spinner size="sm" className="mr-2" />
+                    <Spinner size="sm" className="mr-1.5" />
                     <span>Analyzing Route & Generating...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="size-4 mr-1.5" />
+                    <Sparkles className="size-3.5 mr-1 text-[#0B0D10]" />
                     <span>Generate Recommendations</span>
                   </>
                 )}
@@ -258,13 +257,13 @@ export function AiSuggestionsModal({
 
           {/* Generated Suggestions Output */}
           {suggestions.length > 0 && (
-            <div className="space-y-4 pt-2">
+            <div className="space-y-3.5 pt-1">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-extrabold text-base text-foreground">
+                  <h3 className="font-heading font-bold text-sm text-[#F7F8FA]">
                     Generated Suggestions ({suggestions.length})
                   </h3>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[11px] text-[#A1A7B3]">
                     Review and add activities into your daily itinerary
                     schedule.
                   </p>
@@ -272,14 +271,14 @@ export function AiSuggestionsModal({
 
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant="secondary"
                   onClick={handleApplyAll}
                   disabled={
                     isApplyingAll || appliedIds.size === suggestions.length
                   }
-                  className="font-semibold text-xs"
+                  className="font-semibold text-xs border-white/10 bg-[#13181F]"
                 >
-                  <CheckCheck className="size-3.5 mr-1 text-primary" />
+                  <CheckCheck className="size-3.5 mr-1 text-[#FF6B3D]" />
                   <span>
                     {appliedIds.size === suggestions.length
                       ? "All Added"
@@ -296,59 +295,58 @@ export function AiSuggestionsModal({
                   return (
                     <Card
                       key={`${item.stopId}-${item.activityId}-${item.date}`}
-                      className={`p-4 rounded-2xl border transition-all space-y-3 flex flex-col justify-between ${
+                      className={`p-3.5 rounded-xl border transition-all space-y-2.5 flex flex-col justify-between ${
                         isAdded
-                          ? "border-success/40 bg-success-light/10"
-                          : "border-border/60 bg-surface hover:border-primary/40"
+                          ? "border-emerald-500/30 bg-emerald-500/5"
+                          : "border-white/5 bg-[#13181F] hover:border-[#FF6B3D]/30"
                       }`}
                     >
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <Badge
-                            tone="primary"
-                            className="text-xs uppercase font-bold"
+                            tone="coral"
+                            className="text-[10px] uppercase font-bold px-1.5 py-0"
                           >
                             {item.cityName} • {item.category}
                           </Badge>
-                          <span className="text-xs font-semibold text-muted-foreground">
+                          <span className="text-[11px] font-semibold text-[#A1A7B3]">
                             {item.date}
                           </span>
                         </div>
 
                         <div>
-                          <h4 className="font-bold text-sm text-foreground">
+                          <h4 className="font-heading font-bold text-xs text-[#F7F8FA]">
                             {item.activityName}
                           </h4>
                           {item.reason && (
-                            <p className="text-xs text-muted-foreground line-clamp-2 mt-1 italic">
+                            <p className="text-[11px] text-[#A1A7B3] line-clamp-2 mt-0.5 italic">
                               &quot;{item.reason}&quot;
                             </p>
                           )}
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="flex items-center gap-1 text-muted-foreground">
-                            <Clock className="size-3 text-primary" />
+                      <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 text-xs">
+                          <span className="flex items-center gap-1 text-[#A1A7B3] text-[11px]">
+                            <Clock className="size-3 text-[#FFC87A]" />
                             {item.startTime}
                           </span>
-                          <span className="flex items-center gap-0.5 font-bold text-success">
-                            <DollarSign className="size-3" />
-                            {item.estimatedCost}
+                          <span className="font-bold text-[#FF6B3D] text-[11px]">
+                            ${item.estimatedCost}
                           </span>
                         </div>
 
                         <Button
                           size="sm"
-                          variant={isAdded ? "outline" : "primary"}
+                          variant={isAdded ? "secondary" : "primary"}
                           onClick={() => handleApplySingle(item)}
                           disabled={isAdded || addActivityMutation.isPending}
                           className="h-7 px-2.5 text-xs font-semibold"
                         >
                           {isAdded ? (
                             <>
-                              <Check className="size-3 mr-1 text-success" />
+                              <Check className="size-3 mr-1 text-emerald-400" />
                               <span>Added</span>
                             </>
                           ) : (
@@ -368,8 +366,13 @@ export function AiSuggestionsModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-5 border-t border-border/60 bg-surface flex items-center justify-end gap-3 shrink-0">
-          <Button variant="outline" size="sm" onClick={onClose}>
+        <div className="p-3.5 border-t border-white/5 bg-[#13181F] flex items-center justify-end gap-2.5 shrink-0">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onClose}
+            className="border-white/10 bg-[#1D2129] text-xs"
+          >
             Done
           </Button>
         </div>

@@ -109,13 +109,13 @@ export function NotificationPopover() {
   const getIcon = (type: NotificationItem["type"]) => {
     switch (type) {
       case "countdown":
-        return <Calendar className="size-4 text-primary" />;
+        return <Calendar className="size-4 text-[#FF6B3D]" />;
       case "ai":
-        return <Sparkles className="size-4 text-secondary" />;
+        return <Sparkles className="size-4 text-[#FFC87A]" />;
       case "budget":
-        return <DollarSign className="size-4 text-success" />;
+        return <DollarSign className="size-4 text-emerald-400" />;
       case "share":
-        return <Share2 className="size-4 text-accent" />;
+        return <Share2 className="size-4 text-[#FF6B38]" />;
     }
   };
 
@@ -125,12 +125,12 @@ export function NotificationPopover() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative flex size-10 items-center justify-center rounded-xl border border-border/60 bg-surface hover:bg-surface-muted transition-colors text-foreground shadow-xs"
+        className="relative flex size-10 items-center justify-center rounded-xl border border-white/10 bg-[#13181F] hover:bg-[#1D2129] transition-colors text-[#F7F8FA] shadow-xs cursor-pointer"
         title="Notifications"
       >
-        <Bell className="size-5" />
+        <Bell className="size-5 text-[#A1A7B3]" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-xs font-black text-white shadow-sm ring-2 ring-background animate-pulse">
+          <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[#FF6B3D] text-[10px] font-black text-white shadow-sm ring-2 ring-[#0B0D10] animate-pulse">
             {unreadCount}
           </span>
         )}
@@ -138,11 +138,11 @@ export function NotificationPopover() {
 
       {/* Popover Menu Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-3xl border border-border/80 bg-surface p-4 shadow-2xl z-50 animate-fade-in space-y-3">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-white/10 bg-[#1D2129] p-4 shadow-2xl z-50 animate-fade-in space-y-3">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
+          <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
             <div className="flex items-center gap-2">
-              <h4 className="font-extrabold text-sm text-foreground">
+              <h4 className="font-heading font-bold text-sm text-[#F7F8FA]">
                 Travel Notifications
               </h4>
               {unreadCount > 0 && (
@@ -156,7 +156,7 @@ export function NotificationPopover() {
               <button
                 type="button"
                 onClick={markAllAsRead}
-                className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+                className="text-xs font-semibold text-[#FF6B3D] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <CheckCheck className="size-3" />
                 <span>Mark all read</span>
@@ -170,27 +170,27 @@ export function NotificationPopover() {
               <div
                 key={item.id}
                 onClick={() => markSingleAsRead(item.id)}
-                className={`p-3 rounded-2xl border transition-all text-left flex gap-3 ${
+                className={`p-3 rounded-xl border transition-all text-left flex gap-3 cursor-pointer ${
                   item.read
-                    ? "border-border/40 bg-surface-muted/20 opacity-80"
-                    : "border-primary/30 bg-primary/5"
+                    ? "border-white/5 bg-[#13181F]/40 opacity-75 hover:opacity-100"
+                    : "border-[#FF6B3D]/30 bg-[#FF6B3D]/5"
                 }`}
               >
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-surface border border-border/60 shadow-xs">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#13181F] border border-white/10 shadow-xs">
                   {getIcon(item.type)}
                 </div>
 
                 <div className="flex-1 min-w-0 space-y-0.5">
                   <div className="flex items-center justify-between gap-1">
-                    <h5 className="font-bold text-xs text-foreground truncate">
+                    <h5 className="font-semibold text-xs text-[#F7F8FA] truncate">
                       {item.title}
                     </h5>
-                    <span className="text-xs text-muted-foreground shrink-0">
+                    <span className="text-[11px] text-[#6E7480] shrink-0">
                       {item.time}
                     </span>
                   </div>
 
-                  <p className="text-xs text-muted-foreground leading-snug">
+                  <p className="text-xs text-[#A1A7B3] leading-snug">
                     {item.message}
                   </p>
 
@@ -199,7 +199,7 @@ export function NotificationPopover() {
                       <Link
                         to={item.link}
                         onClick={() => setIsOpen(false)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#FF6B3D] hover:underline"
                       >
                         <span>View Details</span>
                         <ExternalLink className="size-2.5" />
@@ -212,11 +212,11 @@ export function NotificationPopover() {
           </div>
 
           {/* Footer */}
-          <div className="pt-2 border-t border-border/40 text-center">
+          <div className="pt-2 border-t border-white/5 text-center">
             <Link
               to="/app/trips"
               onClick={() => setIsOpen(false)}
-              className="text-xs font-semibold text-muted-foreground hover:text-foreground"
+              className="text-xs font-semibold text-[#A1A7B3] hover:text-[#F7F8FA]"
             >
               Go to My Trips →
             </Link>

@@ -4,81 +4,126 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Color system inspired by datawars.io — deep slate-navy surfaces with an
- * indigo primary and violet secondary accent. Dark-first; the light theme is
- * a tuned counterpart.
+ * GlobeTrotter — Sunset Adventure Theme Design Tokens
+ * Cinematic, warm sunset tones on dark backdrop.
  */
 :root {
-  --background: #f4f6fb;
-  --foreground: #10131c;
-  --surface: #ffffff;
-  --surface-muted: #e6e9f2;
-  --muted-foreground: #5a6478;
-  --border: #d5dbe8;
-  --ring: #5479f7;
+  --background: #0b0d10;
+  --foreground: #f7f8fa;
+  --surface: #13181f;
+  --surface-muted: #1d2129;
+  --muted-foreground: #a1a7b3;
+  --text-muted: #6e7480;
+  --border: rgba(255, 107, 61, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --ring: #ff6b3d;
 
-  --primary-light: #829dff;
-  --primary: #5479f7;
-  --primary-dark: #3d5fe0;
+  --primary-light: #ffc87a;
+  --primary: #ff6b3d;
+  --primary-hover: #ff7a4a;
+  --primary-active: #e9572c;
+  --primary-dark: #e9572c;
 
-  --secondary-light: #c4b0f5;
-  --secondary: #9e77ed;
-  --secondary-dark: #7c5cd6;
+  --secondary-light: #ffc87a;
+  --secondary: #ff6b38;
+  --secondary-dark: #d44f18;
 
-  --success-light: #6ee7b7;
-  --success: #16a34a;
-  --success-dark: #15803d;
+  --accent-coral: #ff6b38;
+  --accent-amber: #ffc87a;
 
-  --warning-light: #fcd34d;
-  --warning: #e08a1e;
-  --warning-dark: #b45309;
+  --success-light: #86efac;
+  --success: #22c55e;
+  --success-dark: #16a34a;
+
+  --warning-light: #fde68a;
+  --warning: #ffc87a;
+  --warning-dark: #d97706;
 
   --danger-light: #fca5a5;
-  --danger: #e5484d;
-  --danger-dark: #b91c1c;
+  --danger: #ef4444;
+  --danger-dark: #dc2626;
 
-  --neutral-light: #cbd5e1;
-  --neutral: #475569;
-  --neutral-dark: #10131c;
+  --neutral-light: #a1a7b3;
+  --neutral: #6e7480;
+  --neutral-dark: #0b0d10;
 
-  --radius: 1rem;
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: #0b0e14;
-  --foreground: #f5faff;
-  --surface: #161b26;
-  --surface-muted: #1d2433;
-  --muted-foreground: #a6b0c3;
-  --border: #2a3444;
-  --ring: #5479f7;
+  --background: #0b0d10;
+  --foreground: #f7f8fa;
+  --surface: #13181f;
+  --surface-muted: #1d2129;
+  --muted-foreground: #a1a7b3;
+  --text-muted: #6e7480;
+  --border: rgba(255, 107, 61, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --ring: #ff6b3d;
 
-  --primary-light: #a7bbff;
-  --primary: #5479f7;
-  --primary-dark: #3d5fe0;
+  --primary-light: #ffc87a;
+  --primary: #ff6b3d;
+  --primary-hover: #ff7a4a;
+  --primary-active: #e9572c;
+  --primary-dark: #e9572c;
 
-  --secondary-light: #c4b0f5;
-  --secondary: #9e77ed;
-  --secondary-dark: #7c5cd6;
+  --secondary-light: #ffc87a;
+  --secondary: #ff6b38;
+  --secondary-dark: #d44f18;
+}
+
+:root:not(.dark) {
+  --background: #fff9f4;
+  --foreground: #1c1917;
+  --surface: #ffffff;
+  --surface-muted: #fff3ea;
+  --muted-foreground: #5f5a55;
+  --text-muted: #8c8580;
+  --border: rgba(232, 93, 36, 0.12);
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --ring: #e85d24;
+
+  --primary-light: #e9a33b;
+  --primary: #e85d24;
+  --primary-hover: #f06e35;
+  --primary-active: #d44f18;
+  --primary-dark: #d44f18;
+
+  --secondary-light: #e9a33b;
+  --secondary: #e65a1a;
+  --secondary-dark: #c03e0b;
+
+  --accent-coral: #e65a1a;
+  --accent-amber: #e9a33b;
 }
 
 @theme inline {
-  --font-sans: "Montserrat Variable", "Montserrat", sans-serif;
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Poppins", "Inter", sans-serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-text-muted: var(--text-muted);
   --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
   --color-ring: var(--ring);
 
   --color-primary-light: var(--primary-light);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
   --color-primary-dark: var(--primary-dark);
 
   --color-secondary-light: var(--secondary-light);
   --color-secondary: var(--secondary);
   --color-secondary-dark: var(--secondary-dark);
+
+  --color-accent-coral: var(--accent-coral);
+  --color-accent-amber: var(--accent-amber);
 
   --color-success-light: var(--success-light);
   --color-success: var(--success);
@@ -96,11 +141,12 @@
   --color-neutral: var(--neutral);
   --color-neutral-dark: var(--neutral-dark);
 
-  --radius-xs: calc(var(--radius) - 10px);
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
 
   --animate-fade-in: fade-in 0.3s ease-out;
   --animate-slide-up: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -137,7 +183,7 @@
   }
   @keyframes scale-in {
     from {
-      transform: scale(0.95);
+      transform: scale(0.96);
       opacity: 0;
     }
     to {
@@ -154,30 +200,38 @@
 
   html {
     @apply scroll-smooth;
-    /* Gentle global scale-up (~6.25%) so the whole rem-based system — text,
-       spacing, and component sizing — reads comfortably on desktop without
-       redesigning any single component. */
-    font-size: 106.25%;
+    font-size: 100%;
   }
 
   body {
-    @apply min-h-screen bg-background font-sans text-[15px] text-foreground antialiased md:text-base;
+    @apply min-h-screen bg-background font-sans text-[14px] text-foreground antialiased md:text-[15px];
     background-image:
       radial-gradient(
-        circle at 15% 50%,
-        color-mix(in srgb, var(--primary) 20%, transparent) 0%,
-        transparent 40%
-      ),
-      radial-gradient(
-        circle at 85% 30%,
-        color-mix(in srgb, var(--secondary) 25%, transparent) 0%,
-        transparent 40%
-      ),
-      radial-gradient(
-        circle at 50% 100%,
-        color-mix(in srgb, var(--primary-light) 15%, transparent) 0%,
+        circle at 50% -5%,
+        rgba(255, 107, 61, 0.12),
         transparent 50%
+      ),
+      radial-gradient(
+        circle at 85% 20%,
+        rgba(255, 200, 122, 0.05),
+        transparent 40%
+      ),
+      radial-gradient(
+        circle at 15% 65%,
+        rgba(255, 107, 56, 0.04),
+        transparent 45%
       );
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
   }
 
   a {
@@ -187,9 +241,21 @@
 
 @layer components {
   .surface-card {
-    @apply rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl dark:bg-black/20;
-    box-shadow: 0 8px 32px 0
-      color-mix(in srgb, var(--neutral-dark) 20%, transparent);
+    @apply rounded-2xl border border-white/5 bg-[#1D2129] shadow-lg shadow-black/20;
+  }
+
+  .sunset-gradient {
+    background: linear-gradient(135deg, #ff6b3d 0%, #ff6b38 50%, #ffc87a 100%);
+  }
+
+  .sunset-glow {
+    box-shadow: 0 0 25px -4px rgba(255, 107, 61, 0.35);
+  }
+
+  .sunset-text-gradient {
+    background: linear-gradient(135deg, #ff6b3d 0%, #ff6b38 50%, #ffc87a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .app-shell {
@@ -197,15 +263,16 @@
   }
 
   .page-title {
-    @apply text-3xl font-bold tracking-tight md:text-4xl lg:text-[2.75rem] lg:leading-tight;
+    font-family: var(--font-heading);
+    @apply text-3xl font-bold tracking-tight text-foreground md:text-4xl;
   }
 
   .page-copy {
-    @apply max-w-2xl text-base leading-7 text-muted-foreground md:text-lg;
+    @apply max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base;
   }
 
   .input-shell {
-    @apply flex h-12 w-full rounded-lg border border-white/10 bg-white/5 dark:bg-black/20 backdrop-blur-md px-4 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all;
+    @apply flex h-11 w-full rounded-xl border border-white/10 bg-[#13181F] px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all;
   }
 
   .sidebar-layout {
@@ -220,16 +287,11 @@
   }
 }
 
-/* ───────────────────────────────────────────────────────────────────────────
-   Landing-page motion system — one small, reusable set of durations, easings,
-   and reveal patterns so all motion feels like a single coherent product.
-   Every effect is GPU-friendly (transform / opacity / filter only) and fully
-   disabled under prefers-reduced-motion.
-   ─────────────────────────────────────────────────────────────────────────── */
+/* Motion system */
 :root {
   --motion-fast: 150ms;
   --motion-standard: 300ms;
-  --motion-entrance: 700ms;
+  --motion-entrance: 600ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -237,19 +299,17 @@
 @keyframes reveal-up {
   from {
     opacity: 0;
-    transform: translateY(18px);
-    filter: blur(6px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
 @keyframes hero-image-settle {
   from {
-    transform: scale(1.08);
+    transform: scale(1.05);
   }
   to {
     transform: scale(1);
@@ -257,38 +317,31 @@
 }
 
 @layer utilities {
-  /* Page-load entrance: starts hidden, reveals with an optional --delay stagger. */
   .anim-reveal {
     opacity: 0;
     animation: reveal-up var(--motion-entrance) var(--ease-premium) forwards;
     animation-delay: var(--delay, 0ms);
-    will-change: transform, opacity, filter;
+    will-change: transform, opacity;
   }
 
-  /* Scroll-triggered reveal, paired with the useInView hook (adds .is-visible). */
   .reveal {
     opacity: 0;
-    transform: translateY(24px);
-    filter: blur(4px);
+    transform: translateY(20px);
     transition:
       opacity var(--motion-entrance) var(--ease-premium),
-      transform var(--motion-entrance) var(--ease-premium),
-      filter var(--motion-entrance) var(--ease-premium);
+      transform var(--motion-entrance) var(--ease-premium);
     transition-delay: var(--delay, 0ms);
     will-change: transform, opacity;
   }
   .reveal.is-visible {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 
-  /* One-time settle for the hero image (no looping). */
   .anim-hero-image {
-    animation: hero-image-settle 1.4s var(--ease-premium) forwards;
+    animation: hero-image-settle 1.2s var(--ease-premium) forwards;
   }
 
-  /* Animated nav-link underline. */
   .nav-underline::after {
     content: "";
     position: absolute;
@@ -298,7 +351,7 @@
     width: 100%;
     transform: scaleX(0);
     transform-origin: left;
-    background: var(--primary);
+    background: #ff6b3d;
     border-radius: 9999px;
     transition: transform var(--motion-standard) var(--ease-premium);
   }
@@ -315,7 +368,6 @@
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
-    filter: none !important;
   }
   .nav-underline::after {
     transition: none !important;
