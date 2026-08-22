@@ -1,5 +1,7 @@
 import { Router } from "express";
+import { activityRouter } from "../modules/activity/activity.routes.js";
 import { authRouter } from "../modules/auth/auth.routes.js";
+import { cityRouter } from "../modules/city/city.routes.js";
 import { dashboardRouter } from "../modules/dashboard/dashboard.routes.js";
 import { healthRouter } from "../modules/health/health.routes.js";
 import { tripRouter } from "../modules/trip/trip.routes.js";
@@ -10,3 +12,5 @@ apiRouter.use("/health", healthRouter);
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/dashboard", dashboardRouter);
 apiRouter.use("/trips", tripRouter);
+apiRouter.use("/cities", cityRouter);
+apiRouter.use("/activities", activityRouter);

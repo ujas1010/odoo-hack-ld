@@ -1,13 +1,23 @@
 import {
+  addPlannedActivitySchema,
   addStopSchema,
   createTripSchema,
+  reorderPlannedActivitiesSchema,
   reorderStopsSchema,
+  updatePlannedActivitySchema,
   updateStopSchema,
   updateTripSchema,
 } from "@template/shared";
 import { createRouter } from "../../lib/create-router.js";
 import { validateBody } from "../../lib/validate-request.js";
 import { requireAuth } from "../../middleware/require-auth.js";
+import {
+  addPlannedActivityHandler,
+  deletePlannedActivityHandler,
+  listPlannedActivitiesHandler,
+  reorderPlannedActivitiesHandler,
+  updatePlannedActivityHandler,
+} from "../itinerary/planned-activity.controller.js";
 import {
   addStopHandler,
   deleteStopHandler,
@@ -51,5 +61,30 @@ tripRouter.patch(
   updateStopHandler,
 );
 tripRouter.delete("/:tripId/stops/:stopId", deleteStopHandler);
+
+// ─── Planned Activity Routes ───────────────────────────────────────────────────
+tripRouter.get(
+  "/:tripId/stops/:stopId/activities",
+  listPlannedActivitiesHandler,
+);
+tripRouter.post(
+  "/:tripId/stops/:stopId/activities",
+  validateBody(addPlannedActivitySchema),
+  addPlannedActivityHandler,
+);
+tripRouter.patch(
+  "/:tripId/stops/:stopId/activities/reorder",
+  validateBody(reorderPlannedActivitiesSchema),
+  reorderPlannedActivitiesHandler,
+);
+tripRouter.patch(
+  "/:tripId/stops/:stopId/activities/:plannedActivityId",
+  validateBody(updatePlannedActivitySchema),
+  updatePlannedActivityHandler,
+);
+tripRouter.delete(
+  "/:tripId/stops/:stopId/activities/:plannedActivityId",
+  deletePlannedActivityHandler,
+);
 
 export { tripRouter };

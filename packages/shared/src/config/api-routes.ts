@@ -156,6 +156,79 @@ export const apiRoutes = {
     },
   },
 
+  // ─── City Catalog ──────────────────────────────────────────────────────────
+  cities: {
+    list: {
+      path: "/cities",
+      method: "GET",
+      auth: false,
+      description: "Search and filter reference cities catalog.",
+    },
+    getById: {
+      path: "/cities/:id",
+      method: "GET",
+      auth: false,
+      description: "Get city details with popular activities catalog.",
+    },
+  },
+
+  // ─── Activity Catalog ──────────────────────────────────────────────────────
+  activities: {
+    list: {
+      path: "/activities",
+      method: "GET",
+      auth: false,
+      description: "Search activities by city, category, or keyword.",
+    },
+    getById: {
+      path: "/activities/:id",
+      method: "GET",
+      auth: false,
+      description: "Get activity details.",
+    },
+    categories: {
+      path: "/activities/categories",
+      method: "GET",
+      auth: false,
+      description: "List all available activity categories.",
+    },
+  },
+
+  // ─── Planned Activities ────────────────────────────────────────────────────
+  itinerary: {
+    listActivities: {
+      path: "/trips/:tripId/stops/:stopId/activities",
+      method: "GET",
+      auth: true,
+      description:
+        "List scheduled activities in a stop ordered by date and time.",
+    },
+    addActivity: {
+      path: "/trips/:tripId/stops/:stopId/activities",
+      method: "POST",
+      auth: true,
+      description: "Schedule a catalog activity into a stop.",
+    },
+    updateActivity: {
+      path: "/trips/:tripId/stops/:stopId/activities/:plannedActivityId",
+      method: "PATCH",
+      auth: true,
+      description: "Update planned activity timing, cost override, or notes.",
+    },
+    deleteActivity: {
+      path: "/trips/:tripId/stops/:stopId/activities/:plannedActivityId",
+      method: "DELETE",
+      auth: true,
+      description: "Remove a planned activity from a stop.",
+    },
+    reorderActivities: {
+      path: "/trips/:tripId/stops/:stopId/activities/reorder",
+      method: "PATCH",
+      auth: true,
+      description: "Reorder planned activities within a stop or day.",
+    },
+  },
+
   // ─── ADD NEW ROUTES BELOW THIS LINE ────────────────────────────────────────
   // Follow the same pattern: add here first, then implement on backend, then consume on frontend.
 } as const;
