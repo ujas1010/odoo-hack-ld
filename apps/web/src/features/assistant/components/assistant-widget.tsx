@@ -15,14 +15,14 @@ interface ChatMessage {
 const WELCOME: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  text: "Hi! I'm your Trip Copilot 🧭 Ask me anything about planning your trips, adding cities & activities, budgets, or sharing itineraries.",
+  text: "Hi! I'm your Trip Copilot 🧭 Ask me anything about planning your trips, destination costs, adding cities & activities, budgets, or sharing itineraries.",
 };
 
 const STARTER_QUESTIONS = [
-  "What's my next trip?",
-  "How do I add cities to a trip?",
+  "What's the total cost to visit Tokyo?",
+  "What are my upcoming trips?",
   "How does the budget work?",
-  "Suggest a destination for me",
+  "Suggest top destinations for me",
 ];
 
 let idSeq = 0;
@@ -92,15 +92,15 @@ export function AssistantWidget() {
         onClick={() => setIsOpen((v) => !v)}
         aria-label={isOpen ? "Close Trip Copilot" : "Open Trip Copilot"}
         className={cn(
-          "fixed bottom-6 right-6 z-50 flex size-13 items-center justify-center rounded-full shadow-xl transition-all duration-200 cursor-pointer",
+          "fixed bottom-6 right-6 z-50 flex size-14 items-center justify-center rounded-full shadow-2xl transition-all duration-200 cursor-pointer",
           "bg-gradient-to-r from-[#FF6B3D] via-[#FF6B38] to-[#FFC87A] text-white shadow-[#FF6B3D]/30",
           "hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-[#FF6B3D]/30",
         )}
       >
         {isOpen ? (
-          <X className="size-6 text-[#0B0D10]" />
+          <X className="size-6.5 text-[#0B0D10]" />
         ) : (
-          <Sparkles className="size-6 text-[#0B0D10]" />
+          <Sparkles className="size-6.5 text-[#0B0D10]" />
         )}
       </button>
 
@@ -110,29 +110,39 @@ export function AssistantWidget() {
           role="dialog"
           aria-label="Trip Copilot assistant"
           className={cn(
-            "fixed bottom-22 right-6 z-50 flex w-[calc(100vw-3rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#1D2129] shadow-2xl",
-            "h-[32rem] max-h-[calc(100vh-8rem)] animate-slide-up",
+            "fixed bottom-24 right-6 z-50 flex w-[calc(100vw-3rem)] sm:w-[460px] max-w-lg flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#1D2129] shadow-2xl",
+            "h-[36rem] max-h-[calc(100vh-8rem)] animate-slide-up",
           )}
         >
           {/* Header */}
-          <div className="flex items-center gap-3 border-b border-white/5 bg-[#13181F] px-4.5 py-3.5">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-[#FF6B3D]/15 text-[#FF6B3D]">
-              <Compass className="size-4.5" />
+          <div className="flex items-center justify-between border-b border-white/5 bg-[#13181F] px-5 py-4">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-[#FF6B3D]/15 text-[#FF6B3D]">
+                <Compass className="size-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-heading text-base font-bold text-[#F7F8FA]">
+                  Trip Copilot
+                </p>
+                <p className="text-xs text-[#A1A7B3]">
+                  AI travel planning assistant
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="font-heading text-sm font-bold text-[#F7F8FA]">
-                Trip Copilot
-              </p>
-              <p className="text-[11px] text-[#A1A7B3]">
-                AI travel planning assistant
-              </p>
-            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className="p-1 text-[#A1A7B3] hover:text-[#F7F8FA] cursor-pointer"
+            >
+              <X className="size-4.5" />
+            </button>
           </div>
 
           {/* Messages */}
           <div
             ref={scrollRef}
-            className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4"
+            className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
           >
             {messages.map((msg) => (
               <div
@@ -144,10 +154,10 @@ export function AssistantWidget() {
               >
                 <div
                   className={cn(
-                    "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line",
+                    "max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line",
                     msg.role === "user"
-                      ? "bg-gradient-to-r from-[#FF6B3D] to-[#FF6B38] text-white rounded-br-xs shadow-xs"
-                      : "bg-[#13181F] text-[#F7F8FA] border border-white/5 rounded-bl-xs",
+                      ? "bg-gradient-to-r from-[#FF6B3D] to-[#FF6B38] text-white rounded-br-xs shadow-sm font-medium"
+                      : "bg-[#13181F] text-[#F7F8FA] border border-white/5 rounded-bl-xs shadow-xs",
                   )}
                 >
                   {msg.text}
@@ -155,55 +165,65 @@ export function AssistantWidget() {
               </div>
             ))}
 
-            {/* Typing indicator */}
             {chatMutation.isPending && (
               <div className="flex justify-start">
-                <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-xs bg-[#13181F] border border-white/5 px-3.5 py-2.5">
+                <div className="flex items-center gap-2 rounded-2xl bg-[#13181F] px-4 py-3 text-sm text-[#A1A7B3] border border-white/5">
                   <span className="size-2 animate-bounce rounded-full bg-[#FF6B3D] [animation-delay:-0.3s]" />
-                  <span className="size-2 animate-bounce rounded-full bg-[#FF6B3D] [animation-delay:-0.15s]" />
-                  <span className="size-2 animate-bounce rounded-full bg-[#FF6B3D]" />
+                  <span className="size-2 animate-bounce rounded-full bg-[#FF6B38] [animation-delay:-0.15s]" />
+                  <span className="size-2 animate-bounce rounded-full bg-[#FFC87A]" />
+                  <span className="ml-1 text-xs">Analyzing destination...</span>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Suggestions */}
-          {messages.length <= 1 && !chatMutation.isPending && (
-            <div className="flex flex-wrap gap-1.5 px-4 pb-3">
-              {STARTER_QUESTIONS.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => respond(q)}
-                  className="rounded-full border border-white/10 bg-[#13181F] px-2.5 py-1 text-[11px] font-medium text-[#A1A7B3] transition-colors hover:border-[#FF6B3D]/50 hover:text-[#F7F8FA] cursor-pointer"
-                >
-                  {q}
-                </button>
-              ))}
+          {/* Suggested starters */}
+          {messages.length <= 1 && (
+            <div className="space-y-1.5 border-t border-white/5 bg-[#13181F]/70 px-4 py-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
+                Popular Inquiries
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {STARTER_QUESTIONS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => respond(q)}
+                    className="rounded-lg border border-white/5 bg-[#13181F] px-2.5 py-1 text-xs text-[#F7F8FA] hover:border-[#FF6B3D]/40 hover:text-[#FF6B3D] transition-colors cursor-pointer"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
-          {/* Input */}
+          {/* Input form */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               respond(input);
             }}
-            className="flex items-center gap-2 border-t border-white/5 p-3 bg-[#13181F]"
+            className="flex items-center gap-2 border-t border-white/5 bg-[#13181F] p-3.5"
           >
             <input
+              type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about planning, budgets, your trips…"
-              className="h-10 flex-1 rounded-xl border border-white/10 bg-[#1D2129] px-3 text-xs text-[#F7F8FA] placeholder:text-[#6E7480] focus:border-[#FF6B3D] focus:outline-none focus:ring-2 focus:ring-[#FF6B3D]/20"
+              placeholder="Ask about planning, budgets, your trips..."
+              disabled={chatMutation.isPending}
+              className="flex-1 rounded-xl border border-white/10 bg-[#1D2129] px-3.5 py-2.5 text-sm text-[#F7F8FA] placeholder:text-[#6E7480] focus:border-[#FF6B3D] focus:outline-none focus:ring-1 focus:ring-[#FF6B3D]/30"
             />
             <button
               type="submit"
               disabled={!input.trim() || chatMutation.isPending}
               aria-label="Send message"
-              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#FF6B3D] text-white transition-opacity hover:opacity-90 disabled:opacity-40 cursor-pointer"
+              className={cn(
+                "flex size-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#FF6B3D] to-[#FF6B38] text-white transition-all cursor-pointer",
+                "disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 shadow-md shadow-[#FF6B3D]/25",
+              )}
             >
-              <Send className="size-3.5" />
+              <Send className="size-4" />
             </button>
           </form>
         </div>

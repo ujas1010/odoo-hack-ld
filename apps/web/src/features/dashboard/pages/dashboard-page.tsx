@@ -105,129 +105,131 @@ export function DashboardPage() {
     recentTrips && recentTrips.length > 0 ? recentTrips[0] : null;
 
   return (
-    <div className="space-y-8 animate-fade-in pb-12">
-      {/* Top Greeting & Action Header (Matches Mockup) */}
+    <div className="space-y-10 animate-fade-in pb-16 w-full">
+      {/* Top Greeting & Action Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-2xl md:text-3xl font-extrabold tracking-tight text-[#F7F8FA]">
+          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F7F8FA]">
             Welcome back, {user?.name?.split(" ")[0] || "Alex"}! 👋
           </h1>
-          <p className="text-xs sm:text-sm text-[#A1A7B3] mt-0.5">
+          <p className="text-sm sm:text-base text-[#A1A7B3] mt-1">
             Here's your travel overview and live itinerary analytics.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="md"
             onClick={() => refetch()}
             disabled={isFetching}
             title="Refresh dashboard stats"
-            className="border-white/10 bg-[#13181F] text-[#F7F8FA]"
+            className="border-white/10 bg-[#13181F] text-[#F7F8FA] px-4"
           >
             <RefreshCw
               className={
                 isFetching
-                  ? "size-3.5 animate-spin text-[#FF6B3D]"
-                  : "size-3.5 text-[#FF6B3D]"
+                  ? "size-4 animate-spin text-[#FF6B3D]"
+                  : "size-4 text-[#FF6B3D]"
               }
             />
-            <span className="hidden sm:inline ml-1">Sync</span>
+            <span className="hidden sm:inline ml-1.5 text-sm font-semibold">
+              Sync
+            </span>
           </Button>
 
           <Button
-            size="sm"
+            size="md"
             onClick={() => {
               setPrefilledTrip(null);
               setIsTripModalOpen(true);
             }}
-            className="font-bold shadow-md shadow-[#FF6B3D]/25"
+            className="font-bold shadow-md shadow-[#FF6B3D]/25 px-5 text-sm sm:text-base"
           >
-            <Plus className="size-4 mr-1" />
+            <Plus className="size-4.5 mr-1.5" />
             <span>+ New Journey</span>
           </Button>
         </div>
       </div>
 
-      {/* 4 Stat Cards Grid (Matches Mockup Design) */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 4 Stat Cards Grid */}
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Trips */}
-        <Card className="p-5 flex flex-col justify-between border border-white/5 bg-[#1D2129] rounded-2xl relative overflow-hidden group hover:border-[#FF6B3D]/30 transition-all duration-200">
+        <Card className="p-6 sm:p-7 flex flex-col justify-between border border-white/5 bg-[#1D2129] rounded-2xl relative overflow-hidden group hover:border-[#FF6B3D]/30 transition-all duration-200 shadow-md">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#A1A7B3]">
+            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#A1A7B3]">
               Total Trips
             </span>
-            <div className="flex size-9 items-center justify-center rounded-xl bg-[#FF6B3D]/10 text-[#FF6B3D]">
-              <Briefcase className="size-4" />
+            <div className="flex size-11 items-center justify-center rounded-2xl bg-[#FF6B3D]/10 text-[#FF6B3D]">
+              <Briefcase className="size-5" />
             </div>
           </div>
-          <div className="mt-3">
-            <span className="font-heading text-3xl md:text-4xl font-extrabold text-[#F7F8FA] tracking-tight">
+          <div className="mt-4">
+            <span className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#F7F8FA] tracking-tight">
               {String(stats?.totalTrips ?? 0).padStart(2, "0")}
             </span>
-            <p className="text-xs text-[#FF6B3D] font-semibold mt-1">
+            <p className="text-xs sm:text-sm text-[#FF6B3D] font-semibold mt-1.5">
               {stats?.upcomingTrips ?? 0} upcoming
             </p>
           </div>
         </Card>
 
         {/* Destinations Saved */}
-        <Card className="p-5 flex flex-col justify-between border border-white/5 bg-[#1D2129] rounded-2xl relative overflow-hidden group hover:border-[#FF6B3D]/30 transition-all duration-200">
+        <Card className="p-6 sm:p-7 flex flex-col justify-between border border-white/5 bg-[#1D2129] rounded-2xl relative overflow-hidden group hover:border-[#FF6B3D]/30 transition-all duration-200 shadow-md">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#A1A7B3]">
+            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#A1A7B3]">
               Destinations Saved
             </span>
-            <div className="flex size-9 items-center justify-center rounded-xl bg-[#FF6B38]/10 text-[#FF6B38]">
-              <Bookmark className="size-4" />
+            <div className="flex size-11 items-center justify-center rounded-2xl bg-[#FF6B38]/10 text-[#FF6B38]">
+              <Bookmark className="size-5" />
             </div>
           </div>
-          <div className="mt-3">
-            <span className="font-heading text-3xl md:text-4xl font-extrabold text-[#F7F8FA] tracking-tight">
+          <div className="mt-4">
+            <span className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#F7F8FA] tracking-tight">
               {String(stats?.savedDestinationsCount ?? 16).padStart(2, "0")}
             </span>
-            <p className="text-xs text-[#A1A7B3] font-medium mt-1">
+            <p className="text-xs sm:text-sm text-[#A1A7B3] font-medium mt-1.5">
               {popularDestinations?.length ?? 12} in catalog
             </p>
           </div>
         </Card>
 
         {/* Estimated Budget */}
-        <Card className="p-5 flex flex-col justify-between border border-white/5 bg-[#1D2129] rounded-2xl relative overflow-hidden group hover:border-[#FF6B3D]/30 transition-all duration-200">
+        <Card className="p-6 sm:p-7 flex flex-col justify-between border border-white/5 bg-[#1D2129] rounded-2xl relative overflow-hidden group hover:border-[#FF6B3D]/30 transition-all duration-200 shadow-md">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#A1A7B3]">
+            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#A1A7B3]">
               Estimated Budget
             </span>
-            <div className="flex size-9 items-center justify-center rounded-xl bg-[#FFC87A]/10 text-[#FFC87A]">
-              <DollarSign className="size-4" />
+            <div className="flex size-11 items-center justify-center rounded-2xl bg-[#FFC87A]/10 text-[#FFC87A]">
+              <DollarSign className="size-5" />
             </div>
           </div>
-          <div className="mt-3">
-            <span className="font-heading text-2xl md:text-3xl font-extrabold text-[#F7F8FA] tracking-tight">
+          <div className="mt-4">
+            <span className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#F7F8FA] tracking-tight">
               {formatINR(stats?.totalBudget ?? 14680)}
             </span>
-            <p className="text-xs text-[#A1A7B3] font-medium mt-1">
+            <p className="text-xs sm:text-sm text-[#A1A7B3] font-medium mt-1.5">
               Across all trips
             </p>
           </div>
         </Card>
 
         {/* Explore Status */}
-        <Card className="p-5 flex flex-col justify-between border border-white/5 bg-[#1D2129] rounded-2xl relative overflow-hidden group hover:border-[#FFC87A]/30 transition-all duration-200">
+        <Card className="p-6 sm:p-7 flex flex-col justify-between border border-white/5 bg-[#1D2129] rounded-2xl relative overflow-hidden group hover:border-[#FFC87A]/30 transition-all duration-200 shadow-md">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#A1A7B3]">
+            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#A1A7B3]">
               Explore Status
             </span>
-            <div className="flex size-9 items-center justify-center rounded-xl bg-[#FFC87A]/15 text-[#FFC87A]">
-              <Star className="size-4" />
+            <div className="flex size-11 items-center justify-center rounded-2xl bg-[#FFC87A]/15 text-[#FFC87A]">
+              <Star className="size-5" />
             </div>
           </div>
-          <div className="mt-3">
-            <span className="font-heading text-2xl md:text-3xl font-extrabold text-[#FFC87A] tracking-tight">
+          <div className="mt-4">
+            <span className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#FFC87A] tracking-tight">
               Adventurer
             </span>
-            <p className="text-xs text-[#A1A7B3] font-medium mt-1">
+            <p className="text-xs sm:text-sm text-[#A1A7B3] font-medium mt-1.5">
               Keep exploring!
             </p>
           </div>
@@ -237,27 +239,27 @@ export function DashboardPage() {
       {/* Grid: Upcoming Trip Hero Card + Route Overview Visualization */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Upcoming Trip Section */}
-        <div className="lg:col-span-7 space-y-3">
+        <div className="lg:col-span-7 space-y-3.5 flex flex-col">
           <div className="flex items-center justify-between">
-            <h3 className="font-heading text-base font-bold text-[#F7F8FA]">
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-[#F7F8FA]">
               Upcoming Trip
             </h3>
             {nextTrip && (
               <Link
                 to={`/app/trips/${nextTrip.id}/builder`}
-                className="text-xs font-semibold text-[#FF6B3D] hover:underline flex items-center gap-1"
+                className="text-xs sm:text-sm font-semibold text-[#FF6B3D] hover:underline flex items-center gap-1"
               >
                 <span>View details</span>
-                <ArrowRight className="size-3" />
+                <ArrowRight className="size-3.5" />
               </Link>
             )}
           </div>
 
           {nextTrip ? (
-            <Card className="p-0 border border-white/5 bg-[#1D2129] rounded-2xl overflow-hidden shadow-lg group hover:border-[#FF6B3D]/30 transition-all duration-200">
-              <div className="grid sm:grid-cols-12">
+            <Card className="p-0 border border-white/5 bg-[#1D2129] rounded-2xl overflow-hidden shadow-lg group hover:border-[#FF6B3D]/30 transition-all duration-200 flex-1 flex flex-col justify-between">
+              <div className="grid sm:grid-cols-12 h-full">
                 {/* Image */}
-                <div className="relative h-48 sm:h-auto sm:col-span-5 overflow-hidden">
+                <div className="relative min-h-[220px] sm:min-h-full sm:col-span-5 overflow-hidden">
                   <img
                     src={
                       nextTrip.coverImageUrl ||
@@ -267,44 +269,50 @@ export function DashboardPage() {
                     className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1D2129] via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-[#1D2129]" />
-                  <div className="absolute top-3 left-3">
-                    <Badge tone="coral" className="font-bold shadow-md">
+                  <div className="absolute top-3.5 left-3.5">
+                    <Badge
+                      tone="coral"
+                      className="font-bold shadow-md text-xs px-2.5 py-1"
+                    >
                       Next Adventure
                     </Badge>
                   </div>
                 </div>
 
                 {/* Content */}
-                <div className="p-5 sm:col-span-7 flex flex-col justify-between space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold text-[#FF6B3D] uppercase tracking-wider">
-                      <Calendar className="size-3.5" />
+                <div className="p-6 sm:col-span-7 flex flex-col justify-between space-y-5">
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#FF6B3D] uppercase tracking-wider">
+                      <Calendar className="size-4" />
                       <span>
                         {String(nextTrip.startDate).slice(0, 10)} →{" "}
                         {String(nextTrip.endDate).slice(0, 10)}
                       </span>
                     </div>
 
-                    <h4 className="font-heading text-xl font-bold text-[#F7F8FA] line-clamp-1">
+                    <h4 className="font-heading text-xl sm:text-2xl font-bold text-[#F7F8FA] line-clamp-1">
                       {nextTrip.name}
                     </h4>
 
-                    <p className="text-xs text-[#A1A7B3] line-clamp-2">
+                    <p className="text-xs sm:text-sm text-[#A1A7B3] line-clamp-2 leading-relaxed">
                       {`Curated multi-stop journey across ${nextTrip.stopsCount} world cities.`}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-white/5">
-                    <div className="flex items-center gap-3 text-xs text-[#A1A7B3]">
+                  <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                    <div className="flex items-center gap-3 text-xs sm:text-sm font-medium text-[#A1A7B3]">
                       <span>{nextTrip.stopsCount} Cities</span>
                       <span>•</span>
                       <span>{nextTrip.activitiesCount} Activities</span>
                     </div>
 
                     <Link to={`/app/trips/${nextTrip.id}/builder`}>
-                      <Button size="sm" className="h-8 text-xs font-bold">
+                      <Button
+                        size="sm"
+                        className="h-9 px-4 text-xs sm:text-sm font-bold"
+                      >
                         <span>View Details</span>
-                        <ArrowRight className="size-3 ml-1" />
+                        <ArrowRight className="size-3.5 ml-1" />
                       </Button>
                     </Link>
                   </div>
@@ -312,81 +320,83 @@ export function DashboardPage() {
               </div>
             </Card>
           ) : (
-            <Card className="p-8 text-center space-y-3 rounded-2xl border-dashed border-white/10 bg-[#1D2129]">
-              <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#FF6B3D]/10 text-[#FF6B3D]">
-                <Plane className="size-6" />
+            <Card className="p-10 text-center space-y-4 rounded-2xl border-dashed border-white/10 bg-[#1D2129] flex-1 flex flex-col items-center justify-center">
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-[#FF6B3D]/10 text-[#FF6B3D]">
+                <Plane className="size-7" />
               </div>
               <div>
-                <h4 className="font-heading text-base font-bold text-[#F7F8FA]">
+                <h4 className="font-heading text-lg font-bold text-[#F7F8FA]">
                   No upcoming trips yet
                 </h4>
-                <p className="text-xs text-[#A1A7B3] mt-0.5">
+                <p className="text-xs sm:text-sm text-[#A1A7B3] mt-1">
                   Plan your first journey and schedule curated stops.
                 </p>
               </div>
               <Button
-                size="sm"
+                size="md"
                 onClick={() => {
                   setPrefilledTrip(null);
                   setIsTripModalOpen(true);
                 }}
-                className="font-bold text-xs"
+                className="font-bold text-xs sm:text-sm"
               >
-                <Plus className="size-3.5 mr-1" /> Create Trip
+                <Plus className="size-4 mr-1.5" /> Create Trip
               </Button>
             </Card>
           )}
         </div>
 
-        {/* Route Overview Section (Interactive Map / Route Visualization) */}
-        <div className="lg:col-span-5 space-y-3">
+        {/* Route Overview Section */}
+        <div className="lg:col-span-5 space-y-3.5 flex flex-col">
           <div className="flex items-center justify-between">
-            <h3 className="font-heading text-base font-bold text-[#F7F8FA]">
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-[#F7F8FA]">
               Your Route Overview
             </h3>
-            <span className="text-xs text-[#A1A7B3]">Live Track</span>
+            <span className="text-xs sm:text-sm text-[#A1A7B3] font-medium">
+              Live Track
+            </span>
           </div>
 
-          <Card className="p-5 border border-white/5 bg-[#1D2129] rounded-2xl h-[230px] flex flex-col justify-between relative overflow-hidden">
+          <Card className="p-6 sm:p-7 border border-white/5 bg-[#1D2129] rounded-2xl flex-1 min-h-[260px] flex flex-col justify-between relative overflow-hidden shadow-lg">
             {/* Ambient Map Grid Background */}
-            <div className="absolute inset-0 bg-[radial-gradient(#FF6B3D_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(#FF6B3D_1px,transparent_1px)] [background-size:20px_20px] opacity-10 pointer-events-none" />
 
-            <div className="flex items-center justify-between text-xs text-[#A1A7B3] z-10">
-              <span className="font-semibold text-[#F7F8FA]">
+            <div className="flex items-center justify-between text-xs sm:text-sm text-[#A1A7B3] z-10">
+              <span className="font-bold text-[#F7F8FA] text-sm sm:text-base">
                 Mediterranean Explorer
               </span>
               <span className="text-[#FF6B3D] font-bold">In Progress</span>
             </div>
 
             {/* SVG Visual Route Line */}
-            <div className="relative py-4 z-10">
-              <svg className="w-full h-20" viewBox="0 0 360 80" fill="none">
+            <div className="relative py-5 z-10">
+              <svg className="w-full h-24" viewBox="0 0 360 80" fill="none">
                 {/* Dotted path */}
                 <path
                   d="M 20 40 Q 90 10, 160 35 T 280 45 T 340 65"
                   stroke="#FF6B3D"
                   strokeWidth="2.5"
-                  strokeDasharray="4 4"
+                  strokeDasharray="5 5"
                 />
 
                 {/* Glowing Nodes */}
                 <circle
                   cx="20"
                   cy="40"
-                  r="4"
+                  r="5"
                   fill="#FF6B3D"
                   className="animate-ping"
                 />
-                <circle cx="20" cy="40" r="4" fill="#FF6B3D" />
+                <circle cx="20" cy="40" r="5" fill="#FF6B3D" />
 
-                <circle cx="120" cy="22" r="3.5" fill="#FFC87A" />
-                <circle cx="200" cy="40" r="3.5" fill="#FF6B38" />
-                <circle cx="280" cy="45" r="4" fill="#FF6B3D" />
-                <circle cx="340" cy="65" r="4" fill="#FF6B38" />
+                <circle cx="120" cy="22" r="4.5" fill="#FFC87A" />
+                <circle cx="200" cy="40" r="4.5" fill="#FF6B38" />
+                <circle cx="280" cy="45" r="5" fill="#FF6B3D" />
+                <circle cx="340" cy="65" r="5" fill="#FF6B38" />
               </svg>
 
               {/* Waypoint Labels */}
-              <div className="flex justify-between items-center text-[10px] font-bold text-[#A1A7B3] -mt-2 px-1">
+              <div className="flex justify-between items-center text-xs font-bold text-[#A1A7B3] -mt-1 px-1">
                 <span className="text-[#FF6B3D]">Rome</span>
                 <span>Athens</span>
                 <span className="text-[#FFC87A]">Santorini</span>
@@ -394,13 +404,13 @@ export function DashboardPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs pt-2 border-t border-white/5 z-10">
-              <span className="text-[#A1A7B3] flex items-center gap-1">
-                <Plane className="size-3 text-[#FF6B3D]" /> 4 Waypoints Active
+            <div className="flex items-center justify-between text-xs sm:text-sm pt-3 border-t border-white/5 z-10">
+              <span className="text-[#A1A7B3] flex items-center gap-1.5">
+                <Plane className="size-3.5 text-[#FF6B3D]" /> 4 Waypoints Active
               </span>
               <Link
                 to="/app/explore"
-                className="font-bold text-[#FF6B3D] hover:underline text-xs"
+                className="font-bold text-[#FF6B3D] hover:underline"
               >
                 Expand Route →
               </Link>
@@ -414,30 +424,30 @@ export function DashboardPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-heading text-lg font-bold text-[#F7F8FA]">
+              <h3 className="font-heading text-xl font-bold text-[#F7F8FA]">
                 Explore Popular Destinations
               </h3>
-              <p className="text-xs text-[#A1A7B3]">
+              <p className="text-xs sm:text-sm text-[#A1A7B3] mt-0.5">
                 Browse top world destinations with curated attractions ready for
                 your itinerary.
               </p>
             </div>
             <Link
               to={webRoutes.explore}
-              className="text-xs font-semibold text-[#FF6B3D] hover:underline flex items-center gap-1"
+              className="text-xs sm:text-sm font-semibold text-[#FF6B3D] hover:underline flex items-center gap-1"
             >
               <span>View all</span>
               <ArrowRight className="size-3.5" />
             </Link>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {popularDestinations.map((city) => (
               <Card
                 key={city.id}
-                className="group overflow-hidden rounded-2xl p-0 transition-all hover:-translate-y-1 hover:border-[#FF6B3D]/30 border border-white/5 bg-[#1D2129]"
+                className="group overflow-hidden rounded-2xl p-0 transition-all hover:-translate-y-1 hover:border-[#FF6B3D]/30 border border-white/5 bg-[#1D2129] shadow-md"
               >
-                <div className="relative h-36 w-full overflow-hidden">
+                <div className="relative h-44 sm:h-48 w-full overflow-hidden">
                   <img
                     src={
                       city.imageUrl ||
@@ -448,30 +458,32 @@ export function DashboardPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1D2129] via-transparent to-transparent" />
                   {city.popularity && (
-                    <div className="absolute top-2.5 right-2.5">
-                      <span className="rounded-full bg-[#0B0D10]/70 px-2 py-0.5 text-[10px] font-bold text-[#FFC87A] backdrop-blur-md border border-white/10">
+                    <div className="absolute top-3 right-3">
+                      <span className="rounded-full bg-[#0B0D10]/80 px-2.5 py-1 text-xs font-bold text-[#FFC87A] backdrop-blur-md border border-white/10">
                         {city.popularity}% Popular
                       </span>
                     </div>
                   )}
-                  <div className="absolute bottom-2.5 left-3 text-white">
-                    <p className="font-heading text-sm font-bold leading-tight">
+                  <div className="absolute bottom-3 left-3 text-white">
+                    <p className="font-heading text-base sm:text-lg font-bold leading-tight">
                       {city.name}
                     </p>
-                    <p className="text-[11px] text-[#A1A7B3]">{city.country}</p>
+                    <p className="text-xs sm:text-sm text-[#A1A7B3]">
+                      {city.country}
+                    </p>
                   </div>
                 </div>
 
-                <div className="p-3 flex items-center justify-between bg-[#1D2129]">
-                  <span className="text-[11px] font-medium text-[#A1A7B3] flex items-center gap-1">
-                    <Compass className="size-3 text-[#FF6B3D]" /> Curated Hub
+                <div className="p-4 flex items-center justify-between bg-[#1D2129]">
+                  <span className="text-xs sm:text-sm font-medium text-[#A1A7B3] flex items-center gap-1.5">
+                    <Compass className="size-3.5 text-[#FF6B3D]" /> Curated Hub
                   </span>
 
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => handleStartTripWithCity(city)}
-                    className="h-7 px-2 text-xs font-bold text-[#FF6B3D] hover:bg-[#FF6B3D]/10"
+                    className="h-8 px-3 text-xs sm:text-sm font-bold text-[#FF6B3D] hover:bg-[#FF6B3D]/10"
                   >
                     Plan Trip +
                   </Button>
@@ -486,12 +498,12 @@ export function DashboardPage() {
       {recentTrips && recentTrips.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-heading text-lg font-bold text-[#F7F8FA]">
+            <h3 className="font-heading text-xl font-bold text-[#F7F8FA]">
               My Travel Collection
             </h3>
             <Link
               to={webRoutes.trips}
-              className="text-xs font-semibold text-[#FF6B3D] hover:underline flex items-center gap-1"
+              className="text-xs sm:text-sm font-semibold text-[#FF6B3D] hover:underline flex items-center gap-1"
             >
               <span>
                 View all trips ({stats?.totalTrips ?? recentTrips.length})
@@ -500,30 +512,30 @@ export function DashboardPage() {
             </Link>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {recentTrips.map((trip) => (
               <Card
                 key={trip.id}
-                className="p-4.5 flex items-center justify-between gap-4 rounded-2xl border border-white/5 bg-[#1D2129] hover:border-[#FF6B3D]/30 transition-all duration-200"
+                className="p-5 sm:p-6 flex items-center justify-between gap-4 rounded-2xl border border-white/5 bg-[#1D2129] hover:border-[#FF6B3D]/30 transition-all duration-200 shadow-md"
               >
-                <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex items-center gap-4 min-w-0">
                   <img
                     src={
                       trip.coverImageUrl ||
                       "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=400&q=80"
                     }
                     alt={trip.name}
-                    className="size-13 rounded-xl object-cover shrink-0 border border-white/10"
+                    className="size-16 sm:size-18 rounded-xl object-cover shrink-0 border border-white/10"
                   />
-                  <div className="min-w-0">
-                    <h4 className="font-heading font-bold text-[#F7F8FA] text-sm truncate">
+                  <div className="min-w-0 space-y-1">
+                    <h4 className="font-heading font-bold text-[#F7F8FA] text-base sm:text-lg truncate">
                       {trip.name}
                     </h4>
-                    <p className="text-xs text-[#A1A7B3] truncate">
+                    <p className="text-xs sm:text-sm text-[#A1A7B3] truncate">
                       {String(trip.startDate).slice(0, 10)} • {trip.stopsCount}{" "}
                       stops • {trip.activitiesCount} activities
                     </p>
-                    <p className="text-[11px] font-semibold text-[#FF6B3D] capitalize mt-0.5">
+                    <p className="text-xs font-semibold text-[#FF6B3D] capitalize">
                       {trip.visibility}
                     </p>
                   </div>
@@ -533,7 +545,7 @@ export function DashboardPage() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="text-xs font-bold border-white/10 bg-[#13181F]"
+                    className="text-xs sm:text-sm font-bold border-white/10 bg-[#13181F] px-4 h-9"
                   >
                     Builder
                   </Button>
