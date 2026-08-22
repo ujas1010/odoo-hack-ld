@@ -32,11 +32,32 @@ export function formatINR(
     : inrFormatter.format(safe);
 }
 
-/** The rupee symbol, for tier indicators (e.g. "₹₹₹" cost bands). */
+/** The rupee symbol. */
 export const RUPEE = "₹";
 
-/** Render a 1–5 cost index as a rupee tier band, e.g. 3 → "₹₹₹". */
+/**
+ * Daily estimated travel cost in Indian Rupees (₹) by cost tier:
+ * Tier 1 (Budget): ~₹4,500/day
+ * Tier 2 (Affordable): ~₹7,500/day
+ * Tier 3 (Moderate): ~₹11,500/day
+ * Tier 4 (Upscale): ~₹16,500/day
+ * Tier 5 (Luxury): ~₹24,000/day
+ */
+export const TIER_DAILY_COSTS: Record<number, number> = {
+  1: 4500,
+  2: 7500,
+  3: 11500,
+  4: 16500,
+  5: 24000,
+};
+
+export function cityDailyCost(costIndex: number | null | undefined): number {
+  const level = Math.min(Math.max(Math.round(costIndex ?? 3), 1), 5);
+  return TIER_DAILY_COSTS[level] ?? 11500;
+}
+
+/** Render a 1–5 cost index as a realistic estimated INR daily rate, e.g. 4 → "₹16,500 / day". */
 export function costTier(costIndex: number | null | undefined): string {
-  const level = Math.min(Math.max(Math.round(costIndex ?? 2), 1), 5);
-  return RUPEE.repeat(level);
+  const cost = cityDailyCost(costIndex);
+  return `₹${cost.toLocaleString("en-IN")}/day`;
 }

@@ -31,6 +31,7 @@ import type {
   DashboardRecentTrip,
 } from "@template/shared";
 import toast from "react-hot-toast";
+import { costTier } from "@/lib/format";
 
 export function DashboardPage() {
   const user = useAuthStore((state) => state.user);
@@ -642,8 +643,8 @@ export function DashboardPage() {
                     </p>
 
                     <div className="pt-2 border-t border-white/5 flex items-center justify-between">
-                      <span className="text-[11px] font-semibold text-[#FF6B3D]">
-                        Cost Tier: 4/5
+                      <span className="text-[11px] font-bold text-[#FF6B3D]">
+                        {costTier(4)}
                       </span>
                       <button
                         type="button"
