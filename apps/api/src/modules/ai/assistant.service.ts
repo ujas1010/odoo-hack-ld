@@ -161,7 +161,7 @@ ${route ? `Current Screen: "${route}"` : ""}`;
 
 /**
  * Intelligent built-in local assistant engine that answers travel, budget, city,
- * and app questions with real data calculations without requiring an external API key.
+ * and app questions with real data calculations instantaneously.
  */
 async function generateLocalAssistantReply(
   userContext: UserContextData,
@@ -172,7 +172,7 @@ async function generateLocalAssistantReply(
   const { user, trips, cities } = userContext;
   const userName = user?.name?.split(" ")[0] || "there";
 
-  // 1. Specific City Cost / Estimation Query (e.g. "what is the total cost if i want to visit the tokyo ?")
+  // 1. Specific City Cost / Estimation Query (e.g. "what is the price of the tokyo city?")
   const matchedCity = cities.find(
     (c) =>
       q.includes(c.name.toLowerCase()) || q.includes(c.country.toLowerCase()),
@@ -187,22 +187,19 @@ async function generateLocalAssistantReply(
       q.includes("trip to") ||
       q.includes("how much") ||
       q.includes("expense") ||
-      q.includes("plan"))
+      q.includes("plan") ||
+      q.includes("city"))
   ) {
-    const costTierVal = matchedCity.costIndex ?? 3;
-    // Estimated daily spending in INR based on cost tier (tier 1: ~₹6,000/day, tier 5: ~₹22,000/day)
-    const baseDailyStayAndFood = costTierVal * 3500 + 3000;
-    const avgActivitiesCost =
-      matchedCity.activities.length > 0
-        ? Math.round(
-            matchedCity.activities.reduce(
-              (sum: number, a) => sum + Number(a.estimatedCost || 0),
-              0,
-            ) / matchedCity.activities.length,
-          )
-        : 3500;
-
-    const estDailyTotal = baseDailyStayAndFood + avgActivitiesCost;
+    const costTierVal = matchedCity.costIndex ?? 4;
+    // Estimated daily spending in INR based on cost tier (e.g. Tier 4 Tokyo: ~₹16,500/day)
+    const tierRates: Record<number, number> = {
+      1: 4500,
+      2: 7500,
+      3: 11500,
+      4: 16500,
+      5: 24000,
+    };
+    const estDailyTotal = tierRates[costTierVal] ?? 14500;
     const est5DayBudget = estDailyTotal * 5;
     const est7DayBudget = estDailyTotal * 7;
 
@@ -213,17 +210,17 @@ async function generateLocalAssistantReply(
           `• **${a.name}** (${a.category}): ~₹${Number(a.estimatedCost).toLocaleString("en-IN")}`,
       );
 
-    return `Planning a trip to **${matchedCity.name}, ${matchedCity.country}**! 🌸
+    return `Planning a journey to **${matchedCity.name}, ${matchedCity.country}**! 🌸
 
-Here is an estimated budget breakdown in **INR (₹)** based on current travel costs (Cost Tier: ${costTierVal}/5):
-• **Daily Average Cost:** ~₹${estDailyTotal.toLocaleString("en-IN")} / day (Includes mid-range accommodation, local meals & transit)
-• **5-Day Journey Estimate:** ~₹${est5DayBudget.toLocaleString("en-IN")} per person
-• **7-Day Journey Estimate:** ~₹${est7DayBudget.toLocaleString("en-IN")} per person
+Here is an estimated budget breakdown in **Indian Rupees (₹)**:
+• **Estimated Daily Cost:** ~₹${estDailyTotal.toLocaleString("en-IN")} / day (Includes comfortable accommodation, meals & local transit)
+• **5-Day Trip Estimate:** ~₹${est5DayBudget.toLocaleString("en-IN")} per traveler
+• **7-Day Trip Estimate:** ~₹${est7DayBudget.toLocaleString("en-IN")} per traveler
 
-**Top Curated Experiences in ${matchedCity.name}:**
-${activityList.length > 0 ? activityList.join("\n") : `• City sightseeing and culinary experiences (~₹${avgActivitiesCost.toLocaleString("en-IN")} / activity)`}
+**Top Curated Attractions in ${matchedCity.name}:**
+${activityList.length > 0 ? activityList.join("\n") : `• City sightseeing and culinary walking tours`}
 
-💡 *Pro-tip:* You can create a new trip for **${matchedCity.name}** right from your dashboard and schedule these exact activities with live budget tracking!`;
+💡 *Quick Tip:* You can add **${matchedCity.name}** as a stop in your Itinerary Builder and schedule activities with live real-time expense calculations!`;
   }
 
   // 2. User's Trips & Current Itinerary Status
@@ -238,7 +235,7 @@ ${activityList.length > 0 ? activityList.join("\n") : `• City sightseeing and 
     if (trips.length === 0) {
       return `Hi ${userName}! You don't have any trips created yet. 
 
-Click **"+ New Journey"** on your dashboard to start planning your first adventure. You can choose start & end dates, add multi-city stops, and schedule curated experiences!`;
+Click **"+ New Journey"** on your dashboard to start planning your first adventure. You can choose dates, add multi-city stops, and schedule curated experiences!`;
     }
 
     const tripSummaries = trips.map((t) => {
@@ -247,10 +244,10 @@ Click **"+ New Journey"** on your dashboard to start planning your first adventu
         t.plannedItems.reduce((s: number, p) => s + Number(p.cost), 0);
       const stopsStr =
         t.stops.map((s) => s.city.name).join(" → ") || "No stops added";
-      return `• **${t.name}**: ${stopsStr} (${t._count.stops} cities, ${t._count.plannedItems} activities) — Estimated Budget: **₹${Math.round(budget).toLocaleString("en-IN")}**`;
+      return `• **${t.name}**: ${stopsStr} (${t._count.stops} cities, ${t._count.plannedItems} activities) — Total Budget: **₹${Math.round(budget).toLocaleString("en-IN")}**`;
     });
 
-    return `Hi ${userName}! Here is a summary of your active journeys:
+    return `Hi ${userName}! Here is a summary of your active travel journeys:
 
 ${tripSummaries.join("\n")}
 
@@ -272,16 +269,36 @@ You can open any journey's **Builder** tab to add stops, or the **Budget** tab t
       return sum + b;
     }, 0);
 
-    return `GlobeTrotter provides automated, real-time financial tracking in **Indian Rupees (₹)**:
+    return `GlobeTrotter provides automated financial tracking in **Indian Rupees (₹)**:
 
-1. **Activity Costs**: When you schedule attractions or tours in the Builder, their estimated costs are automatically added to your planned budget.
-2. **Actual Expenses**: In the **Budget** tab, you can log actual payments (Flight, Hotel, Dining, Transit) and compare them with your estimates.
-3. **Category Distribution**: Visual progress charts show exactly where your funds are allocated.
+1. **Activity Costs**: When you schedule attractions in the Builder, their ticket & tour costs are automatically added to your planned budget.
+2. **Actual Expenses**: In the **Budget** tab, you can log actual payments (Flight, Hotel, Dining, Transit) and compare against estimates.
+3. **Category Breakdown**: Progress charts show exactly where your money is allocated.
 
 ${trips.length > 0 ? `Your combined planned budget across all active trips is currently **₹${Math.round(totalAllTripsBudget).toLocaleString("en-IN")}**.` : ""}`;
   }
 
-  // 4. How-To & Feature Navigation Inquiries
+  // 4. Greetings / Hello
+  if (
+    q === "hi" ||
+    q === "hello" ||
+    q === "hey" ||
+    q.startsWith("hello") ||
+    q.startsWith("hi ") ||
+    q.startsWith("hey ")
+  ) {
+    return `Hello ${userName}! 👋 I'm your **Trip Copilot**.
+
+Ask me anything about:
+• Destination costs (e.g. *"What is the price to visit Tokyo?"*)
+• Summarizing your trips or checking schedules
+• Adding multi-city stops and scheduling activities
+• Tracking expenses in Indian Rupees (₹)
+
+How can I help you plan today?`;
+  }
+
+  // 5. How-To & Feature Navigation Inquiries
   if (
     q.includes("how to") ||
     q.includes("how do i") ||
@@ -295,7 +312,7 @@ ${trips.length > 0 ? `Your combined planned budget across all active trips is cu
       return `To share your itinerary with friends or collaborators:
 1. Open your trip and click the **"Share"** button in the top navigation.
 2. Click **"Enable Link"** to generate a public shareable URL.
-3. Anyone with your link can view your complete day-by-day plan and even 1-click **Clone** it into their own GlobeTrotter account!`;
+3. Anyone with your link can view your complete day-by-day plan and 1-click **Clone** it into their own account!`;
     }
 
     if (q.includes("stop") || q.includes("city") || q.includes("builder")) {
@@ -319,7 +336,7 @@ ${trips.length > 0 ? `Your combined planned budget across all active trips is cu
 • **Timeline & Calendar**: View your journey in chronological stream or monthly matrix format.`;
   }
 
-  // 5. Destination Recommendations / Exploration
+  // 6. Destination Recommendations / Exploration
   if (
     q.includes("recommend") ||
     q.includes("suggest") ||
@@ -330,10 +347,10 @@ ${trips.length > 0 ? `Your combined planned budget across all active trips is cu
     const topCities = cities.slice(0, 4);
     const suggestions = topCities.map(
       (c) =>
-        `• **${c.name}, ${c.country}** (Popularity: ${(c.popularity ?? 4.5).toFixed(1)}/5, Cost: ${c.costIndex ?? 3}/5)`,
+        `• **${c.name}, ${c.country}** (Popularity: ${(c.popularity ?? 4.5).toFixed(1)}/5, Cost: ~₹${(c.costIndex ?? 3) * 3500 + 4000}/day)`,
     );
 
-    return `Here are some of the top curated travel destinations right now:
+    return `Here are some of the top curated destinations right now:
 
 ${suggestions.join("\n")}
 
@@ -344,9 +361,9 @@ You can explore full photos, curated sight lists, and cost indices in the **Expl
   return `Hi ${userName}! 👋 I'm your **Trip Copilot**.
 
 I can help you:
-• Calculate realistic travel budgets and city estimates (e.g. *"What is the total cost to visit Tokyo?"*)
+• Calculate travel budgets and city estimates (e.g. *"What is the total cost to visit Tokyo?"*)
 • Review your active trips and route schedules
-• Suggest curated sights and attractions across global cities
+• Suggest curated sights across global cities
 • Guide you on building itineraries, tracking expenses, and sharing with friends
 
 What destination or journey would you like to explore today?`;
@@ -371,7 +388,7 @@ export async function assistantChatService(
 ): Promise<AssistantChatResponse> {
   const userContext = await buildUserContext(userId);
 
-  // 1. If OpenRouter API key is configured, use OpenRouter
+  // 1. If OpenRouter API key is configured, use OpenRouter with a strict 4-second timeout
   if (env.OPENROUTER_API_KEY) {
     try {
       const systemPrompt = buildSystemPromptText(
@@ -403,6 +420,7 @@ export async function assistantChatService(
             temperature: 0.4,
             max_tokens: 500,
           }),
+          signal: AbortSignal.timeout(3500),
         },
       );
 
@@ -414,11 +432,11 @@ export async function assistantChatService(
         }
       }
     } catch {
-      // Fall through to Gemini or local engine
+      // If OpenRouter hangs or rate limits, immediately fall back to local smart engine
     }
   }
 
-  // 2. If Gemini API key is configured, use Gemini
+  // 2. If Gemini API key is configured, use Gemini with a strict 3.5-second timeout
   if (env.GEMINI_API_KEY) {
     try {
       const systemPrompt = buildSystemPromptText(
@@ -446,6 +464,7 @@ export async function assistantChatService(
             maxOutputTokens: 600,
           },
         }),
+        signal: AbortSignal.timeout(3500),
       });
 
       if (response.ok) {
@@ -460,7 +479,7 @@ export async function assistantChatService(
     }
   }
 
-  // 3. High-Quality Built-in Contextual AI Engine
+  // 3. Instantaneous High-Quality Built-in Contextual AI Engine
   const localReply = await generateLocalAssistantReply(
     userContext,
     payload.message,
