@@ -80,6 +80,82 @@ export const apiRoutes = {
     },
   },
 
+  // ─── Trips ─────────────────────────────────────────────────────────────────
+  trips: {
+    list: {
+      path: "/trips",
+      method: "GET",
+      auth: true,
+      description: "List authenticated user trips (paginated, searchable).",
+    },
+    create: {
+      path: "/trips",
+      method: "POST",
+      auth: true,
+      description: "Create a new trip.",
+    },
+    getById: {
+      path: "/trips/:id",
+      method: "GET",
+      auth: true,
+      description: "Get trip details with ordered stops and summary counts.",
+    },
+    update: {
+      path: "/trips/:id",
+      method: "PATCH",
+      auth: true,
+      description:
+        "Update trip metadata (name, dates, description, visibility, cover).",
+    },
+    delete: {
+      path: "/trips/:id",
+      method: "DELETE",
+      auth: true,
+      description:
+        "Delete trip and cascade delete all stops, activities, and expenses.",
+    },
+    summary: {
+      path: "/trips/:id/summary",
+      method: "GET",
+      auth: true,
+      description: "Get summary stats for a single trip.",
+    },
+  },
+
+  // ─── Stops & Itinerary ─────────────────────────────────────────────────────
+  stops: {
+    list: {
+      path: "/trips/:tripId/stops",
+      method: "GET",
+      auth: true,
+      description: "List all ordered stops for a trip.",
+    },
+    add: {
+      path: "/trips/:tripId/stops",
+      method: "POST",
+      auth: true,
+      description: "Add a city stop to a trip with arrival/departure dates.",
+    },
+    update: {
+      path: "/trips/:tripId/stops/:stopId",
+      method: "PATCH",
+      auth: true,
+      description: "Update stop dates or city assignment.",
+    },
+    delete: {
+      path: "/trips/:tripId/stops/:stopId",
+      method: "DELETE",
+      auth: true,
+      description: "Delete a stop and cascade delete its planned activities.",
+    },
+    reorder: {
+      path: "/trips/:tripId/stops/reorder",
+      method: "PATCH",
+      auth: true,
+      description: "Reorder stops within a trip in a single transaction.",
+    },
+  },
+
   // ─── ADD NEW ROUTES BELOW THIS LINE ────────────────────────────────────────
   // Follow the same pattern: add here first, then implement on backend, then consume on frontend.
 } as const;
