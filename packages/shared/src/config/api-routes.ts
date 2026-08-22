@@ -22,13 +22,50 @@ export const apiRoutes = {
     },
   },
 
-  // ─── Auth ──────────────────────────────────────────────────────────────────
+  // ─── Auth & Profile ────────────────────────────────────────────────────────
   auth: {
+    signup: {
+      path: "/auth/signup",
+      method: "POST",
+      auth: false,
+      description: "Register a new user account with email and password.",
+    },
     login: {
       path: "/auth/login",
       method: "POST",
       auth: false,
       description: "Authenticate with email & password. Returns access token.",
+    },
+    me: {
+      path: "/auth/me",
+      method: "GET",
+      auth: true,
+      description: "Get authenticated user profile.",
+    },
+    updateProfile: {
+      path: "/auth/profile",
+      method: "PATCH",
+      auth: true,
+      description: "Update user profile details (name, language, photoUrl).",
+    },
+    changePassword: {
+      path: "/auth/change-password",
+      method: "POST",
+      auth: true,
+      description: "Change current user password.",
+    },
+    savedDestinations: {
+      path: "/auth/saved-destinations",
+      method: "GET",
+      auth: true,
+      description:
+        "Get all saved destinations (bookmarked cities) for the user.",
+    },
+    toggleSavedDestination: {
+      path: "/auth/saved-destinations/:cityId",
+      method: "POST",
+      auth: true,
+      description: "Bookmark or remove a city from user's saved destinations.",
     },
   },
 
@@ -38,7 +75,8 @@ export const apiRoutes = {
       path: "/dashboard/summary",
       method: "GET",
       auth: true,
-      description: "Returns summary statistics for the authenticated user.",
+      description:
+        "Returns summary statistics and recent trips for the authenticated user.",
     },
   },
 
