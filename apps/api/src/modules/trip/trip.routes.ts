@@ -1,6 +1,8 @@
 import {
   addPlannedActivitySchema,
   addStopSchema,
+  aiSuggestionRequestSchema,
+  batchItineraryImportSchema,
   createExpenseSchema,
   createTripSchema,
   duplicateTripSchema,
@@ -14,6 +16,7 @@ import {
 import { createRouter } from "../../lib/create-router.js";
 import { validateBody } from "../../lib/validate-request.js";
 import { requireAuth } from "../../middleware/require-auth.js";
+import { generateAiSuggestionsHandler } from "../ai/ai-suggestion.controller.js";
 import { getBudgetSummaryHandler } from "../budget/budget.controller.js";
 import {
   createExpenseHandler,
@@ -23,6 +26,7 @@ import {
 } from "../budget/expense.controller.js";
 import {
   addPlannedActivityHandler,
+  batchImportItineraryHandler,
   deletePlannedActivityHandler,
   listPlannedActivitiesHandler,
   reorderPlannedActivitiesHandler,
@@ -71,6 +75,13 @@ tripRouter.post(
 tripRouter.post("/:id/share-link", generateShareLinkHandler);
 tripRouter.delete("/:id/share-link", revokeShareLinkHandler);
 
+// ─── AI Suggestions ────────────────────────────────────────────────────────────
+tripRouter.post(
+  "/:tripId/ai-suggestions",
+  validateBody(aiSuggestionRequestSchema),
+  generateAiSuggestionsHandler,
+);
+
 // ─── Stop & Itinerary Routes ───────────────────────────────────────────────────
 tripRouter.get("/:tripId/stops", listStopsHandler);
 tripRouter.post("/:tripId/stops", validateBody(addStopSchema), addStopHandler);
@@ -95,6 +106,11 @@ tripRouter.post(
   "/:tripId/stops/:stopId/activities",
   validateBody(addPlannedActivitySchema),
   addPlannedActivityHandler,
+);
+tripRouter.post(
+  "/:tripId/itinerary/import",
+  validateBody(batchItineraryImportSchema),
+  batchImportItineraryHandler,
 );
 tripRouter.patch(
   "/:tripId/stops/:stopId/activities/reorder",

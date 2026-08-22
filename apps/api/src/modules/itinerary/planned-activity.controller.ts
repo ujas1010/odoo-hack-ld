@@ -5,6 +5,7 @@ import { AppError } from "../../middleware/error-handler.js";
 import { httpStatus } from "../../constants/http.js";
 import {
   addPlannedActivityService,
+  batchImportItineraryService,
   deletePlannedActivityService,
   listPlannedActivitiesService,
   reorderPlannedActivitiesService,
@@ -138,5 +139,22 @@ export const reorderPlannedActivitiesHandler = asyncHandler(
       req.body,
     );
     return sendOk(res, result, "Planned activities reordered successfully.");
+  },
+);
+
+export const batchImportItineraryHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const tripId = Array.isArray(req.params.tripId)
+      ? req.params.tripId[0]
+      : req.params.tripId;
+    if (!tripId) {
+      throw new AppError("Trip ID is required.", httpStatus.badRequest);
+    }
+    const result = await batchImportItineraryService(
+      req.user!.sub,
+      tripId,
+      req.body,
+    );
+    return sendOk(res, result, "Batch itinerary items processed.");
   },
 );
