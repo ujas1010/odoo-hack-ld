@@ -1,221 +1,232 @@
-# Project Template
+# 🧭 GlobeTrotter — Smart Multi-City Travel Planning Platform
 
-[![CI](https://github.com/MANANPATEL7310/Template/actions/workflows/ci.yml/badge.svg)](https://github.com/MANANPATEL7310/Template/actions/workflows/ci.yml)
-![Node](https://img.shields.io/badge/Node-22-339933?logo=node.js&logoColor=white)
-![pnpm](https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
-![Turborepo](https://img.shields.io/badge/Turborepo-2.5-EF4444?logo=turborepo&logoColor=white)
+[![Node](https://img.shields.io/badge/Node-22-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![pnpm](https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white)](https://pnpm.io)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Turborepo](https://img.shields.io/badge/Turborepo-2.5-EF4444?logo=turborepo&logoColor=white)](https://turbo.build)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Prisma](https://img.shields.io/badge/Prisma-5.22-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io)
 
-> A centralized, TypeScript-first monorepo template for React + Express projects.
-> Start from a real product shell — not a blank React starter.
+> **GlobeTrotter** is a modern, full-stack travel planning platform built with a cinematic **Sunset Adventure** design theme. Design complex multi-city journeys, schedule curated attractions, track dynamic travel budgets in Indian Rupees (₹), interact with the **Trip Copilot AI assistant**, and share or clone itineraries with zero friction.
 
 ---
 
-## Architecture
+## 🌟 Key Features
+
+- **🗺️ Interactive Multi-City Itinerary Builder:**
+  - Add and reorder destinations with automatic chronological date-invariant checking.
+  - Schedule sightseeing, dining, transit, and cultural activities with timing and cost tracking.
+- **💰 Dynamic Smart Budget Engine (INR ₹):**
+  - Real-time cost computation aggregating planned activities and manual expense receipts.
+  - Visual category breakdown progress bars (Flight, Stay, Food, Transit, Activities).
+- **📅 Timeline & Calendar Views:**
+  - Chronological activity stream with transit waypoints and interactive day/month schedule matrix.
+- **🤖 Trip Copilot AI Assistant:**
+  - Integrated AI assistant powered by OpenRouter / Gemini with a built-in intelligent contextual fallback engine.
+  - Estimates real city budgets (e.g. _"What is the total cost to visit Tokyo?"_), summarizes user itineraries, and provides step-by-step app navigation.
+- **🌍 Curated Global Destinations Catalog:**
+  - Explore world hubs across Europe, Asia, Americas, and Oceania with real daily cost estimations (`₹4,500/day` to `₹24,000/day`), popularity ratings, and bookmark wishlist.
+- **🔗 Public Share & 1-Click Itinerary Cloning:**
+  - Generate clean public share links (`/share/:slug`) allowing friends to view and 1-click duplicate the entire journey into their own workspace.
+- **🌅 Sunset Adventure Design Language:**
+  - Cinematic dark mode (`#0B0D10` / `#13181F` / `#1D2129`) with warm amber (`#FFC87A`) and coral accents (`#FF6B3D`), paired with a reduced-glare soft sand light theme (`#EAE3DA`) and glassmorphism.
+
+---
+
+## 🏗️ Architecture
 
 ```mermaid
 graph TB
-  subgraph Monorepo["pnpm workspace + Turborepo"]
+  subgraph Monorepo["Turborepo + pnpm workspace"]
     direction TB
 
     subgraph Apps
-      WEB["apps/web<br/>React · Vite · TailwindCSS"]
-      API["apps/api<br/>Express · JWT · Pino"]
+      WEB["apps/web<br/>React 19 · Vite 7 · TailwindCSS v4 · Zustand · TanStack Query"]
+      API["apps/api<br/>Node.js · Express 5 · Prisma ORM · JWT · Pino"]
     end
 
     subgraph Packages
-      SHARED["packages/shared<br/>Zod schemas · types · config"]
-      TSCONFIG["packages/typescript-config<br/>base · react · node · library"]
-      ESLINTCFG["packages/eslint-config<br/>base · react · node"]
+      SHARED["packages/shared<br/>Zod Schemas · TypeScript DTOs · API Routes · Constants"]
+      TSCONFIG["packages/typescript-config<br/>Base · React · Node"]
+      ESLINTCFG["packages/eslint-config<br/>ESLint 9 Flat Config"]
     end
 
     WEB --> SHARED
     API --> SHARED
     WEB --> TSCONFIG
-    WEB --> ESLINTCFG
     API --> TSCONFIG
-    API --> ESLINTCFG
     SHARED --> TSCONFIG
-    SHARED --> ESLINTCFG
   end
 
-  CI["GitHub Actions CI<br/>lint · typecheck · build"]
-  DOCKER["Docker / Compose<br/>API production container"]
+  subgraph Cloud["Production Deployments"]
+    VERCEL["Frontend on Vercel<br/>(SPA Rewrite · Global CDN)"]
+    RENDER["Backend on Render<br/>(Express API Service)"]
+    NEON["PostgreSQL on Neon<br/>(Serverless Database)"]
+  end
 
-  Monorepo --> CI
-  Monorepo --> DOCKER
+  WEB -.-> VERCEL
+  API -.-> RENDER
+  RENDER --> NEON
 ```
 
-## Stack
+---
 
-| Layer              | Tech                                                                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| **Frontend**       | React 19, Vite 7, React Router v7, Zustand, React Query, Axios, React Hook Form, Zod, Tailwind CSS v4, Lucide, React Hot Toast |
-| **Backend**        | Express 5, JWT auth, Zod env validation, Pino structured logging, Helmet                                                       |
-| **Shared**         | Zod schemas, TypeScript types, app config, route constants                                                                     |
-| **Tooling**        | Turborepo, pnpm workspaces, ESLint 9 flat config, Prettier, Husky + lint-staged                                                |
-| **Infrastructure** | Docker multi-stage build, Docker Compose, GitHub Actions CI                                                                    |
+## 💻 Tech Stack
 
-## Quick Start
+| Layer        | Technology                                                                                                                                             |
+| :----------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Frontend** | React 19, Vite 7, React Router v7, Zustand (State + Persist), TanStack React Query v5, Tailwind CSS v4, Lucide Icons, React Hot Toast, React Hook Form |
+| **Backend**  | Node.js 22, Express 5, Prisma ORM 5.22, PostgreSQL, JWT Authentication, bcryptjs, Helmet, CORS, Pino Logger                                            |
+| **Shared**   | Zod Schemas (Runtime Validation & Type Inference), Universal Route Definitions                                                                         |
+| **AI Layer** | OpenRouter API / Google Gemini API + Built-in Local Contextual Assistant Fallback Engine                                                               |
+| **Tooling**  | Turborepo 2.9, pnpm workspaces, ESLint 9 (Flat Config), Prettier, Husky + lint-staged                                                                  |
+
+---
+
+## 🚀 Quick Start (Local Development)
+
+### 1. Prerequisites
+
+- **Node.js**: `v20+` or `v22+`
+- **pnpm**: `v10+` (`corepack enable pnpm`)
+- **PostgreSQL**: Local Postgres or a free [Neon](https://neon.tech) database.
+
+### 2. Installation
 
 ```bash
-# 1. Clone
-git clone https://github.com/MANANPATEL7310/Template.git my-project
-cd my-project
+# Clone the repository
+git clone https://github.com/ujas1010/odoo-hack-ld.git
+cd odoo-hack-ld
 
-# 2. Install
+# Install all monorepo dependencies
 pnpm install
+```
 
-# 3. Set up environment
-cp apps/web/.env.example apps/web/.env
-cp apps/api/.env.example apps/api/.env
+### 3. Configure Environment Variables
 
-# 4. Run
+Create `.env` files in root, `apps/api`, and `apps/web`:
+
+**`apps/api/.env`**:
+
+```ini
+PORT=4000
+NODE_ENV=development
+CORS_ORIGIN=http://localhost:5173
+DATABASE_URL="postgresql://user:password@localhost:5432/globetrotter?sslmode=require"
+JWT_SECRET="globetrotter-super-secret-jwt-key-change-in-production-min-16-chars"
+JWT_EXPIRES_IN="7d"
+
+# Optional AI Assistant Keys (built-in intelligent fallback works without keys)
+OPENROUTER_API_KEY=""
+OPENROUTER_MODEL="nvidia/nemotron-3.5-lightning:free"
+OPENROUTER_BASE_URL="https://openrouter.ai/api/v1"
+OPENROUTER_APP_NAME="GlobeTrotter"
+GEMINI_API_KEY=""
+```
+
+**`apps/web/.env`**:
+
+```ini
+VITE_APP_NAME="GlobeTrotter"
+VITE_API_URL="http://localhost:4000/api/v1"
+```
+
+### 4. Initialize Database & Seed Sample Data
+
+```bash
+# Push Prisma schema to your database
+pnpm --filter @template/api exec prisma db push
+
+# Seed cities, curated attractions, and sample demo accounts
+pnpm --filter @template/api exec prisma db seed
+```
+
+### 5. Start Development Server
+
+```bash
 pnpm dev
 ```
 
-The web app starts on `http://localhost:5173` and the API on `http://localhost:4000`.
+- **Web Application:** `http://localhost:5173`
+- **API Backend:** `http://localhost:4000/api/v1`
+- **API Health Check:** `http://localhost:4000/api/v1/health`
 
-## Workspace Structure
+---
 
-```text
-├── apps/
-│   ├── api/                    # Express backend
-│   │   ├── src/
-│   │   │   ├── config/         # Env validation, logger
-│   │   │   ├── constants/      # HTTP status codes
-│   │   │   ├── lib/            # Async handler, request validation
-│   │   │   ├── middleware/     # Auth guard, error handler, 404
-│   │   │   ├── modules/        # Feature modules (auth, dashboard, health)
-│   │   │   ├── routes/         # Route aggregator
-│   │   │   └── types/          # Express augmentations
-│   │   └── Dockerfile
-│   └── web/                    # React frontend
-│       └── src/
-│           ├── app/            # Provider composition
-│           ├── components/     # Shared + UI primitives
-│           ├── config/         # Env, navigation
-│           ├── features/       # Feature folders (auth, dashboard, marketing, settings)
-│           ├── hooks/          # Global hooks
-│           ├── lib/            # cn(), query client
-│           ├── router/         # Route definitions
-│           ├── services/       # Axios API client
-│           ├── stores/         # Zustand stores
-│           ├── styles/         # Tailwind + design tokens
-│           ├── theme/          # Theme provider + palette
-│           └── types/          # API types
-├── packages/
-│   ├── shared/                 # Cross-app schemas, types, config
-│   ├── eslint-config/          # Shared ESLint presets
-│   └── typescript-config/      # Shared TS config presets
-├── .github/workflows/ci.yml   # GitHub Actions pipeline
-├── docker-compose.yml          # Container orchestration
-├── turbo.json                  # Turborepo task config
-└── pnpm-workspace.yaml         # Workspace definition
-```
+## 🔑 Pre-seeded Demo Accounts
 
-## Scripts
+You can log in immediately with the following accounts (or use the **1-Click Demo Buttons** on the Sign In page):
 
-| Command             | Description                     |
-| ------------------- | ------------------------------- |
-| `pnpm dev`          | Run web + API together          |
-| `pnpm dev:web`      | Run web only                    |
-| `pnpm dev:api`      | Run API only                    |
-| `pnpm build`        | Build all workspaces            |
-| `pnpm lint`         | Lint all workspaces             |
-| `pnpm typecheck`    | Type-check all workspaces       |
-| `pnpm format`       | Check formatting                |
-| `pnpm format:write` | Fix formatting                  |
-| `pnpm clean`        | Remove dist/node_modules/.turbo |
-| `pnpm gen:module`   | Generate an API module          |
-| `pnpm gen:feature`  | Generate a web feature          |
-| `pnpm db:start`     | Start local Postgres via Docker |
-| `pnpm db:push`      | Push Prisma schema to DB        |
-| `pnpm db:studio`    | Open Prisma Studio              |
-| `pnpm db:migrate`   | Create a Prisma migration       |
-| `pnpm db:generate`  | Generate Prisma client          |
+| Role                 | Email                    | Password       |
+| :------------------- | :----------------------- | :------------- |
+| **Demo Traveler**    | `demo@globetrotter.com`  | `Password123!` |
+| **Admin**            | `admin@globetrotter.com` | `Password123!` |
+| **Traveler (Sarah)** | `sarah@globetrotter.com` | `Password123!` |
 
-## Customizing the Template
+---
 
-### Renaming the project
+## 🌐 Production Deployment Guide
 
-1. Replace `@template/` prefix in all `package.json` files with your scope (e.g., `@myapp/`)
-2. Update `appMeta` in `packages/shared/src/config/app.ts`
-3. Update `storageKeys` prefixes in the same file
-4. Change the `<title>` in `apps/web/index.html`
+### A. Deploy PostgreSQL Database (Neon)
 
-### Adding a new feature module (frontend)
+1. Create a project at [Neon](https://neon.tech).
+2. Copy the **Pooled connection string** (e.g. `postgresql://user:password@ep-xyz-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require`).
 
-```text
-features/
-  your-feature/
-    api/           # Service functions calling the backend
-    components/    # UI components scoped to this feature
-    hooks/         # React Query hooks, form hooks
-    pages/         # Page components for the router
-    schemas/       # Zod schemas (or re-export from shared)
-```
+### B. Deploy Backend Web Service (Render)
 
-### Adding a new API module (backend)
+1. Go to [Render Dashboard](https://dashboard.render.com) → **New +** → **Web Service**.
+2. Connect your GitHub repository `ujas1010/odoo-hack-ld` (branch `main`).
+3. Configuration:
+   - **Root Directory:** _(leave blank)_
+   - **Runtime:** `Node`
+   - **Build Command:**
+     ```bash
+     pnpm install && pnpm --filter @template/shared build && pnpm --filter @template/api exec prisma generate && pnpm --filter @template/api build && pnpm --filter @template/api exec prisma db push && pnpm --filter @template/api exec prisma db seed
+     ```
+   - **Start Command:**
+     ```bash
+     pnpm --filter @template/api start
+     ```
+4. Add Environment Variables on Render:
+   - `NODE_ENV`: `production`
+   - `PORT`: `10000`
+   - `DATABASE_URL`: _Your Neon connection string_
+   - `JWT_SECRET`: _Your secure JWT secret_
+   - `JWT_EXPIRES_IN`: `7d`
+   - `CORS_ORIGIN`: `*` _(or your Vercel frontend URL)_
+   - `OPENROUTER_API_KEY`: _(Optional)_
+   - `OPENROUTER_MODEL`: `nvidia/nemotron-3.5-lightning:free`
+   - `OPENROUTER_BASE_URL`: `https://openrouter.ai/api/v1`
+   - `OPENROUTER_APP_NAME`: `GlobeTrotter`
 
-```text
-modules/
-  your-module/
-    your-module.controller.ts   # Request handlers
-    your-module.routes.ts       # Express router
-    your-module.service.ts      # Business logic
-    your-module.schema.ts       # Zod validation (import from @template/shared)
-```
+### C. Deploy Frontend (Vercel)
 
-Then register the router in `src/routes/index.ts`.
+1. Go to [Vercel](https://vercel.com/new) → Import `ujas1010/odoo-hack-ld`.
+2. Configuration:
+   - **Framework Preset:** `Vite`
+   - **Root Directory:** `apps/web`
+3. Add Environment Variables on Vercel:
+   - `VITE_APP_NAME`: `GlobeTrotter`
+   - `VITE_API_URL`: `https://<YOUR-RENDER-URL>.onrender.com/api/v1`
+4. Click **Deploy**.
 
-### Adding a database
+---
 
-1. The `db` service (Postgres) is already enabled in `docker-compose.yml`. Start it with `pnpm db:start`.
-2. Add your ORM dependency (e.g., Prisma, Drizzle) to `apps/api`
-3. Add `DATABASE_URL` to `apps/api/.env.example` and the Zod env schema
+## 🛠️ Monorepo Scripts
 
-## Frontend Highlights
+| Command          | Description                                                                                 |
+| :--------------- | :------------------------------------------------------------------------------------------ |
+| `pnpm dev`       | Run Vite frontend + Express backend concurrently with live reload                           |
+| `pnpm build`     | Build all monorepo packages and apps (`@template/shared`, `@template/api`, `@template/web`) |
+| `pnpm lint`      | Run ESLint with zero-warning threshold across all packages                                  |
+| `pnpm typecheck` | Run TypeScript type checks across all packages                                              |
+| `pnpm format`    | Run Prettier code formatting check                                                          |
+| `pnpm db:push`   | Sync Prisma schema with database without migrations                                         |
+| `pnpm db:seed`   | Seed catalog destinations, sample itineraries, and users                                    |
+| `pnpm db:studio` | Launch Prisma Studio GUI database browser                                                   |
 
-- Feature-folder architecture with clean separation of concerns
-- Centralized semantic design tokens with light/dark theme support
-- Token-based auth store with Zustand persist + Axios interceptors
-- Protected route scaffolding with hydration guard
-- React Error Boundary for crash recovery
-- Pre-wired form, validation, notification, and query patterns
-- CVA-based UI primitives (Button, Badge, Card, Input, Spinner)
+---
 
-## Backend Highlights
+## 📄 License
 
-- Clean Express module boundaries (controller → service separation)
-- Auth-ready JWT flow with middleware guard
-- Shared Zod schemas between frontend and backend (zero drift)
-- Structured logging with Pino (pretty in dev, JSON in prod)
-- Multi-stage Docker build for minimal production images
-- Health check endpoint at `/api/v1/health`
-
-## Pre-commit Hooks
-
-Husky + lint-staged runs automatically on every commit:
-
-- **ESLint** on `*.ts`, `*.tsx`, `*.mjs` files
-- **Prettier** on `*.ts`, `*.tsx`, `*.json`, `*.md`, `*.css`, `*.yml`
-
-## Docker
-
-```bash
-# Build and run the API
-docker compose up --build
-
-# Or build the image directly
-docker build -f apps/api/Dockerfile -t template-api .
-```
-
-## CI/CD
-
-GitHub Actions runs on every push/PR to `main`:
-
-1. **Install** — pnpm with lockfile verification
-2. **Lint** — ESLint across all workspaces
-3. **Typecheck** — TypeScript across all workspaces
-4. **Build** — Production build of all packages and apps
+This project is open source and available under the [MIT License](LICENSE).
