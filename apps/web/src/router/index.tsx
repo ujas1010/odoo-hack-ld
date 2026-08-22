@@ -8,6 +8,11 @@ import { DashboardPage } from "@/features/dashboard/pages/dashboard-page";
 import { HomePage } from "@/features/marketing/pages/home-page";
 import { SettingsPage } from "@/features/settings/pages/settings-page";
 import { TripListPage } from "@/features/trips/pages/trip-list-page";
+import { ItineraryBuilderPage } from "@/features/itinerary/pages/itinerary-builder-page";
+import { TripTimelinePage } from "@/features/itinerary/pages/trip-timeline-page";
+import { TripCalendarPage } from "@/features/itinerary/pages/trip-calendar-page";
+import { TripBudgetPage } from "@/features/budget/pages/trip-budget-page";
+import { PublicTripPage } from "@/features/share/pages/public-trip-page";
 
 export const router = createBrowserRouter([
   {
@@ -17,6 +22,10 @@ export const router = createBrowserRouter([
   {
     path: webRoutes.login,
     element: <LoginPage />,
+  },
+  {
+    path: webRoutes.share,
+    element: <PublicTripPage />,
   },
   {
     element: <ProtectedRoute />,
@@ -31,6 +40,22 @@ export const router = createBrowserRouter([
           {
             path: webRoutes.trips,
             element: <TripListPage />,
+          },
+          {
+            path: webRoutes.tripBuilder,
+            element: <ItineraryBuilderPage />,
+          },
+          {
+            path: webRoutes.tripTimeline,
+            element: <TripTimelinePage />,
+          },
+          {
+            path: webRoutes.tripCalendar,
+            element: <TripCalendarPage />,
+          },
+          {
+            path: webRoutes.tripBudget,
+            element: <TripBudgetPage />,
           },
           {
             path: webRoutes.settings,
