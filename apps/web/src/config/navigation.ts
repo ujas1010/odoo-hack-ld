@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { LayoutDashboard, Plane, Settings, LogIn } from "lucide-react";
+import { LayoutDashboard, Plane, Compass, Settings, LogIn } from "lucide-react";
 import { webRoutes } from "@/config/routes";
 
 export type NavigationItem = {
@@ -19,6 +19,11 @@ export const privateNavigation: NavigationItem[] = [
     title: "My Trips",
     href: webRoutes.trips,
     icon: Plane,
+  },
+  {
+    title: "Explore Destinations",
+    href: webRoutes.explore,
+    icon: Compass,
   },
   {
     title: "Settings & Profile",

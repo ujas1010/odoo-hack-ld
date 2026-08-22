@@ -8,6 +8,8 @@ import { DashboardPage } from "@/features/dashboard/pages/dashboard-page";
 import { HomePage } from "@/features/marketing/pages/home-page";
 import { SettingsPage } from "@/features/settings/pages/settings-page";
 import { TripListPage } from "@/features/trips/pages/trip-list-page";
+import { ExplorePage } from "@/features/explore/pages/explore-page";
+import { ItineraryBuilderPage } from "@/features/itinerary/pages/itinerary-builder-page";
 
 export const router = createBrowserRouter([
   {
@@ -31,6 +33,18 @@ export const router = createBrowserRouter([
           {
             path: webRoutes.trips,
             element: <TripListPage />,
+          },
+          {
+            path: webRoutes.tripDetail,
+            element: <ItineraryBuilderPage />,
+          },
+          {
+            path: webRoutes.itineraryBuilder,
+            element: <ItineraryBuilderPage />,
+          },
+          {
+            path: webRoutes.explore,
+            element: <ExplorePage />,
           },
           {
             path: webRoutes.settings,

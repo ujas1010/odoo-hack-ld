@@ -5,7 +5,7 @@ import {
 } from "@template/shared";
 import type {
   ActivityCategory,
-  ActivityListQuery,
+  ActivityListOutputQuery,
   ActivityResponse,
 } from "@template/shared";
 
@@ -15,4 +15,8 @@ export {
   activityResponseSchema,
 };
 
-export type { ActivityCategory, ActivityListQuery, ActivityResponse };
+export type {
+  ActivityCategory,
+  ActivityListOutputQuery as ActivityListQuery,
+  ActivityResponse,
+};
