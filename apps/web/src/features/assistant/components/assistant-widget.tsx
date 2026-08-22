@@ -86,23 +86,32 @@ export function AssistantWidget() {
 
   return (
     <>
-      {/* Floating launcher */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((v) => !v)}
-        aria-label={isOpen ? "Close Trip Copilot" : "Open Trip Copilot"}
-        className={cn(
-          "fixed bottom-6 right-6 z-50 flex size-14 items-center justify-center rounded-full shadow-2xl transition-all duration-200 cursor-pointer",
-          "bg-gradient-to-r from-[#FF6B3D] via-[#FF6B38] to-[#FFC87A] text-white shadow-[#FF6B3D]/30",
-          "hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-[#FF6B3D]/30",
+      {/* Floating launcher with larger size and glowing aura */}
+      <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3">
+        {!isOpen && (
+          <span className="hidden md:inline-flex items-center gap-1.5 rounded-full bg-[#1D2129] border border-white/10 px-3 py-1.5 text-xs font-bold text-[#F7F8FA] shadow-xl backdrop-blur-md animate-fade-in">
+            <span className="size-2 rounded-full bg-[#FF6B3D] animate-ping" />
+            Trip Copilot
+          </span>
         )}
-      >
-        {isOpen ? (
-          <X className="size-6.5 text-[#0B0D10]" />
-        ) : (
-          <Sparkles className="size-6.5 text-[#0B0D10]" />
-        )}
-      </button>
+
+        <button
+          type="button"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-label={isOpen ? "Close Trip Copilot" : "Open Trip Copilot"}
+          className={cn(
+            "flex size-16 items-center justify-center rounded-full shadow-2xl transition-all duration-300 cursor-pointer",
+            "bg-gradient-to-tr from-[#FF6B3D] via-[#FF6B38] to-[#FFC87A] text-[#0B0D10] shadow-[#FF6B3D]/40 ring-4 ring-[#FF6B3D]/30",
+            "hover:scale-110 active:scale-95 focus:outline-none focus:ring-8 focus:ring-[#FF6B3D]/30",
+          )}
+        >
+          {isOpen ? (
+            <X className="size-7.5 text-[#0B0D10]" />
+          ) : (
+            <Sparkles className="size-7.5 text-[#0B0D10] animate-pulse" />
+          )}
+        </button>
+      </div>
 
       {/* Panel */}
       {isOpen && (
@@ -110,8 +119,8 @@ export function AssistantWidget() {
           role="dialog"
           aria-label="Trip Copilot assistant"
           className={cn(
-            "fixed bottom-24 right-6 z-50 flex w-[calc(100vw-3rem)] sm:w-[460px] max-w-lg flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#1D2129] shadow-2xl",
-            "h-[36rem] max-h-[calc(100vh-8rem)] animate-slide-up",
+            "fixed bottom-26 right-6 z-50 flex w-[calc(100vw-3rem)] sm:w-[480px] max-w-lg flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#1D2129] shadow-2xl backdrop-blur-xl",
+            "h-[38rem] max-h-[calc(100vh-9rem)] animate-slide-up",
           )}
         >
           {/* Header */}
@@ -135,7 +144,7 @@ export function AssistantWidget() {
               onClick={() => setIsOpen(false)}
               className="p-1 text-[#A1A7B3] hover:text-[#F7F8FA] cursor-pointer"
             >
-              <X className="size-4.5" />
+              <X className="size-5" />
             </button>
           </div>
 
@@ -212,18 +221,18 @@ export function AssistantWidget() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about planning, budgets, your trips..."
               disabled={chatMutation.isPending}
-              className="flex-1 rounded-xl border border-white/10 bg-[#1D2129] px-3.5 py-2.5 text-sm text-[#F7F8FA] placeholder:text-[#6E7480] focus:border-[#FF6B3D] focus:outline-none focus:ring-1 focus:ring-[#FF6B3D]/30"
+              className="flex-1 rounded-xl border border-white/10 bg-[#1D2129] px-4 py-2.5 text-sm text-[#F7F8FA] placeholder:text-[#6E7480] focus:border-[#FF6B3D] focus:outline-none focus:ring-1 focus:ring-[#FF6B3D]/30"
             />
             <button
               type="submit"
               disabled={!input.trim() || chatMutation.isPending}
               aria-label="Send message"
               className={cn(
-                "flex size-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#FF6B3D] to-[#FF6B38] text-white transition-all cursor-pointer",
+                "flex size-10.5 items-center justify-center rounded-xl bg-gradient-to-r from-[#FF6B3D] to-[#FF6B38] text-white transition-all cursor-pointer",
                 "disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 shadow-md shadow-[#FF6B3D]/25",
               )}
             >
-              <Send className="size-4" />
+              <Send className="size-4.5" />
             </button>
           </form>
         </div>
