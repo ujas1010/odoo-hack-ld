@@ -21,8 +21,8 @@ export function BudgetCounter({
   durationDays,
   totalActivities,
 }: BudgetCounterProps) {
-  const totalCost = Number(budget.totalCost);
-  const targetBudget = budget.targetBudget ? Number(budget.targetBudget) : null;
+  const totalCost = Number(budget.total);
+  const targetBudget = budget.budgetTarget ? Number(budget.budgetTarget) : null;
   const remainingBudget =
     targetBudget !== null ? targetBudget - totalCost : null;
   const percentUsed =
@@ -30,7 +30,8 @@ export function BudgetCounter({
       ? Math.min(Math.round((totalCost / targetBudget) * 100), 100)
       : null;
 
-  const isOverBudget = remainingBudget !== null && remainingBudget < 0;
+  const isOverBudget =
+    budget.overBudget || (remainingBudget !== null && remainingBudget < 0);
   const isNearLimit =
     percentUsed !== null && percentUsed >= 85 && percentUsed <= 100;
 
@@ -41,7 +42,11 @@ export function BudgetCounter({
   };
 
   const dailyAverage =
-    durationDays > 0 ? (totalCost / durationDays).toFixed(2) : "0.00";
+    budget.perDayAverage !== undefined
+      ? Number(budget.perDayAverage).toFixed(2)
+      : durationDays > 0
+        ? (totalCost / durationDays).toFixed(2)
+        : "0.00";
 
   return (
     <div className="surface-card rounded-3xl p-5 sm:p-6 space-y-5 border border-white/20 shadow-xl backdrop-blur-xl">

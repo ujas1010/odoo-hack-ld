@@ -86,16 +86,18 @@ export function ExplorePage() {
 
     setPrefilledTrip({
       id: "",
+      ownerId: "",
       name: `Journey to ${city.name} & Beyond`,
       description: `Exploring iconic sights and experiences in ${city.name}, ${city.country}.`,
-      coverImageUrl: city.imageUrl || undefined,
+      coverImageUrl: city.imageUrl || null,
       startDate: start.toISOString().split("T")[0]!,
       endDate: end.toISOString().split("T")[0]!,
       visibility: "private",
+      shareSlug: null,
       createdAt: start.toISOString(),
       updatedAt: start.toISOString(),
-      userId: "",
     });
+
     setIsTripModalOpen(true);
   };
 
@@ -347,7 +349,7 @@ export function ExplorePage() {
         isOpen={Boolean(selectedCityForDetail)}
         onClose={() => setSelectedCityForDetail(null)}
         onSelectForTrip={(cityId) => {
-          const target = cities.find((c) => c.id === cityId);
+          const target = filteredCities.find((c) => c.id === cityId);
           if (target) handleStartTripWithCity(target);
         }}
       />

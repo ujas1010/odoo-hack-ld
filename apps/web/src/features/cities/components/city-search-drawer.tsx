@@ -392,7 +392,7 @@ export function CitySearchDrawer({
         isOpen={Boolean(detailModalCityId)}
         onClose={() => setDetailModalCityId(null)}
         onSelectForTrip={(cityId) => {
-          const target = cities.find((c) => c.id === cityId);
+          const target = filteredCities.find((c) => c.id === cityId);
           if (target) handleSelectCity(target);
         }}
       />

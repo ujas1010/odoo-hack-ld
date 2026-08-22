@@ -165,7 +165,7 @@ export function DashboardPage() {
                   </div>
                 </div>
 
-                <Link to={webRoutes.trips}>
+                <Link to={`/app/trips/${nextTrip.id}/builder`}>
                   <Button className="font-semibold shadow-lg shadow-primary/25">
                     <span>Open Itinerary</span>
                     <ArrowRight className="size-4" />
@@ -183,8 +183,8 @@ export function DashboardPage() {
           <div className="space-y-1 max-w-md mx-auto">
             <h3 className="text-xl font-bold">No trips planned yet</h3>
             <p className="text-sm text-muted-foreground">
-              Create your very first multi-city adventure and start mapping
-              destinations and activities.
+              Create your first dream adventure and start organizing cities and
+              activities.
             </p>
           </div>
           <Link to={webRoutes.trips}>
@@ -271,7 +271,7 @@ export function DashboardPage() {
               </p>
             </div>
             <Link
-              to={webRoutes.trips}
+              to={webRoutes.explore}
               className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
             >
               <span>View all</span>
