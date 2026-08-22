@@ -12,4 +12,6 @@ export * from "./schemas/expense";
 export * from "./schemas/budget";
 export * from "./schemas/itinerary-view";
 export * from "./schemas/share";
+export * from "./schemas/admin";
+export * from "./schemas/ai-import";
 export * from "./types";

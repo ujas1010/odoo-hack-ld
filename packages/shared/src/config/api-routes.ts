@@ -305,6 +305,35 @@ export const apiRoutes = {
     },
   },
 
+  // ─── Admin Analytics ───────────────────────────────────────────────────────
+  admin: {
+    stats: {
+      path: "/admin/stats",
+      method: "GET",
+      auth: true,
+      description:
+        "Platform aggregate statistics for users, trips, stops, and expenses (admin only).",
+    },
+    users: {
+      path: "/admin/users",
+      method: "GET",
+      auth: true,
+      description:
+        "List all platform users with roles and trip counts (admin only).",
+    },
+  },
+
+  // ─── AI Itinerary Import ───────────────────────────────────────────────────
+  ai: {
+    importItinerary: {
+      path: "/ai/import-itinerary",
+      method: "POST",
+      auth: true,
+      description:
+        "Bulk import full AI-generated or structured itinerary JSON into database in one transaction.",
+    },
+  },
+
   // ─── ADD NEW ROUTES BELOW THIS LINE ────────────────────────────────────────
   // Follow the same pattern: add here first, then implement on backend, then consume on frontend.
 } as const;
