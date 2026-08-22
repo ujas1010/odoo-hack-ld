@@ -74,7 +74,9 @@ async function main() {
     },
   });
 
-  console.log(`👤 Created 4 users with credentials (Password: Password123!).`);
+  console.log(
+    `👤 Created 4 users with credentials (Password: Password123!): ${adminUser.email}, ${demoUser.email}, ${sarahUser.email}, ${marcusUser.email}`,
+  );
 
   // 4. Seed 16 Global Cities
   const citiesData = [
@@ -1000,7 +1002,7 @@ async function main() {
 main()
   .catch((e) => {
     console.error("❌ Seeding failed:", e);
-    process.exit(1);
+    throw e;
   })
   .finally(async () => {
     await prisma.$disconnect();
