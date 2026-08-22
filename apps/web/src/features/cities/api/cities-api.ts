@@ -1,6 +1,6 @@
 import {
   apiRoutes,
-  type CityListQuery,
+  type CityListInput,
   type CityResponse,
   type ActivityResponse,
 } from "@template/shared";
@@ -11,7 +11,7 @@ export interface CityDetailResponse extends CityResponse {
 }
 
 export async function fetchCities(
-  params?: CityListQuery,
+  params?: CityListInput,
 ): Promise<{ cities: CityResponse[]; total: number }> {
   const { data } = await apiClient.get(apiRoutes.cities.list.path, {
     params,

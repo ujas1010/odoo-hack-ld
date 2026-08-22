@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CityListQuery } from "@template/shared";
+import type { CityListInput } from "@template/shared";
 import toast from "react-hot-toast";
 import {
   fetchCities,
@@ -10,12 +10,12 @@ import {
 
 export const CITY_KEYS = {
   all: ["cities"] as const,
-  list: (params?: CityListQuery) => [...CITY_KEYS.all, "list", params] as const,
+  list: (params?: CityListInput) => [...CITY_KEYS.all, "list", params] as const,
   detail: (id: string) => [...CITY_KEYS.all, "detail", id] as const,
   saved: () => [...CITY_KEYS.all, "saved"] as const,
 };
 
-export function useCities(params?: CityListQuery) {
+export function useCities(params?: CityListInput) {
   return useQuery({
     queryKey: CITY_KEYS.list(params),
     queryFn: () => fetchCities(params),

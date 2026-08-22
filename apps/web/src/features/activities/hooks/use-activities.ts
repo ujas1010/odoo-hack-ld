@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ActivityListQuery } from "@template/shared";
+import type { ActivityListInput } from "@template/shared";
 import {
   fetchActivities,
   fetchActivityById,
@@ -8,13 +8,13 @@ import {
 
 export const ACTIVITY_KEYS = {
   all: ["activities"] as const,
-  list: (params?: ActivityListQuery) =>
+  list: (params?: ActivityListInput) =>
     [...ACTIVITY_KEYS.all, "list", params] as const,
   detail: (id: string) => [...ACTIVITY_KEYS.all, "detail", id] as const,
   categories: () => [...ACTIVITY_KEYS.all, "categories"] as const,
 };
 
-export function useActivities(params?: ActivityListQuery) {
+export function useActivities(params?: ActivityListInput) {
   return useQuery({
     queryKey: ACTIVITY_KEYS.list(params),
     queryFn: () => fetchActivities(params),

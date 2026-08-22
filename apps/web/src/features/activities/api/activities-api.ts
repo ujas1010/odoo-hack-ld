@@ -1,12 +1,12 @@
 import {
   apiRoutes,
-  type ActivityListQuery,
+  type ActivityListInput,
   type ActivityResponse,
 } from "@template/shared";
 import { apiClient } from "@/services/http/api-client";
 
 export async function fetchActivities(
-  params?: ActivityListQuery,
+  params?: ActivityListInput,
 ): Promise<{ activities: ActivityResponse[]; total: number }> {
   const { data } = await apiClient.get(apiRoutes.activities.list.path, {
     params,

@@ -37,5 +37,6 @@ export const activityResponseSchema = z.object({
 });
 
 export type ActivityCategory = z.infer<typeof activityCategoryEnum>;
-export type ActivityListQuery = z.input<typeof activityListQuerySchema>;
+export type ActivityListQuery = z.infer<typeof activityListQuerySchema>;
+export type ActivityListInput = z.input<typeof activityListQuerySchema>;
 export type ActivityResponse = z.infer<typeof activityResponseSchema>;
