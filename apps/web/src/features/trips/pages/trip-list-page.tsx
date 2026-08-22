@@ -114,46 +114,49 @@ export function TripListPage() {
   };
 
   return (
-    <div className="space-y-8 animate-fade-in pb-12">
+    <div className="space-y-8 animate-fade-in pb-16 w-full">
       {/* Top Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-heading text-2xl md:text-3xl font-extrabold tracking-tight text-[#F7F8FA]">
+          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground dark:text-[#F7F8FA]">
             My Travel Journeys
-          </h2>
-          <p className="text-xs sm:text-sm text-[#A1A7B3] mt-0.5">
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground dark:text-[#A1A7B3] mt-1 font-medium">
             Manage your itineraries, plan multi-city routes, and keep expenses
             organized.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="md"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="border-white/10 bg-[#13181F] text-[#F7F8FA]"
+            className="border border-white/10 bg-[#1D2129] text-[#F7F8FA] px-4"
           >
             <RefreshCw
               className={
                 isFetching
-                  ? "size-3.5 animate-spin text-[#FF6B3D]"
-                  : "size-3.5 text-[#FF6B3D]"
+                  ? "size-4 animate-spin text-[#FF6B3D]"
+                  : "size-4 text-[#FF6B3D]"
               }
             />
-            <span className="hidden sm:inline ml-1">Sync</span>
+            <span className="hidden sm:inline ml-1.5 text-sm font-semibold">
+              Sync
+            </span>
           </Button>
 
           <Button
+            size="md"
             onClick={() => {
               setEditingTrip(null);
               setIsModalOpen(true);
             }}
-            className="font-bold shadow-md shadow-[#FF6B3D]/25 text-xs"
+            className="font-bold shadow-md shadow-[#FF6B3D]/25 px-5 text-sm sm:text-base"
           >
-            <Plus className="size-4" />
+            <Plus className="size-4.5 mr-1" />
             <span>Plan New Journey</span>
           </Button>
         </div>
@@ -162,15 +165,15 @@ export function TripListPage() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         {/* Status Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#13181F] border border-white/5 p-1">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-[#1D2129] border border-white/10 p-1.5 shadow-xs">
           {(["all", "upcoming", "ongoing", "past"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setStatusFilter(tab)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition-all cursor-pointer ${
+              className={`rounded-xl px-4 py-1.5 text-xs sm:text-sm font-semibold capitalize transition-all cursor-pointer ${
                 statusFilter === tab
-                  ? "bg-[#FF6B3D]/15 text-[#FF6B3D] border border-[#FF6B3D]/30 shadow-xs"
+                  ? "bg-gradient-to-r from-[#FF6B3D] to-[#FF6B38] text-white shadow-md shadow-[#FF6B3D]/25 font-bold"
                   : "text-[#A1A7B3] hover:text-[#F7F8FA] border border-transparent"
               }`}
             >
@@ -180,13 +183,13 @@ export function TripListPage() {
         </div>
 
         {/* Search Input */}
-        <div className="relative w-full md:w-72">
-          <Search className="absolute left-3 top-3 size-4 text-[#6E7480]" />
+        <div className="relative w-full md:w-80">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#6E7480]" />
           <Input
             placeholder="Search by trip title..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 h-10 text-xs bg-[#13181F] border-white/10"
+            className="pl-10 h-11 text-sm bg-[#1D2129] border-white/10 text-[#F7F8FA] rounded-xl"
           />
         </div>
       </div>

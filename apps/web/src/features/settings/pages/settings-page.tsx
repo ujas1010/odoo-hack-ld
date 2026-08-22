@@ -88,12 +88,12 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-5xl w-full animate-fade-in pb-12">
+    <div className="space-y-8 w-full animate-fade-in pb-16">
       <div>
-        <h2 className="font-heading text-2xl md:text-3xl font-extrabold tracking-tight text-[#F7F8FA]">
+        <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground dark:text-[#F7F8FA]">
           Profile & Preferences
-        </h2>
-        <p className="text-xs sm:text-sm text-[#A1A7B3] mt-0.5">
+        </h1>
+        <p className="text-sm sm:text-base text-muted-foreground dark:text-[#A1A7B3] mt-1 font-medium">
           Manage your travel identity, security credentials, and bookmarked
           dream destinations.
         </p>
