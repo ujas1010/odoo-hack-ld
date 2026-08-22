@@ -219,3 +219,105 @@
     }
   }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Landing-page motion system — one small, reusable set of durations, easings,
+   and reveal patterns so all motion feels like a single coherent product.
+   Every effect is GPU-friendly (transform / opacity / filter only) and fully
+   disabled under prefers-reduced-motion.
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  --motion-fast: 150ms;
+  --motion-standard: 300ms;
+  --motion-entrance: 700ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes hero-image-settle {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@layer utilities {
+  /* Page-load entrance: starts hidden, reveals with an optional --delay stagger. */
+  .anim-reveal {
+    opacity: 0;
+    animation: reveal-up var(--motion-entrance) var(--ease-premium) forwards;
+    animation-delay: var(--delay, 0ms);
+    will-change: transform, opacity, filter;
+  }
+
+  /* Scroll-triggered reveal, paired with the useInView hook (adds .is-visible). */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(4px);
+    transition:
+      opacity var(--motion-entrance) var(--ease-premium),
+      transform var(--motion-entrance) var(--ease-premium),
+      filter var(--motion-entrance) var(--ease-premium);
+    transition-delay: var(--delay, 0ms);
+    will-change: transform, opacity;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+
+  /* One-time settle for the hero image (no looping). */
+  .anim-hero-image {
+    animation: hero-image-settle 1.4s var(--ease-premium) forwards;
+  }
+
+  /* Animated nav-link underline. */
+  .nav-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 2px;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: var(--primary);
+    border-radius: 9999px;
+    transition: transform var(--motion-standard) var(--ease-premium);
+  }
+  .nav-underline:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-reveal,
+  .reveal,
+  .anim-hero-image {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .nav-underline::after {
+    transition: none !important;
+  }
+}
