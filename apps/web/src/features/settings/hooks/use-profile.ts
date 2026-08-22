@@ -91,6 +91,7 @@ export function useRemoveSavedDestination() {
     mutationFn: (cityId: string) => removeSavedDestination(cityId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["destinations", "saved"] });
+      queryClient.invalidateQueries({ queryKey: ["cities", "saved"] });
       toast.success("Removed from saved destinations.");
     },
     onError: () => {

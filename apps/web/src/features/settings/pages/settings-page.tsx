@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import type { CityResponse } from "@template/shared";
 import {
   User,
   Globe,
@@ -268,10 +267,11 @@ export function SettingsPage() {
           <Spinner />
         ) : savedDestinations && savedDestinations.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            {savedDestinations.map((city: CityResponse) => {
+            {savedDestinations.map((saved) => {
+              const city = saved.city;
               return (
                 <div
-                  key={city.id}
+                  key={saved.id}
                   className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface-muted/40 p-3.5"
                 >
                   <div className="flex items-center gap-3">
@@ -297,7 +297,7 @@ export function SettingsPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => removeSavedMutation.mutate(city.id)}
+                    onClick={() => removeSavedMutation.mutate(saved.cityId)}
                     disabled={removeSavedMutation.isPending}
                     className="text-danger hover:bg-danger-light/20 p-2"
                     title="Remove from saved"

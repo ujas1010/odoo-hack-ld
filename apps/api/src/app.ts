@@ -10,9 +10,22 @@ import { apiRouter } from "./routes/index.js";
 export function createApp() {
   const app = express();
 
+  const allowedOrigins = env.CORS_ORIGIN.split(",").map((o) => o.trim());
   app.use(
     cors({
-      origin: env.CORS_ORIGIN.split(","),
+      origin: (origin, callback) => {
+        // Allow non-browser requests (curl, server-to-server) with no Origin,
+        // any explicitly-configured origin, and any localhost port in dev.
+        if (
+          !origin ||
+          allowedOrigins.includes(origin) ||
+          /^https?:\/\/localhost(:\d+)?$/.test(origin) ||
+          /^https?:\/\/127\.0\.0\.1(:\d+)?$/.test(origin)
+        ) {
+          return callback(null, true);
+        }
+        return callback(new Error(`Origin ${origin} not allowed by CORS`));
+      },
       credentials: true,
     }),
   );

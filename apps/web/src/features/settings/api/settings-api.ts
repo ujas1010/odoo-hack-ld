@@ -3,7 +3,7 @@ import type {
   AuthUser,
   ChangePasswordInput,
   UpdateProfileInput,
-  CityResponse,
+  SavedDestinationResponse,
 } from "@template/shared";
 
 export async function fetchProfile(): Promise<AuthUser> {
@@ -30,9 +30,11 @@ export async function deleteAccount(): Promise<{ message: string }> {
   return data.data;
 }
 
-export async function fetchSavedDestinations(): Promise<CityResponse[]> {
+export async function fetchSavedDestinations(): Promise<
+  SavedDestinationResponse[]
+> {
   const { data } = await apiClient.get("/auth/saved-destinations");
-  return data.data ?? [];
+  return Array.isArray(data.data) ? data.data : [];
 }
 
 export async function removeSavedDestination(cityId: string): Promise<void> {

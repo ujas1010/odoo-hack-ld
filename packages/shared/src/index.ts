@@ -6,6 +6,7 @@ export * from "./schemas/dashboard";
 export * from "./schemas/trip";
 export * from "./schemas/stop";
 export * from "./schemas/city";
+export * from "./schemas/saved-destination";
 export * from "./schemas/activity";
 export * from "./schemas/planned-activity";
 export * from "./schemas/expense";
