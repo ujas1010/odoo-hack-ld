@@ -11,4 +11,5 @@ coverage
 !.env.example
 
 graphify-out/
-.planning/
+doc/
+.doc/
