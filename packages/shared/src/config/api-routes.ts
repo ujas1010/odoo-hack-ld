@@ -229,6 +229,44 @@ export const apiRoutes = {
     },
   },
 
+  // ─── Budget & Expenses ─────────────────────────────────────────────────────
+  budget: {
+    getSummary: {
+      path: "/trips/:tripId/budget",
+      method: "GET",
+      auth: true,
+      description:
+        "Get computed trip budget summary (totals, category breakdown, daily average).",
+    },
+  },
+
+  expenses: {
+    list: {
+      path: "/trips/:tripId/expenses",
+      method: "GET",
+      auth: true,
+      description: "List all manual expenses recorded on a trip.",
+    },
+    create: {
+      path: "/trips/:tripId/expenses",
+      method: "POST",
+      auth: true,
+      description: "Record a new expense on a trip.",
+    },
+    update: {
+      path: "/trips/:tripId/expenses/:expenseId",
+      method: "PATCH",
+      auth: true,
+      description: "Update expense amount, category, date, or note.",
+    },
+    delete: {
+      path: "/trips/:tripId/expenses/:expenseId",
+      method: "DELETE",
+      auth: true,
+      description: "Delete an expense entry from a trip.",
+    },
+  },
+
   // ─── ADD NEW ROUTES BELOW THIS LINE ────────────────────────────────────────
   // Follow the same pattern: add here first, then implement on backend, then consume on frontend.
 } as const;

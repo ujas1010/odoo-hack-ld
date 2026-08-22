@@ -1,9 +1,11 @@
 import {
   addPlannedActivitySchema,
   addStopSchema,
+  createExpenseSchema,
   createTripSchema,
   reorderPlannedActivitiesSchema,
   reorderStopsSchema,
+  updateExpenseSchema,
   updatePlannedActivitySchema,
   updateStopSchema,
   updateTripSchema,
@@ -11,6 +13,13 @@ import {
 import { createRouter } from "../../lib/create-router.js";
 import { validateBody } from "../../lib/validate-request.js";
 import { requireAuth } from "../../middleware/require-auth.js";
+import { getBudgetSummaryHandler } from "../budget/budget.controller.js";
+import {
+  createExpenseHandler,
+  deleteExpenseHandler,
+  listExpensesHandler,
+  updateExpenseHandler,
+} from "../budget/expense.controller.js";
 import {
   addPlannedActivityHandler,
   deletePlannedActivityHandler,
@@ -36,7 +45,7 @@ import {
 
 const tripRouter = createRouter();
 
-// All trip and stop routes require authentication
+// All trip and nested sub-resource routes require authentication
 tripRouter.use(requireAuth);
 
 // ─── Trip CRUD & Summary ───────────────────────────────────────────────────────
@@ -86,5 +95,20 @@ tripRouter.delete(
   "/:tripId/stops/:stopId/activities/:plannedActivityId",
   deletePlannedActivityHandler,
 );
+
+// ─── Budget & Expense Routes ───────────────────────────────────────────────────
+tripRouter.get("/:tripId/budget", getBudgetSummaryHandler);
+tripRouter.get("/:tripId/expenses", listExpensesHandler);
+tripRouter.post(
+  "/:tripId/expenses",
+  validateBody(createExpenseSchema),
+  createExpenseHandler,
+);
+tripRouter.patch(
+  "/:tripId/expenses/:expenseId",
+  validateBody(updateExpenseSchema),
+  updateExpenseHandler,
+);
+tripRouter.delete("/:tripId/expenses/:expenseId", deleteExpenseHandler);
 
 export { tripRouter };
