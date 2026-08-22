@@ -1,20 +1,25 @@
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { AppHeader } from "@/components/shared/app-header";
 import { AppSidebar } from "@/components/shared/app-sidebar";
 
 export function AppLayout() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   return (
-    <div className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20">
-      <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row gap-6 items-start">
-          <AppSidebar />
-          <div className="flex-1 min-w-0 w-full space-y-6">
-            <AppHeader />
-            <main className="w-full">
-              <Outlet />
-            </main>
-          </div>
-        </div>
+    <div className="flex min-h-screen w-full bg-background text-foreground antialiased selection:bg-primary/20">
+      {/* Sidebar: Fixed Docked on Desktop, Sliding Drawer on Mobile */}
+      <AppSidebar
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+      />
+
+      {/* Main Content Area */}
+      <div className="flex flex-1 flex-col min-w-0">
+        <AppHeader onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <Outlet />
+        </main>
       </div>
     </div>
   );

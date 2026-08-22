@@ -14,9 +14,15 @@ export async function fetchActivities(
   if (Array.isArray(data.data)) {
     return { activities: data.data, total: data.data.length };
   }
+  const items: ActivityResponse[] =
+    data.data?.items ??
+    data.data?.activities ??
+    (Array.isArray(data) ? data : []);
+  const total: number =
+    data.data?.pagination?.total ?? data.data?.total ?? items.length;
   return {
-    activities: data.data?.activities ?? [],
-    total: data.data?.total ?? 0,
+    activities: items,
+    total,
   };
 }
 

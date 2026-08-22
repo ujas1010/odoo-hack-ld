@@ -1,48 +1,89 @@
 import { NavLink } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Compass, X } from "lucide-react";
 import { privateNavigation } from "@/config/navigation";
 import { cn } from "@/lib/cn";
 import { LogoMark } from "@/components/shared/logo-mark";
 
-export function AppSidebar() {
+interface AppSidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
   return (
-    <aside className="surface-card w-full lg:w-64 lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-6 shadow-xl border border-white/10 shrink-0 bg-surface">
-      <div className="space-y-6">
-        <LogoMark />
+    <>
+      {/* Mobile Backdrop */}
+      {isOpen && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"
+        />
+      )}
 
-        <nav className="flex flex-col gap-1.5 pt-2">
-          {privateNavigation.map((item) => (
-            <NavLink
-              key={item.href}
-              to={item.href}
-              end={item.href === "/app"}
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-all duration-200",
-                  isActive
-                    ? "bg-primary text-white shadow-lg shadow-primary/30 border border-primary-light/30"
-                    : "text-muted-foreground hover:bg-surface-muted hover:text-foreground",
-                )
-              }
-            >
-              <item.icon className="size-4 shrink-0" />
-              <span>{item.title}</span>
-            </NavLink>
-          ))}
-        </nav>
-      </div>
+      {/* Sidebar Shell */}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col justify-between border-r border-border/60 bg-surface/90 backdrop-blur-xl p-5 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 shrink-0",
+          isOpen
+            ? "translate-x-0 shadow-2xl"
+            : "-translate-x-full lg:translate-x-0",
+        )}
+      >
+        <div className="space-y-6">
+          {/* Logo & Mobile Close */}
+          <div className="flex items-center justify-between">
+            <LogoMark />
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-surface-muted hover:text-foreground lg:hidden"
+              >
+                <X className="size-5" />
+              </button>
+            )}
+          </div>
 
-      {/* Bottom Pro / Tips Card */}
-      <div className="hidden lg:block rounded-2xl bg-gradient-to-tr from-primary/15 via-surface-muted/30 to-secondary/15 p-4 border border-border/60 space-y-2">
-        <div className="flex items-center gap-2 text-primary font-bold text-xs">
-          <Sparkles className="size-3.5" />
-          <span>Smart Assistant</span>
+          {/* Navigation Links */}
+          <nav className="flex flex-col gap-1.5 pt-2">
+            {privateNavigation.map((item) => (
+              <NavLink
+                key={item.href}
+                to={item.href}
+                end={item.href === "/app"}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all duration-200",
+                    isActive
+                      ? "bg-primary text-white shadow-md shadow-primary/25 font-bold"
+                      : "text-muted-foreground hover:bg-surface-muted/70 hover:text-foreground",
+                  )
+                }
+              >
+                <item.icon className="size-4 shrink-0" />
+                <span>{item.title}</span>
+              </NavLink>
+            ))}
+          </nav>
         </div>
-        <p className="text-[11px] text-muted-foreground leading-snug">
-          Use the AI Optimizer inside your trips to plan activities and stay on
-          budget.
-        </p>
-      </div>
-    </aside>
+
+        {/* Bottom Explorer Pro Badge */}
+        <div className="rounded-2xl bg-gradient-to-tr from-primary/10 via-surface-muted/40 to-secondary/10 p-4 border border-border/60 space-y-2">
+          <div className="flex items-center gap-2 text-primary font-bold text-xs">
+            <Sparkles className="size-3.5" />
+            <span>AI Route Assistant</span>
+          </div>
+          <p className="text-[11px] text-muted-foreground leading-snug">
+            Intelligent schedule generation, budgeting, and 1-click duplication.
+          </p>
+          <div className="pt-1">
+            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+              <Compass className="size-3 text-secondary" /> GlobeTrotter v1.0
+            </span>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 }

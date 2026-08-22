@@ -19,9 +19,13 @@ export async function fetchCities(
   if (Array.isArray(data.data)) {
     return { cities: data.data, total: data.data.length };
   }
+  const items: CityResponse[] =
+    data.data?.items ?? data.data?.cities ?? (Array.isArray(data) ? data : []);
+  const total: number =
+    data.data?.pagination?.total ?? data.data?.total ?? items.length;
   return {
-    cities: data.data?.cities ?? [],
-    total: data.data?.total ?? 0,
+    cities: items,
+    total,
   };
 }
 
