@@ -127,6 +127,37 @@ export const apiRoutes = {
       auth: true,
       description: "Get summary stats for a single trip.",
     },
+    duplicate: {
+      path: "/trips/:id/duplicate",
+      method: "POST",
+      auth: true,
+      description:
+        "Deep clone a trip with all its stops and activities under the authenticated user.",
+    },
+    generateShareLink: {
+      path: "/trips/:id/share-link",
+      method: "POST",
+      auth: true,
+      description:
+        "Generate or retrieve a unique public share link for a trip.",
+    },
+    revokeShareLink: {
+      path: "/trips/:id/share-link",
+      method: "DELETE",
+      auth: true,
+      description: "Revoke the public share link and make trip private.",
+    },
+  },
+
+  // ─── Public Sharing ────────────────────────────────────────────────────────
+  share: {
+    getBySlug: {
+      path: "/share/:slug",
+      method: "GET",
+      auth: false,
+      description:
+        "Public read-only projection of a shared trip by its unique slug.",
+    },
   },
 
   // ─── Stops & Itinerary ─────────────────────────────────────────────────────

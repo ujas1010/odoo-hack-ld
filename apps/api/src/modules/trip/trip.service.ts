@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Visibility } from "@prisma/client";
 import { httpStatus } from "../../constants/http.js";
 import { db } from "../../lib/db.js";
@@ -8,6 +9,7 @@ import type {
   TripListQuery,
   UpdateTripInput,
 } from "./trip.schema.js";
+import type { DuplicateTripInput } from "@template/shared";
 
 export async function createTripService(
   userId: string,
@@ -522,4 +524,249 @@ export async function getFullItineraryService(userId: string, tripId: string) {
       scheduledDays: scheduledDaysSet.size,
     },
   };
+}
+
+export async function generateShareSlugService(userId: string, tripId: string) {
+  const trip = await db.trip.findUnique({
+    where: { id: tripId },
+  });
+
+  if (!trip) {
+    throw new AppError("Trip not found.", httpStatus.notFound);
+  }
+
+  if (trip.ownerId !== userId) {
+    throw new AppError(
+      "You do not have permission to share this trip.",
+      httpStatus.forbidden,
+    );
+  }
+
+  let slug = trip.shareSlug;
+  if (!slug) {
+    slug = crypto.randomBytes(6).toString("hex");
+  }
+
+  const updated = await db.trip.update({
+    where: { id: tripId },
+    data: {
+      shareSlug: slug,
+      visibility: Visibility.public,
+    },
+  });
+
+  return {
+    tripId: updated.id,
+    shareSlug: updated.shareSlug!,
+    shareUrl: `/share/${updated.shareSlug}`,
+    visibility: updated.visibility,
+  };
+}
+
+export async function revokeShareSlugService(userId: string, tripId: string) {
+  const trip = await db.trip.findUnique({
+    where: { id: tripId },
+  });
+
+  if (!trip) {
+    throw new AppError("Trip not found.", httpStatus.notFound);
+  }
+
+  if (trip.ownerId !== userId) {
+    throw new AppError(
+      "You do not have permission to modify share settings for this trip.",
+      httpStatus.forbidden,
+    );
+  }
+
+  const updated = await db.trip.update({
+    where: { id: tripId },
+    data: {
+      shareSlug: null,
+      visibility: Visibility.private,
+    },
+  });
+
+  return {
+    tripId: updated.id,
+    message: "Share link revoked. Trip is now private.",
+    visibility: updated.visibility,
+  };
+}
+
+export async function getPublicTripBySlugService(slug: string) {
+  const trip = await db.trip.findUnique({
+    where: { shareSlug: slug },
+    include: {
+      owner: {
+        select: {
+          name: true,
+          photoUrl: true,
+        },
+      },
+      stops: {
+        orderBy: { order: "asc" },
+        include: {
+          city: true,
+          plannedItems: {
+            orderBy: [{ date: "asc" }, { order: "asc" }],
+            include: {
+              activity: true,
+            },
+          },
+        },
+      },
+      plannedItems: {
+        orderBy: [{ date: "asc" }, { order: "asc" }],
+        include: {
+          activity: true,
+        },
+      },
+      _count: {
+        select: {
+          stops: true,
+          plannedItems: true,
+          expenses: true,
+        },
+      },
+    },
+  });
+
+  if (!trip || trip.visibility === Visibility.private) {
+    throw new AppError(
+      "Shared trip not found or link has expired.",
+      httpStatus.notFound,
+    );
+  }
+
+  const fullItinerary = await getFullItineraryService(trip.ownerId, trip.id);
+
+  return {
+    ...fullItinerary,
+    owner: {
+      name: trip.owner.name,
+      photoUrl: trip.owner.photoUrl,
+    },
+  };
+}
+
+export async function duplicateTripService(
+  userId: string,
+  sourceTripId: string,
+  payload: DuplicateTripInput,
+) {
+  const sourceTrip = await db.trip.findUnique({
+    where: { id: sourceTripId },
+    include: {
+      stops: {
+        orderBy: { order: "asc" },
+        include: {
+          plannedItems: {
+            orderBy: [{ date: "asc" }, { order: "asc" }],
+          },
+        },
+      },
+    },
+  });
+
+  if (!sourceTrip) {
+    throw new AppError("Source trip not found.", httpStatus.notFound);
+  }
+
+  // Ensure access: User is owner OR source trip is public/shared
+  if (
+    sourceTrip.ownerId !== userId &&
+    sourceTrip.visibility === Visibility.private
+  ) {
+    throw new AppError(
+      "You do not have permission to copy this private trip.",
+      httpStatus.forbidden,
+    );
+  }
+
+  // Calculate date shift offset
+  let shiftMs = 0;
+  let newStartDate = new Date(sourceTrip.startDate);
+  let newEndDate = new Date(sourceTrip.endDate);
+
+  if (payload.startDate) {
+    newStartDate = new Date(payload.startDate);
+    shiftMs = newStartDate.getTime() - sourceTrip.startDate.getTime();
+    newEndDate = new Date(sourceTrip.endDate.getTime() + shiftMs);
+  }
+
+  const newTripName = payload.name?.trim() || `${sourceTrip.name} (Copy)`;
+
+  // Deep clone trip, stops, and planned activities in a single transaction
+  const clonedTrip = await db.$transaction(async (tx) => {
+    const createdTrip = await tx.trip.create({
+      data: {
+        ownerId: userId,
+        name: newTripName,
+        description: sourceTrip.description,
+        startDate: newStartDate,
+        endDate: newEndDate,
+        coverImageUrl: sourceTrip.coverImageUrl,
+        visibility: Visibility.private,
+        shareSlug: null,
+      },
+    });
+
+    for (const stop of sourceTrip.stops) {
+      const stopArrival = new Date(stop.arrivalDate.getTime() + shiftMs);
+      const stopDeparture = new Date(stop.departureDate.getTime() + shiftMs);
+
+      const createdStop = await tx.stop.create({
+        data: {
+          tripId: createdTrip.id,
+          cityId: stop.cityId,
+          arrivalDate: stopArrival,
+          departureDate: stopDeparture,
+          order: stop.order,
+        },
+      });
+
+      for (const planned of stop.plannedItems) {
+        const itemDate = new Date(planned.date.getTime() + shiftMs);
+
+        await tx.plannedActivity.create({
+          data: {
+            tripId: createdTrip.id,
+            stopId: createdStop.id,
+            activityId: planned.activityId,
+            date: itemDate,
+            startTime: planned.startTime,
+            order: planned.order,
+            cost: planned.cost,
+            notes: planned.notes,
+          },
+        });
+      }
+    }
+
+    return tx.trip.findUnique({
+      where: { id: createdTrip.id },
+      include: {
+        stops: {
+          orderBy: { order: "asc" },
+          include: {
+            city: true,
+            plannedItems: {
+              orderBy: [{ date: "asc" }, { order: "asc" }],
+              include: { activity: true },
+            },
+          },
+        },
+        _count: {
+          select: {
+            stops: true,
+            plannedItems: true,
+            expenses: true,
+          },
+        },
+      },
+    });
+  });
+
+  return clonedTrip;
 }

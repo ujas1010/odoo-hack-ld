@@ -3,6 +3,7 @@ import {
   addStopSchema,
   createExpenseSchema,
   createTripSchema,
+  duplicateTripSchema,
   reorderPlannedActivitiesSchema,
   reorderStopsSchema,
   updateExpenseSchema,
@@ -37,10 +38,13 @@ import {
 import {
   createTripHandler,
   deleteTripHandler,
+  duplicateTripHandler,
+  generateShareLinkHandler,
   getFullItineraryHandler,
   getTripByIdHandler,
   getTripSummaryHandler,
   listTripsHandler,
+  revokeShareLinkHandler,
   updateTripHandler,
 } from "./trip.controller.js";
 
@@ -57,6 +61,15 @@ tripRouter.get("/:id/full-itinerary", getFullItineraryHandler);
 tripRouter.patch("/:id", validateBody(updateTripSchema), updateTripHandler);
 tripRouter.delete("/:id", deleteTripHandler);
 tripRouter.get("/:id/summary", getTripSummaryHandler);
+
+// ─── Sharing & Duplication ─────────────────────────────────────────────────────
+tripRouter.post(
+  "/:id/duplicate",
+  validateBody(duplicateTripSchema),
+  duplicateTripHandler,
+);
+tripRouter.post("/:id/share-link", generateShareLinkHandler);
+tripRouter.delete("/:id/share-link", revokeShareLinkHandler);
 
 // ─── Stop & Itinerary Routes ───────────────────────────────────────────────────
 tripRouter.get("/:tripId/stops", listStopsHandler);
