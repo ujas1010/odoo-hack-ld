@@ -186,7 +186,7 @@ export function HomePage() {
                   size="lg"
                   className="group h-13 px-8 text-base font-bold shadow-xl shadow-primary/30 hover:shadow-primary/50 rounded-2xl"
                 >
-                  <Compass className="size-5 mr-1 transition-transform duration-500 group-hover:rotate-45" />
+                  <Compass className="size-5 mr-1 transition-transform duration-500 group-hover:rotate-12" />
                   <span>
                     {accessToken
                       ? `Continue as ${user?.name || "Traveler"}`
