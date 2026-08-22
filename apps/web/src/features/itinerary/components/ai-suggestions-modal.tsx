@@ -200,9 +200,7 @@ export function AiSuggestionsModal({
                     <p className="font-bold text-xs text-foreground mt-1">
                       {p.label}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
-                      {p.desc}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{p.desc}</p>
                   </button>
                 ))}
               </div>
@@ -308,11 +306,11 @@ export function AiSuggestionsModal({
                         <div className="flex items-center justify-between gap-2">
                           <Badge
                             tone="primary"
-                            className="text-[10px] uppercase font-bold"
+                            className="text-xs uppercase font-bold"
                           >
                             {item.cityName} • {item.category}
                           </Badge>
-                          <span className="text-[11px] font-semibold text-muted-foreground">
+                          <span className="text-xs font-semibold text-muted-foreground">
                             {item.date}
                           </span>
                         </div>

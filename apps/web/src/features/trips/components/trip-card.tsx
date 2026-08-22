@@ -64,7 +64,7 @@ export function TripCard({ trip, onEdit, onDelete, onCopy }: TripCardProps) {
             {status}
           </Badge>
           {trip.visibility === "public" && (
-            <span className="rounded-full bg-emerald-500/80 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
+            <span className="rounded-full bg-emerald-500/80 px-2 py-0.5 text-xs font-bold text-white backdrop-blur-md">
               Published
             </span>
           )}

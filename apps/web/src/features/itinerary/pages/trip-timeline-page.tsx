@@ -98,7 +98,7 @@ export function TripTimelinePage() {
 
         <div className="flex items-center gap-3 self-end sm:self-auto">
           <div className="text-right">
-            <span className="text-[11px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               Activities Total
             </span>
             <span className="text-sm font-extrabold text-foreground">
@@ -107,7 +107,7 @@ export function TripTimelinePage() {
           </div>
           <div className="h-8 w-px bg-border/60" />
           <div className="text-right">
-            <span className="text-[11px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               Estimated Spend
             </span>
             <span className="text-sm font-extrabold text-primary">
@@ -180,7 +180,7 @@ export function TripTimelinePage() {
                           <h4 className="font-bold text-sm text-foreground">
                             {act.name}
                           </h4>
-                          <span className="rounded-lg bg-surface-muted px-2 py-0.5 text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider">
+                          <span className="rounded-lg bg-surface-muted px-2 py-0.5 text-xs font-extrabold text-muted-foreground uppercase tracking-wider">
                             {act.category}
                           </span>
                         </div>

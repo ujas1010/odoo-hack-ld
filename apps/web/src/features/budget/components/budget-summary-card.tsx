@@ -70,49 +70,49 @@ export function BudgetSummaryCard({ budget }: BudgetSummaryCardProps) {
       {/* 4 Stat Metrics Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="p-4 rounded-2xl bg-surface-muted/40 space-y-1">
-          <span className="text-[11px] font-semibold uppercase text-muted-foreground">
+          <span className="text-xs font-semibold uppercase text-muted-foreground">
             Daily Average
           </span>
           <p className="text-xl font-bold text-foreground">
             {formatINR(Math.round(budget.perDayAverage))}/day
           </p>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {budget.durationDays} total days
           </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-surface-muted/40 space-y-1">
-          <span className="text-[11px] font-semibold uppercase text-muted-foreground">
+          <span className="text-xs font-semibold uppercase text-muted-foreground">
             Planned Activities
           </span>
           <p className="text-xl font-bold text-primary">
             {formatINR(budget.plannedActivitiesCost)}
           </p>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             From itinerary schedule
           </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-surface-muted/40 space-y-1">
-          <span className="text-[11px] font-semibold uppercase text-muted-foreground">
+          <span className="text-xs font-semibold uppercase text-muted-foreground">
             Logged Expenses
           </span>
           <p className="text-xl font-bold text-secondary">
             {formatINR(budget.manualExpensesCost)}
           </p>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {budget.expensesCount} receipts
           </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-surface-muted/40 space-y-1">
-          <span className="text-[11px] font-semibold uppercase text-muted-foreground">
+          <span className="text-xs font-semibold uppercase text-muted-foreground">
             Financial Health
           </span>
           <p className="text-xl font-bold text-success flex items-center gap-1">
             <CheckCircle className="size-5" /> Optimized
           </p>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             Live reactive breakdown
           </span>
         </div>

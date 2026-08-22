@@ -125,12 +125,12 @@ export function NotificationPopover() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative flex size-9 items-center justify-center rounded-xl border border-border/60 bg-surface hover:bg-surface-muted transition-colors text-foreground shadow-xs"
+        className="relative flex size-10 items-center justify-center rounded-xl border border-border/60 bg-surface hover:bg-surface-muted transition-colors text-foreground shadow-xs"
         title="Notifications"
       >
-        <Bell className="size-4" />
+        <Bell className="size-5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-black text-white shadow-sm ring-2 ring-background animate-pulse">
+          <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-xs font-black text-white shadow-sm ring-2 ring-background animate-pulse">
             {unreadCount}
           </span>
         )}
@@ -146,7 +146,7 @@ export function NotificationPopover() {
                 Travel Notifications
               </h4>
               {unreadCount > 0 && (
-                <Badge tone="primary" className="text-[10px] px-1.5 py-0">
+                <Badge tone="primary" className="text-xs px-1.5 py-0">
                   {unreadCount} new
                 </Badge>
               )}
@@ -156,7 +156,7 @@ export function NotificationPopover() {
               <button
                 type="button"
                 onClick={markAllAsRead}
-                className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1"
+                className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
               >
                 <CheckCheck className="size-3" />
                 <span>Mark all read</span>
@@ -185,12 +185,12 @@ export function NotificationPopover() {
                     <h5 className="font-bold text-xs text-foreground truncate">
                       {item.title}
                     </h5>
-                    <span className="text-[10px] text-muted-foreground shrink-0">
+                    <span className="text-xs text-muted-foreground shrink-0">
                       {item.time}
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-muted-foreground leading-snug">
+                  <p className="text-xs text-muted-foreground leading-snug">
                     {item.message}
                   </p>
 
@@ -199,7 +199,7 @@ export function NotificationPopover() {
                       <Link
                         to={item.link}
                         onClick={() => setIsOpen(false)}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
                       >
                         <span>View Details</span>
                         <ExternalLink className="size-2.5" />

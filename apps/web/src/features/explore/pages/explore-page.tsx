@@ -262,7 +262,7 @@ export function ExplorePage() {
                       {city.country}
                     </Badge>
                     {city.region && (
-                      <span className="rounded-full bg-black/40 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
+                      <span className="rounded-full bg-black/40 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-md">
                         {city.region}
                       </span>
                     )}

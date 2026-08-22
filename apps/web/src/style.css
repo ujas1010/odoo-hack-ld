@@ -154,10 +154,14 @@
 
   html {
     @apply scroll-smooth;
+    /* Gentle global scale-up (~6.25%) so the whole rem-based system — text,
+       spacing, and component sizing — reads comfortably on desktop without
+       redesigning any single component. */
+    font-size: 106.25%;
   }
 
   body {
-    @apply min-h-screen bg-background font-sans text-foreground antialiased;
+    @apply min-h-screen bg-background font-sans text-[15px] text-foreground antialiased md:text-base;
     background-image:
       radial-gradient(
         circle at 15% 50%,
@@ -193,15 +197,15 @@
   }
 
   .page-title {
-    @apply text-3xl font-semibold tracking-tight md:text-4xl;
+    @apply text-3xl font-bold tracking-tight md:text-4xl lg:text-[2.75rem] lg:leading-tight;
   }
 
   .page-copy {
-    @apply max-w-2xl text-sm leading-6 text-muted-foreground md:text-base;
+    @apply max-w-2xl text-base leading-7 text-muted-foreground md:text-lg;
   }
 
   .input-shell {
-    @apply flex h-12 w-full rounded-lg border border-white/10 bg-white/5 dark:bg-black/20 backdrop-blur-md px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all;
+    @apply flex h-12 w-full rounded-lg border border-white/10 bg-white/5 dark:bg-black/20 backdrop-blur-md px-4 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all;
   }
 
   .sidebar-layout {

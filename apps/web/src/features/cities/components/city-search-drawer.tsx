@@ -248,7 +248,7 @@ export function CitySearchDrawer({
                             {city.name}
                           </h4>
                           {isAlreadyInTrip && (
-                            <span className="text-[10px] font-semibold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full shrink-0">
+                            <span className="text-xs font-semibold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full shrink-0">
                               Added
                             </span>
                           )}
@@ -263,11 +263,11 @@ export function CitySearchDrawer({
                         <div className="flex items-center gap-1.5">
                           <Badge
                             tone="neutral"
-                            className="text-[10px] px-1.5 py-0 font-bold"
+                            className="text-xs px-1.5 py-0 font-bold"
                           >
                             {costTier(city.costIndex)}
                           </Badge>
-                          <span className="text-[11px] text-amber-500 font-semibold">
+                          <span className="text-xs text-amber-500 font-semibold">
                             ★ {(city.popularity ?? 4.5).toFixed(1)}
                           </span>
                         </div>
@@ -303,7 +303,7 @@ export function CitySearchDrawer({
                     <h4 className="text-xs font-bold text-foreground">
                       Add {selectedCity.name}, {selectedCity.country}
                     </h4>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Specify stop stay duration
                     </p>
                   </div>
@@ -319,7 +319,7 @@ export function CitySearchDrawer({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+                  <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                     <Calendar className="size-3" /> Arrival Date
                   </label>
                   <Input
@@ -340,7 +340,7 @@ export function CitySearchDrawer({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+                  <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                     <Calendar className="size-3" /> Departure Date
                   </label>
                   <Input

@@ -234,7 +234,7 @@ export function ItineraryHeader({
       <div className="p-4 sm:p-5 bg-surface-muted/30 flex flex-col md:flex-row md:items-center justify-between gap-3 border-t border-border/40 text-xs">
         {/* Destination stops route tags */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-bold text-muted-foreground uppercase tracking-wider text-[11px]">
+          <span className="font-bold text-muted-foreground uppercase tracking-wider text-xs">
             Route:
           </span>
           {stops.length === 0 ? (
@@ -248,7 +248,7 @@ export function ItineraryHeader({
                 key={stop.id}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-border/60 bg-surface px-2.5 py-1 font-semibold text-foreground shadow-xs"
               >
-                <span className="flex size-4 items-center justify-center rounded-full bg-primary/20 text-[10px] font-extrabold text-primary">
+                <span className="flex size-4 items-center justify-center rounded-full bg-primary/20 text-xs font-extrabold text-primary">
                   {idx + 1}
                 </span>
                 <MapPin className="size-3 text-primary" />

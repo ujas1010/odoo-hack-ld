@@ -23,7 +23,7 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
       {/* Sidebar Shell */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col justify-between border-r border-border/60 bg-surface/90 backdrop-blur-xl p-5 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 shrink-0",
+          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col justify-between border-r border-border/60 bg-surface/90 backdrop-blur-xl p-6 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 shrink-0",
           isOpen
             ? "translate-x-0 shadow-2xl"
             : "-translate-x-full lg:translate-x-0",
@@ -45,7 +45,7 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
           </div>
 
           {/* Navigation Links */}
-          <nav className="flex flex-col gap-1.5 pt-2">
+          <nav className="flex flex-col gap-2 pt-2">
             {privateNavigation.map((item) => (
               <NavLink
                 key={item.href}
@@ -54,14 +54,14 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
                 onClick={onClose}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all duration-200",
+                    "flex items-center gap-3.5 rounded-xl px-4 py-3 text-[0.95rem] font-semibold transition-all duration-200",
                     isActive
                       ? "bg-primary text-white shadow-md shadow-primary/25 font-bold"
                       : "text-muted-foreground hover:bg-surface-muted/70 hover:text-foreground",
                   )
                 }
               >
-                <item.icon className="size-4 shrink-0" />
+                <item.icon className="size-5 shrink-0" />
                 <span>{item.title}</span>
               </NavLink>
             ))}
@@ -69,17 +69,17 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
         </div>
 
         {/* Bottom Explorer Pro Badge */}
-        <div className="rounded-2xl bg-gradient-to-tr from-primary/10 via-surface-muted/40 to-secondary/10 p-4 border border-border/60 space-y-2">
-          <div className="flex items-center gap-2 text-primary font-bold text-xs">
-            <Sparkles className="size-3.5" />
+        <div className="rounded-2xl bg-gradient-to-tr from-primary/10 via-surface-muted/40 to-secondary/10 p-5 border border-border/60 space-y-2.5">
+          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+            <Sparkles className="size-4" />
             <span>AI Route Assistant</span>
           </div>
-          <p className="text-[11px] text-muted-foreground leading-snug">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             Intelligent schedule generation, budgeting, and 1-click duplication.
           </p>
           <div className="pt-1">
-            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-              <Compass className="size-3 text-secondary" /> GlobeTrotter v1.0
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+              <Compass className="size-3.5 text-secondary" /> GlobeTrotter v1.0
             </span>
           </div>
         </div>

@@ -158,12 +158,12 @@ export function TripBudgetPage() {
                       <div className="flex items-center gap-2">
                         <Badge
                           tone="primary"
-                          className="text-[10px] uppercase font-bold px-2 py-0.5"
+                          className="text-xs uppercase font-bold px-2 py-0.5"
                         >
                           {exp.category}
                         </Badge>
                         {exp.date && (
-                          <span className="text-[11px] text-muted-foreground font-medium">
+                          <span className="text-xs text-muted-foreground font-medium">
                             {String(exp.date).slice(0, 10)}
                           </span>
                         )}

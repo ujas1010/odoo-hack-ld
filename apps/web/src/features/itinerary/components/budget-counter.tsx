@@ -61,7 +61,7 @@ export function BudgetCounter({
             <h3 className="text-sm font-bold text-foreground">
               Live Budget & Spending Engine
             </h3>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Reactive aggregation of planned activities & travel costs
             </p>
           </div>
@@ -85,7 +85,7 @@ export function BudgetCounter({
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {/* Total Cost */}
         <div className="rounded-2xl border border-border/60 bg-surface-muted/30 p-3.5 space-y-1">
-          <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+          <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
             <DollarSign className="size-3 text-primary" /> Total Planned
           </span>
           <p className="text-xl sm:text-2xl font-black text-foreground">
@@ -99,12 +99,12 @@ export function BudgetCounter({
 
         {/* Target Budget or Daily Average */}
         <div className="rounded-2xl border border-border/60 bg-surface-muted/30 p-3.5 space-y-1">
-          <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+          <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
             <TrendingUp className="size-3 text-secondary" /> Daily Average
           </span>
           <p className="text-xl sm:text-2xl font-black text-secondary">
             ${dailyAverage}{" "}
-            <span className="text-[10px] font-normal text-muted-foreground">
+            <span className="text-xs font-normal text-muted-foreground">
               / day
             </span>
           </p>
@@ -112,7 +112,7 @@ export function BudgetCounter({
 
         {/* Target or Remaining */}
         <div className="rounded-2xl border border-border/60 bg-surface-muted/30 p-3.5 space-y-1 col-span-2 sm:col-span-1">
-          <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+          <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
             <Activity className="size-3 text-primary-light" /> Target Status
           </span>
           {targetBudget !== null ? (

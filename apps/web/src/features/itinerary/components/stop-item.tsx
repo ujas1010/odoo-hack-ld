@@ -102,10 +102,7 @@ export function StopItem({
             <h4 className="text-base font-bold text-foreground truncate">
               {stop.city.name}
             </h4>
-            <Badge
-              tone="primary"
-              className="text-[10px] px-1.5 py-0 font-semibold"
-            >
+            <Badge tone="primary" className="text-xs px-1.5 py-0 font-semibold">
               <MapPin className="size-2.5 mr-0.5" />
               {stop.city.country}
             </Badge>

@@ -100,7 +100,7 @@ export function HomePage() {
               <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text text-transparent">
                 GlobeTrotter
               </span>
-              <span className="block text-[10px] uppercase font-bold tracking-widest text-primary/80 -mt-1">
+              <span className="block text-xs uppercase font-bold tracking-widest text-primary/80 -mt-1">
                 Travel Planner
               </span>
             </div>
@@ -327,12 +327,12 @@ export function HomePage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                     <div className="absolute top-3 right-3">
-                      <span className="rounded-full bg-black/60 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white">
+                      <span className="rounded-full bg-black/60 backdrop-blur-md px-2.5 py-1 text-xs font-bold text-white">
                         {city.popularity}
                       </span>
                     </div>
                     <div className="absolute bottom-4 left-4 text-white">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-amber-300">
+                      <span className="text-xs uppercase font-bold tracking-wider text-amber-300">
                         {city.tag}
                       </span>
                       <h4 className="text-2xl font-bold">{city.name}</h4>

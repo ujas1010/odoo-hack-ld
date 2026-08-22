@@ -15,17 +15,17 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
   const clearSession = useAuthStore((state) => state.clearSession);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border/60 bg-surface/80 backdrop-blur-xl px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-18 w-full items-center justify-between border-b border-border/60 bg-surface/80 backdrop-blur-xl px-4 sm:px-6 lg:px-8">
       {/* Left: Mobile Menu Toggle & User Greeting */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3.5">
         {onOpenMobileMenu && (
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="flex size-9 items-center justify-center rounded-xl border border-border/60 bg-surface text-muted-foreground hover:bg-surface-muted hover:text-foreground lg:hidden"
+            className="flex size-10 items-center justify-center rounded-xl border border-border/60 bg-surface text-muted-foreground hover:bg-surface-muted hover:text-foreground lg:hidden"
             title="Open navigation"
           >
-            <Menu className="size-4" />
+            <Menu className="size-5" />
           </button>
         )}
 
@@ -34,18 +34,18 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
             <img
               src={user.photoUrl}
               alt={user.name}
-              className="size-9 rounded-full object-cover border border-primary/40 shadow-xs"
+              className="size-11 rounded-full object-cover border border-primary/40 shadow-xs"
             />
           ) : (
-            <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary border border-primary/20">
-              <User className="size-4" />
+            <div className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary border border-primary/20">
+              <User className="size-5" />
             </div>
           )}
           <div className="hidden sm:block">
-            <p className="text-[10px] font-bold tracking-wider text-primary uppercase leading-tight">
+            <p className="text-xs font-bold tracking-wider text-primary uppercase leading-tight">
               Explorer Workspace
             </p>
-            <h1 className="text-sm sm:text-base font-extrabold text-foreground tracking-tight leading-tight">
+            <h1 className="text-base sm:text-lg font-extrabold text-foreground tracking-tight leading-tight">
               {user?.name ?? "Traveler"}
             </h1>
           </div>
@@ -53,13 +53,13 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
       </div>
 
       {/* Right: Actions */}
-      <div className="flex items-center gap-2 sm:gap-2.5">
+      <div className="flex items-center gap-2 sm:gap-3">
         <Link to={webRoutes.trips}>
           <Button
             size="sm"
-            className="font-semibold shadow-md shadow-primary/20 h-8 px-3 text-xs"
+            className="font-semibold shadow-md shadow-primary/20"
           >
-            <Plus className="size-3.5 mr-1" />
+            <Plus className="size-4 mr-1" />
             <span>Plan Trip</span>
           </Button>
         </Link>
@@ -77,9 +77,9 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
           onClick={clearSession}
           type="button"
           title="Sign out"
-          className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground"
         >
-          <LogOut className="size-3.5" />
+          <LogOut className="size-4" />
           <span className="hidden md:inline ml-1">Sign out</span>
         </Button>
       </div>

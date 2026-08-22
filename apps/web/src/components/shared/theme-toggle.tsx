@@ -8,9 +8,9 @@ export function ThemeToggle() {
   return (
     <Button variant="ghost" size="sm" onClick={toggleMode} type="button">
       {resolvedMode === "dark" ? (
-        <SunMedium className="size-4" />
+        <SunMedium className="size-5" />
       ) : (
-        <MoonStar className="size-4" />
+        <MoonStar className="size-5" />
       )}
       <span>{resolvedMode === "dark" ? "Light" : "Dark"} mode</span>
     </Button>

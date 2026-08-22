@@ -265,7 +265,7 @@ export function PublicTripPage() {
                             <h4 className="font-bold text-xs sm:text-sm text-foreground">
                               {act.name}
                             </h4>
-                            <p className="text-[11px] text-muted-foreground capitalize">
+                            <p className="text-xs text-muted-foreground capitalize">
                               {act.category}{" "}
                               {act.notes ? `• "${act.notes}"` : ""}
                             </p>
