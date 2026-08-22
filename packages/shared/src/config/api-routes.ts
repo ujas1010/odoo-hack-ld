@@ -100,6 +100,13 @@ export const apiRoutes = {
       auth: true,
       description: "Get trip details with ordered stops and summary counts.",
     },
+    getFullItinerary: {
+      path: "/trips/:id/full-itinerary",
+      method: "GET",
+      auth: true,
+      description:
+        "Get fully hydrated trip hierarchy (stops, day timeline, activities, budget) for timeline & calendar views.",
+    },
     update: {
       path: "/trips/:id",
       method: "PATCH",

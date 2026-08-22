@@ -10,4 +10,5 @@ export * from "./schemas/activity";
 export * from "./schemas/planned-activity";
 export * from "./schemas/expense";
 export * from "./schemas/budget";
+export * from "./schemas/itinerary-view";
 export * from "./types";

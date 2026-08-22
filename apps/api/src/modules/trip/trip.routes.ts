@@ -37,6 +37,7 @@ import {
 import {
   createTripHandler,
   deleteTripHandler,
+  getFullItineraryHandler,
   getTripByIdHandler,
   getTripSummaryHandler,
   listTripsHandler,
@@ -52,6 +53,7 @@ tripRouter.use(requireAuth);
 tripRouter.post("/", validateBody(createTripSchema), createTripHandler);
 tripRouter.get("/", listTripsHandler);
 tripRouter.get("/:id", getTripByIdHandler);
+tripRouter.get("/:id/full-itinerary", getFullItineraryHandler);
 tripRouter.patch("/:id", validateBody(updateTripSchema), updateTripHandler);
 tripRouter.delete("/:id", deleteTripHandler);
 tripRouter.get("/:id/summary", getTripSummaryHandler);

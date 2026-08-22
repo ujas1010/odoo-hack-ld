@@ -2,6 +2,7 @@ import { Visibility } from "@prisma/client";
 import { httpStatus } from "../../constants/http.js";
 import { db } from "../../lib/db.js";
 import { AppError } from "../../middleware/error-handler.js";
+import { getBudgetSummaryService } from "../budget/budget.service.js";
 import type {
   CreateTripInput,
   TripListQuery,
@@ -316,5 +317,209 @@ export async function getTripSummaryService(userId: string, tripId: string) {
     expensesCount: trip.expenses.length,
     totalCost: Math.round(totalCost * 100) / 100,
     dailyAverageCost: Math.round((totalCost / durationDays) * 100) / 100,
+  };
+}
+
+export async function getFullItineraryService(userId: string, tripId: string) {
+  const trip = await db.trip.findUnique({
+    where: { id: tripId },
+    include: {
+      stops: {
+        orderBy: { order: "asc" },
+        include: {
+          city: true,
+          plannedItems: {
+            orderBy: [{ date: "asc" }, { order: "asc" }],
+            include: {
+              activity: true,
+            },
+          },
+        },
+      },
+      plannedItems: {
+        orderBy: [{ date: "asc" }, { order: "asc" }],
+        include: {
+          activity: true,
+        },
+      },
+      _count: {
+        select: {
+          stops: true,
+          plannedItems: true,
+          expenses: true,
+        },
+      },
+    },
+  });
+
+  if (!trip) {
+    throw new AppError("Trip not found.", httpStatus.notFound);
+  }
+
+  if (trip.ownerId !== userId && trip.visibility !== Visibility.public) {
+    throw new AppError(
+      "You do not have permission to view this trip.",
+      httpStatus.forbidden,
+    );
+  }
+
+  // Calculate budget summary using the budget calculation engine
+  const budget = await getBudgetSummaryService(userId, tripId);
+
+  const durationDays = Math.max(
+    1,
+    Math.ceil(
+      (trip.endDate.getTime() - trip.startDate.getTime()) /
+        (1000 * 60 * 60 * 24),
+    ) + 1,
+  );
+
+  // Construct day-by-day chronological itinerary timeline
+  const days = [];
+  const scheduledDaysSet = new Set<string>();
+  const currentDate = new Date(trip.startDate);
+  const tripEnd = new Date(trip.endDate);
+
+  let dayIndex = 1;
+  while (currentDate <= tripEnd) {
+    const dateStr = currentDate.toISOString().slice(0, 10);
+    const dayStart = new Date(`${dateStr}T00:00:00.000Z`);
+    const dayEnd = new Date(`${dateStr}T23:59:59.999Z`);
+
+    // Match stop covering this date
+    const matchingStop = trip.stops.find((s) => {
+      const sArr = new Date(s.arrivalDate);
+      const sDep = new Date(s.departureDate);
+      return dayStart <= sDep && dayEnd >= sArr;
+    });
+
+    // Match activities on this date
+    const dayActivitiesRaw = trip.plannedItems.filter((item) => {
+      const actDateStr = item.date.toISOString().slice(0, 10);
+      return actDateStr === dateStr;
+    });
+
+    if (dayActivitiesRaw.length > 0) {
+      scheduledDaysSet.add(dateStr);
+    }
+
+    const activities = dayActivitiesRaw.map((act) => ({
+      id: act.id,
+      tripId: act.tripId,
+      stopId: act.stopId,
+      activityId: act.activityId,
+      date: act.date.toISOString(),
+      startTime: act.startTime,
+      order: act.order,
+      cost: Number(act.cost),
+      notes: act.notes,
+      name: act.activity.name,
+      category: act.activity.category,
+      durationMinutes: act.activity.durationMinutes,
+      imageUrl: act.activity.imageUrl,
+    }));
+
+    const totalDayCost = activities.reduce((sum, a) => sum + a.cost, 0);
+
+    let stopData = null;
+    let isFirstDayOfStop = false;
+    let isLastDayOfStop = false;
+
+    if (matchingStop) {
+      const arrStr = matchingStop.arrivalDate.toISOString().slice(0, 10);
+      const depStr = matchingStop.departureDate.toISOString().slice(0, 10);
+      isFirstDayOfStop = arrStr === dateStr;
+      isLastDayOfStop = depStr === dateStr;
+
+      stopData = {
+        id: matchingStop.id,
+        cityId: matchingStop.cityId,
+        cityName: matchingStop.city.name,
+        country: matchingStop.city.country,
+        region: matchingStop.city.region,
+        costIndex: matchingStop.city.costIndex,
+        arrivalDate: matchingStop.arrivalDate.toISOString(),
+        departureDate: matchingStop.departureDate.toISOString(),
+        order: matchingStop.order,
+      };
+    }
+
+    const formattedDate = currentDate.toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+
+    days.push({
+      date: dateStr,
+      dayNumber: dayIndex,
+      formattedDate,
+      stop: stopData,
+      activities,
+      totalDayCost: Math.round(totalDayCost * 100) / 100,
+      isFirstDayOfStop,
+      isLastDayOfStop,
+    });
+
+    // Advance 1 day
+    currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+    dayIndex++;
+  }
+
+  const stops = trip.stops.map((s) => {
+    const arr = new Date(s.arrivalDate);
+    const dep = new Date(s.departureDate);
+    const daysCount = Math.max(
+      1,
+      Math.ceil((dep.getTime() - arr.getTime()) / (1000 * 60 * 60 * 24)) + 1,
+    );
+
+    return {
+      id: s.id,
+      tripId: s.tripId,
+      cityId: s.cityId,
+      arrivalDate: s.arrivalDate.toISOString(),
+      departureDate: s.departureDate.toISOString(),
+      order: s.order,
+      daysCount,
+      city: {
+        id: s.city.id,
+        name: s.city.name,
+        country: s.city.country,
+        region: s.city.region,
+        costIndex: s.city.costIndex,
+        popularity: s.city.popularity,
+        description: s.city.description,
+        imageUrl: s.city.imageUrl,
+      },
+      activitiesCount: s.plannedItems.length,
+    };
+  });
+
+  return {
+    trip: {
+      id: trip.id,
+      ownerId: trip.ownerId,
+      name: trip.name,
+      description: trip.description,
+      startDate: trip.startDate,
+      endDate: trip.endDate,
+      coverImageUrl: trip.coverImageUrl,
+      visibility: trip.visibility,
+      shareSlug: trip.shareSlug,
+      createdAt: trip.createdAt,
+      updatedAt: trip.updatedAt,
+      _count: trip._count,
+    },
+    durationDays,
+    stops,
+    days,
+    budget,
+    progress: {
+      totalStops: trip.stops.length,
+      totalActivities: trip.plannedItems.length,
+      scheduledDays: scheduledDaysSet.size,
+    },
   };
 }

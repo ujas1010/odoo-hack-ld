@@ -7,6 +7,7 @@ import { httpStatus } from "../../constants/http.js";
 import {
   createTripService,
   deleteTripService,
+  getFullItineraryService,
   getTripByIdService,
   getTripSummaryService,
   listTripsService,
@@ -41,6 +42,20 @@ export const getTripByIdHandler = asyncHandler(
     }
     const trip = await getTripByIdService(req.user!.sub, id);
     return sendOk(res, trip);
+  },
+);
+
+export const getFullItineraryHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    if (!id) {
+      throw new AppError(
+        "Trip ID parameter is required.",
+        httpStatus.badRequest,
+      );
+    }
+    const itinerary = await getFullItineraryService(req.user!.sub, id);
+    return sendOk(res, itinerary);
   },
 );
 
