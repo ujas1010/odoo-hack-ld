@@ -36,6 +36,7 @@ export const updateProfileInputSchema = z.object({
     .min(2, "Name must be at least 2 characters.")
     .max(64)
     .optional(),
+  email: z.string().email("Enter a valid email address.").optional(),
   language: z.string().min(2).max(10).optional(),
   photoUrl: z.string().url("Enter a valid image URL.").nullable().optional(),
 });

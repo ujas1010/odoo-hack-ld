@@ -49,16 +49,28 @@ export const updateStopSchema = z
     },
   );
 
-export const reorderStopsSchema = z.object({
-  stops: z
-    .array(
-      z.object({
-        id: z.string().min(1),
-        order: z.number().int().min(1),
-      }),
-    )
-    .min(1, "At least one stop must be provided for reordering."),
+export const reorderStopItemSchema = z.object({
+  id: z.string().min(1),
+  order: z.number().int().min(1),
 });
+
+export const reorderStopsSchema = z
+  .object({
+    stops: z.array(reorderStopItemSchema).optional(),
+    items: z.array(reorderStopItemSchema).optional(),
+  })
+  .refine(
+    (data) =>
+      (data.stops && data.stops.length > 0) ||
+      (data.items && data.items.length > 0),
+    {
+      message: "At least one stop must be provided for reordering.",
+    },
+  )
+  .transform((data) => ({
+    stops: data.stops ?? data.items ?? [],
+    items: data.items ?? data.stops ?? [],
+  }));
 
 export const stopResponseSchema = z.object({
   id: z.string(),

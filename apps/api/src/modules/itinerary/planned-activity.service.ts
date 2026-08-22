@@ -3,6 +3,7 @@ import { db } from "../../lib/db.js";
 import { AppError } from "../../middleware/error-handler.js";
 import type {
   AddPlannedActivityInput,
+  BatchItineraryImportInput,
   ReorderPlannedActivitiesInput,
   UpdatePlannedActivityInput,
 } from "@template/shared";
@@ -328,4 +329,120 @@ export async function reorderPlannedActivitiesService(
       estimatedCost: Number(item.activity.estimatedCost),
     },
   }));
+}
+
+export async function batchImportItineraryService(
+  userId: string,
+  tripId: string,
+  payload: BatchItineraryImportInput,
+) {
+  const trip = await db.trip.findUnique({
+    where: { id: tripId },
+    include: {
+      stops: {
+        include: { city: true },
+      },
+    },
+  });
+
+  if (!trip) {
+    throw new AppError("Trip not found.", httpStatus.notFound);
+  }
+
+  if (trip.ownerId !== userId) {
+    throw new AppError(
+      "You do not have permission to import activities into this trip.",
+      httpStatus.forbidden,
+    );
+  }
+
+  const stopsMap = new Map(trip.stops.map((s) => [s.id, s]));
+  const createdItems = [];
+  const rejected = [];
+
+  for (const item of payload.items) {
+    const stop = stopsMap.get(item.stopId);
+    if (!stop) {
+      rejected.push({
+        item,
+        reason: `Stop ID ${item.stopId} does not belong to this trip.`,
+      });
+      continue;
+    }
+
+    const activity = await db.activity.findUnique({
+      where: { id: item.activityId },
+      include: { city: true },
+    });
+
+    if (!activity) {
+      rejected.push({
+        item,
+        reason: `Activity ID ${item.activityId} not found in catalog.`,
+      });
+      continue;
+    }
+
+    if (activity.cityId !== stop.cityId) {
+      rejected.push({
+        item,
+        reason: `Activity "${activity.name}" is in ${activity.city.name}, which does not match stop destination ${stop.city.name}.`,
+      });
+      continue;
+    }
+
+    const scheduledDate = new Date(item.date);
+    if (
+      scheduledDate < stop.arrivalDate ||
+      scheduledDate > stop.departureDate
+    ) {
+      rejected.push({
+        item,
+        reason: `Date (${scheduledDate.toISOString().slice(0, 10)}) falls outside stop range (${stop.arrivalDate.toISOString().slice(0, 10)} to ${stop.departureDate.toISOString().slice(0, 10)}).`,
+      });
+      continue;
+    }
+
+    const dayItems = await db.plannedActivity.findMany({
+      where: {
+        stopId: stop.id,
+        date: scheduledDate,
+      },
+    });
+    const maxOrder = dayItems.reduce((max, i) => Math.max(max, i.order), 0);
+
+    const cost =
+      item.cost !== undefined ? item.cost : Number(activity.estimatedCost);
+
+    const planned = await db.plannedActivity.create({
+      data: {
+        tripId,
+        stopId: stop.id,
+        activityId: activity.id,
+        date: scheduledDate,
+        startTime: item.startTime ?? null,
+        order: maxOrder + 1,
+        cost,
+        notes: item.notes?.trim() ?? null,
+      },
+      include: {
+        activity: true,
+      },
+    });
+
+    createdItems.push({
+      ...planned,
+      cost: Number(planned.cost),
+      activity: {
+        ...planned.activity,
+        estimatedCost: Number(planned.activity.estimatedCost),
+      },
+    });
+  }
+
+  return {
+    importedCount: createdItems.length,
+    items: createdItems,
+    rejected,
+  };
 }

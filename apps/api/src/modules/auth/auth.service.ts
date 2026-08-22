@@ -135,10 +135,25 @@ export async function updateProfileService(
   userId: string,
   payload: UpdateProfileInput,
 ) {
+  if (payload.email) {
+    const existing = await db.user.findUnique({
+      where: { email: payload.email.toLowerCase().trim() },
+    });
+    if (existing && existing.id !== userId) {
+      throw new AppError(
+        "This email address is already in use.",
+        httpStatus.conflict,
+      );
+    }
+  }
+
   const user = await db.user.update({
     where: { id: userId },
     data: {
       ...(payload.name !== undefined ? { name: payload.name.trim() } : {}),
+      ...(payload.email !== undefined
+        ? { email: payload.email.toLowerCase().trim() }
+        : {}),
       ...(payload.language !== undefined ? { language: payload.language } : {}),
       ...(payload.photoUrl !== undefined ? { photoUrl: payload.photoUrl } : {}),
     },
@@ -154,6 +169,22 @@ export async function updateProfileService(
   });
 
   return user;
+}
+
+export async function deleteAccountService(userId: string) {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new AppError("User not found.", httpStatus.notFound);
+  }
+
+  await db.user.delete({
+    where: { id: userId },
+  });
+
+  return { message: "Account and associated data deleted successfully." };
 }
 
 export async function changePasswordService(

@@ -46,13 +46,21 @@ export const apiRoutes = {
       path: "/auth/profile",
       method: "PATCH",
       auth: true,
-      description: "Update user profile details (name, language, photoUrl).",
+      description:
+        "Update user profile details (name, email, language, photoUrl).",
     },
     changePassword: {
       path: "/auth/change-password",
       method: "POST",
       auth: true,
       description: "Change current user password.",
+    },
+    deleteAccount: {
+      path: "/auth/me",
+      method: "DELETE",
+      auth: true,
+      description:
+        "Delete authenticated user account and cascade delete all owned trips and data.",
     },
     savedDestinations: {
       path: "/auth/saved-destinations",
@@ -232,7 +240,7 @@ export const apiRoutes = {
     },
   },
 
-  // ─── Planned Activities ────────────────────────────────────────────────────
+  // ─── Planned Activities & Itinerary ────────────────────────────────────────
   itinerary: {
     listActivities: {
       path: "/trips/:tripId/stops/:stopId/activities",
@@ -264,6 +272,13 @@ export const apiRoutes = {
       method: "PATCH",
       auth: true,
       description: "Reorder planned activities within a stop or day.",
+    },
+    batchImport: {
+      path: "/trips/:tripId/itinerary/import",
+      method: "POST",
+      auth: true,
+      description:
+        "Batch import an array of planned activities into existing trip stops.",
     },
   },
 
@@ -323,7 +338,7 @@ export const apiRoutes = {
     },
   },
 
-  // ─── AI Itinerary Import ───────────────────────────────────────────────────
+  // ─── AI Itinerary & Suggestions ───────────────────────────────────────────
   ai: {
     importItinerary: {
       path: "/ai/import-itinerary",
@@ -331,6 +346,13 @@ export const apiRoutes = {
       auth: true,
       description:
         "Bulk import full AI-generated or structured itinerary JSON into database in one transaction.",
+    },
+    generateSuggestions: {
+      path: "/trips/:tripId/ai-suggestions",
+      method: "POST",
+      auth: true,
+      description:
+        "Generate smart activity suggestions for a trip based on user interests, pace, and destination catalog.",
     },
   },
 

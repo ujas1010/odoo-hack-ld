@@ -3,6 +3,7 @@ import { validateBody } from "../../lib/validate-request.js";
 import { requireAuth } from "../../middleware/require-auth.js";
 import {
   changePasswordHandler,
+  deleteAccountHandler,
   getSavedDestinationsHandler,
   loginHandler,
   meHandler,
@@ -25,6 +26,7 @@ authRouter.post("/login", validateBody(loginInputSchema), loginHandler);
 
 // Protected routes
 authRouter.get("/me", requireAuth, meHandler);
+authRouter.delete("/me", requireAuth, deleteAccountHandler);
 authRouter.patch(
   "/profile",
   requireAuth,

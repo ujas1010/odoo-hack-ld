@@ -5,6 +5,7 @@ import { AppError } from "../../middleware/error-handler.js";
 import { httpStatus } from "../../constants/http.js";
 import {
   changePasswordService,
+  deleteAccountService,
   getMeService,
   getSavedDestinationsService,
   loginService,
@@ -36,6 +37,13 @@ export const updateProfileHandler = asyncHandler(
   async (req: Request, res: Response) => {
     const updated = await updateProfileService(req.user!.sub, req.body);
     return sendOk(res, updated, "Profile updated successfully.");
+  },
+);
+
+export const deleteAccountHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const result = await deleteAccountService(req.user!.sub);
+    return sendOk(res, result);
   },
 );
 
