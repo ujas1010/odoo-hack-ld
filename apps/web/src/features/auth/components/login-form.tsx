@@ -81,7 +81,7 @@ export function LoginForm() {
       {/* 1-Click Quick Demo Accounts Bar */}
       {mode === "login" && (
         <div className="space-y-2 rounded-2xl border border-primary/20 bg-primary/5 p-3.5">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-primary">
+          <div className="flex items-center justify-between text-xs font-semibold text-primary">
             <span className="flex items-center gap-1">
               <Sparkles className="size-3" /> Quick Demo Login (1-Click)
             </span>
@@ -92,8 +92,8 @@ export function LoginForm() {
               onClick={() => handleQuickFill("demo")}
               className="rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface-muted hover:border-primary/40 transition-all text-left truncate"
             >
-              <span className="block font-bold text-[11px]">Alex Rover</span>
-              <span className="block text-[10px] text-muted-foreground truncate">
+              <span className="block font-bold text-xs">Alex Rover</span>
+              <span className="block text-xs text-muted-foreground truncate">
                 Demo Traveler
               </span>
             </button>
@@ -102,8 +102,8 @@ export function LoginForm() {
               onClick={() => handleQuickFill("admin")}
               className="rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface-muted hover:border-primary/40 transition-all text-left truncate"
             >
-              <span className="block font-bold text-[11px]">Eleanor Vance</span>
-              <span className="block text-[10px] text-muted-foreground truncate">
+              <span className="block font-bold text-xs">Eleanor Vance</span>
+              <span className="block text-xs text-muted-foreground truncate">
                 Admin Role
               </span>
             </button>

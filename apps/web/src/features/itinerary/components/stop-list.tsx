@@ -61,11 +61,11 @@ export function StopList({
           <div>
             <h3 className="text-base font-bold text-foreground flex items-center gap-2">
               <span>Multi-City Stops</span>
-              <span className="rounded-full bg-primary/20 text-primary text-[10px] font-extrabold px-2 py-0.5">
+              <span className="rounded-full bg-primary/20 text-primary text-xs font-extrabold px-2 py-0.5">
                 {stops.length}
               </span>
             </h3>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Reorder travel sequence or manage destination stays
             </p>
           </div>
@@ -124,7 +124,7 @@ export function StopList({
           ))}
 
           {stops.length > 1 && (
-            <p className="text-[11px] text-muted-foreground flex items-center gap-1 justify-center pt-1 italic">
+            <p className="text-xs text-muted-foreground flex items-center gap-1 justify-center pt-1 italic">
               <ArrowUpDown className="size-3 text-primary-light" />
               Use up / down buttons to reorder city route sequence
             </p>

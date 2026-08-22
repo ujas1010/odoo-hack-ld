@@ -19,6 +19,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useFullItinerary } from "../hooks/use-itinerary";
 import { ItineraryHeader } from "../components/itinerary-header";
 import { webRoutes } from "@/config/routes";
+import { formatINR } from "@/lib/format";
 
 export function TripTimelinePage() {
   const { id: tripId } = useParams<{ id: string }>();
@@ -97,20 +98,20 @@ export function TripTimelinePage() {
 
         <div className="flex items-center gap-3 self-end sm:self-auto">
           <div className="text-right">
-            <span className="text-[11px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               Activities Total
             </span>
             <span className="text-sm font-extrabold text-foreground">
-              ${(budget.byCategory?.activities || 0).toLocaleString()}
+              {formatINR(budget.byCategory?.activities || 0)}
             </span>
           </div>
           <div className="h-8 w-px bg-border/60" />
           <div className="text-right">
-            <span className="text-[11px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               Estimated Spend
             </span>
             <span className="text-sm font-extrabold text-primary">
-              ${budget.total.toLocaleString()}
+              {formatINR(budget.total)}
             </span>
           </div>
         </div>
@@ -148,7 +149,7 @@ export function TripTimelinePage() {
                   {day.activities.length === 1 ? "activity" : "activities"}
                 </span>
                 <span className="text-xs font-bold text-success bg-success-light/15 px-2.5 py-1 rounded-xl">
-                  ${day.totalDayCost.toLocaleString()}
+                  {formatINR(day.totalDayCost)}
                 </span>
               </div>
             </div>
@@ -179,7 +180,7 @@ export function TripTimelinePage() {
                           <h4 className="font-bold text-sm text-foreground">
                             {act.name}
                           </h4>
-                          <span className="rounded-lg bg-surface-muted px-2 py-0.5 text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider">
+                          <span className="rounded-lg bg-surface-muted px-2 py-0.5 text-xs font-extrabold text-muted-foreground uppercase tracking-wider">
                             {act.category}
                           </span>
                         </div>

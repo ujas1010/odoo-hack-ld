@@ -1,6 +1,7 @@
 import { Plane, Hotel, Utensils, Sparkles, Receipt } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import type { BudgetSummary } from "@template/shared";
+import { formatINR } from "@/lib/format";
 
 interface CategoryDistributionProps {
   budget: BudgetSummary;
@@ -51,7 +52,7 @@ export function CategoryDistribution({ budget }: CategoryDistributionProps) {
                   {cat.label}
                 </span>
                 <span className="font-bold text-foreground">
-                  ${amount.toLocaleString()} ({pct}%)
+                  {formatINR(amount)} ({pct}%)
                 </span>
               </div>
 

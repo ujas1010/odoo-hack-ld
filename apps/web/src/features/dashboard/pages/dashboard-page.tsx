@@ -19,6 +19,7 @@ import { TripFormModal } from "@/features/trips/components/trip-form-modal";
 import { useCreateTrip } from "@/features/trips/hooks/use-trips";
 import type { CreateTripInput, TripResponse } from "@template/shared";
 import toast from "react-hot-toast";
+import { formatINR } from "@/lib/format";
 
 export function DashboardPage() {
   const { data, isPending, isError, error, isFetching, refetch } =
@@ -103,10 +104,10 @@ export function DashboardPage() {
       {/* Top Greeting & Action Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
+          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
             Travel Dashboard
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             All your multi-city journeys, scheduled activities, and live budget
             analytics.
           </p>
@@ -120,7 +121,6 @@ export function DashboardPage() {
             onClick={() => refetch()}
             disabled={isFetching}
             title="Refresh dashboard stats"
-            className="h-9"
           >
             <RefreshCw
               className={isFetching ? "size-4 animate-spin" : "size-4"}
@@ -134,7 +134,7 @@ export function DashboardPage() {
               setPrefilledTrip(null);
               setIsTripModalOpen(true);
             }}
-            className="font-semibold shadow-md shadow-primary/20 h-9"
+            className="font-semibold shadow-md shadow-primary/20"
           >
             <Plus className="size-4 mr-1" />
             <span>New Journey</span>
@@ -168,7 +168,7 @@ export function DashboardPage() {
             {/* Content Details */}
             <div className="p-6 md:p-8 lg:col-span-7 flex flex-col justify-between space-y-6">
               <div className="space-y-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-sm font-semibold text-primary uppercase tracking-wider">
                   <Calendar className="size-4" />
                   <span>
                     {String(nextTrip.startDate).slice(0, 10)} →{" "}
@@ -176,11 +176,11 @@ export function DashboardPage() {
                   </span>
                 </div>
 
-                <h3 className="text-2xl md:text-3xl font-extrabold text-foreground">
+                <h3 className="text-3xl md:text-4xl font-extrabold text-foreground">
                   {nextTrip.name}
                 </h3>
 
-                <p className="text-sm text-muted-foreground line-clamp-2">
+                <p className="text-base text-muted-foreground line-clamp-2">
                   Personalized itinerary with {nextTrip.stopsCount} city stops
                   and {nextTrip.activitiesCount} scheduled activities.
                 </p>
@@ -190,26 +190,26 @@ export function DashboardPage() {
               <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border/40">
                 <div className="flex items-center gap-6 text-sm">
                   <div>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-sm text-muted-foreground">
                       Stops Mapped
                     </span>
-                    <span className="font-bold text-foreground">
+                    <span className="text-lg font-bold text-foreground">
                       {nextTrip.stopsCount} Cities
                     </span>
                   </div>
                   <div>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-sm text-muted-foreground">
                       Activities
                     </span>
-                    <span className="font-bold text-foreground">
+                    <span className="text-lg font-bold text-foreground">
                       {nextTrip.activitiesCount} Scheduled
                     </span>
                   </div>
                   <div>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-sm text-muted-foreground">
                       Visibility
                     </span>
-                    <span className="font-bold capitalize text-primary">
+                    <span className="text-lg font-bold capitalize text-primary">
                       {nextTrip.visibility}
                     </span>
                   </div>
@@ -256,20 +256,19 @@ export function DashboardPage() {
           metrics.map((metric) => (
             <Card
               key={metric.id}
-              className="p-5 flex flex-col justify-between space-y-3 rounded-2xl border border-border/70 shadow-xs"
+              className="p-6 flex flex-col justify-between space-y-3 rounded-2xl border border-border/70 shadow-xs"
             >
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   {metric.label}
                 </p>
-                <Badge tone={metric.tone}>{metric.trend}</Badge>
               </div>
-              <p className="text-3xl font-extrabold tracking-tight text-foreground">
+              <p className="text-4xl font-extrabold tracking-tight text-foreground">
                 {metric.value}
               </p>
-              <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <Sparkles className="size-3 text-primary shrink-0" />
-                Live metric
+              <p className="text-sm text-muted-foreground flex items-start gap-1.5">
+                <Sparkles className="size-4 text-primary shrink-0 mt-0.5" />
+                <span className="line-clamp-2">{metric.trend}</span>
               </p>
             </Card>
           ))
@@ -304,7 +303,7 @@ export function DashboardPage() {
                 Tracked Budget
               </p>
               <p className="text-3xl font-extrabold text-success">
-                ${(stats?.totalBudget ?? 0).toLocaleString()}
+                {formatINR(stats?.totalBudget ?? 0)}
               </p>
             </Card>
           </>
@@ -351,7 +350,7 @@ export function DashboardPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                   {city.popularity && (
                     <div className="absolute top-2.5 right-2.5">
-                      <span className="rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
+                      <span className="rounded-full bg-black/60 px-2 py-0.5 text-xs font-bold text-white backdrop-blur-md">
                         {city.popularity}% Popular
                       </span>
                     </div>
@@ -360,12 +359,12 @@ export function DashboardPage() {
                     <p className="text-base font-bold leading-tight">
                       {city.name}
                     </p>
-                    <p className="text-[11px] text-white/80">{city.country}</p>
+                    <p className="text-xs text-white/80">{city.country}</p>
                   </div>
                 </div>
 
                 <div className="p-3.5 flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
+                  <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
                     <Compass className="size-3 text-primary" /> Curated Hub
                   </span>
 

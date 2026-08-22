@@ -3,6 +3,7 @@ import {
   type CityListInput,
   type CityResponse,
   type ActivityResponse,
+  type SavedDestinationResponse,
 } from "@template/shared";
 import { apiClient } from "@/services/http/api-client";
 
@@ -19,9 +20,13 @@ export async function fetchCities(
   if (Array.isArray(data.data)) {
     return { cities: data.data, total: data.data.length };
   }
+  const items: CityResponse[] =
+    data.data?.items ?? data.data?.cities ?? (Array.isArray(data) ? data : []);
+  const total: number =
+    data.data?.pagination?.total ?? data.data?.total ?? items.length;
   return {
-    cities: data.data?.cities ?? [],
-    total: data.data?.total ?? 0,
+    cities: items,
+    total,
   };
 }
 
@@ -30,14 +35,18 @@ export async function fetchCityById(id: string): Promise<CityDetailResponse> {
   return data.data;
 }
 
+/** Returns the list of saved cityIds — used for `.includes(city.id)` checks. */
 export async function fetchSavedDestinations(): Promise<string[]> {
   const { data } = await apiClient.get(apiRoutes.auth.savedDestinations.path);
-  return data.data?.savedDestinations ?? [];
+  const items: SavedDestinationResponse[] = Array.isArray(data.data)
+    ? data.data
+    : [];
+  return items.map((item) => item.cityId);
 }
 
 export async function toggleSavedDestination(
   cityId: string,
-): Promise<{ saved: boolean; cityId: string }> {
+): Promise<{ isSaved: boolean; cityId: string }> {
   const { data } = await apiClient.post(`/auth/saved-destinations/${cityId}`);
-  return data.data;
+  return { isSaved: Boolean(data.data?.isSaved), cityId };
 }

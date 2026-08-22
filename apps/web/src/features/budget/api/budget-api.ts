@@ -15,7 +15,10 @@ export async function fetchExpenses(
   tripId: string,
 ): Promise<ExpenseResponse[]> {
   const { data } = await apiClient.get(`/trips/${tripId}/expenses`);
-  return data.data?.expenses ?? data.data ?? [];
+  if (Array.isArray(data.data)) return data.data;
+  if (Array.isArray(data.data?.expenses)) return data.data.expenses;
+  if (Array.isArray(data)) return data;
+  return [];
 }
 
 export async function createExpense(

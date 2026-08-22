@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useActivities, useActivityCategories } from "../hooks/use-activities";
 import toast from "react-hot-toast";
+import { formatINR } from "@/lib/format";
 
 interface ActivitySearchDrawerProps {
   isOpen: boolean;
@@ -267,7 +268,7 @@ export function ActivitySearchDrawer({
                       <div className="flex items-center gap-2">
                         <Badge
                           tone={getCategoryTone(act.category)}
-                          className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0"
+                          className="text-xs uppercase font-bold tracking-wider px-1.5 py-0"
                         >
                           {act.category}
                         </Badge>
@@ -284,7 +285,7 @@ export function ActivitySearchDrawer({
 
                     <div className="flex items-center justify-between pt-1 text-xs">
                       {act.durationMinutes ? (
-                        <span className="flex items-center gap-1 text-muted-foreground text-[11px]">
+                        <span className="flex items-center gap-1 text-muted-foreground text-xs">
                           <Clock className="size-3" />
                           {Math.floor(act.durationMinutes / 60)}h{" "}
                           {act.durationMinutes % 60 > 0
@@ -295,7 +296,7 @@ export function ActivitySearchDrawer({
                         <span />
                       )}
                       <span className="font-bold text-secondary text-xs">
-                        ${Number(act.estimatedCost).toFixed(2)}
+                        {formatINR(act.estimatedCost)}
                       </span>
                     </div>
                   </div>
@@ -313,7 +314,7 @@ export function ActivitySearchDrawer({
                 <h4 className="text-xs font-bold text-foreground line-clamp-1">
                   Schedule: {selectedActivity.name}
                 </h4>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Set timing, cost, and personal notes
                 </p>
               </div>
@@ -329,7 +330,7 @@ export function ActivitySearchDrawer({
             <div className="grid grid-cols-3 gap-2.5">
               {/* Day Date */}
               <div className="space-y-1 col-span-2">
-                <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+                <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                   <Calendar className="size-3" /> Scheduled Date *
                 </label>
                 <Input
@@ -353,7 +354,7 @@ export function ActivitySearchDrawer({
 
               {/* Start Time */}
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+                <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                   <Clock className="size-3" /> Time (24h)
                 </label>
                 <Input
@@ -368,7 +369,7 @@ export function ActivitySearchDrawer({
             <div className="grid grid-cols-3 gap-2.5">
               {/* Cost override */}
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+                <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                   <DollarSign className="size-3" /> Cost ($)
                 </label>
                 <Input
@@ -383,7 +384,7 @@ export function ActivitySearchDrawer({
 
               {/* Notes */}
               <div className="space-y-1 col-span-2">
-                <label className="text-[11px] font-semibold text-muted-foreground">
+                <label className="text-xs font-semibold text-muted-foreground">
                   Notes / Tickets
                 </label>
                 <Input

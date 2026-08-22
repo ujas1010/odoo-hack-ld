@@ -100,7 +100,7 @@ export function ShareModal({
                     ? "Public Sharing Active"
                     : "Private Trip"}
                 </p>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {shareSlug || isPublic
                     ? "Anyone with the link can view and duplicate"
                     : "Only you can see this itinerary"}
@@ -169,7 +169,7 @@ export function ShareModal({
                   href={currentUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                 >
                   <ExternalLink className="size-3" />
                   <span>Preview Public Page</span>

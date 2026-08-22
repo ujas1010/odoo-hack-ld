@@ -14,6 +14,7 @@ import type {
 } from "@template/shared";
 import { Button } from "@/components/ui/button";
 import { PlannedActivityCard } from "./planned-activity-card";
+import { formatINR } from "@/lib/format";
 
 type ItineraryStop = FullItineraryResponse["stops"][number];
 
@@ -204,7 +205,7 @@ export function DaySchedulePanel({
               >
                 <span>Day {day.dayNumber}</span>
                 {day.stop && (
-                  <span className="text-[10px] opacity-75">
+                  <span className="text-xs opacity-75">
                     ({day.stop.cityName})
                   </span>
                 )}
@@ -283,12 +284,12 @@ export function DaySchedulePanel({
                           {day.stop.cityName}, {day.stop.country}
                         </span>
                         {day.isFirstDayOfStop && (
-                          <span className="rounded-full bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.2">
+                          <span className="rounded-full bg-primary/10 text-primary text-xs font-bold px-2 py-0.2">
                             Arrival Day
                           </span>
                         )}
                         {day.isLastDayOfStop && (
-                          <span className="rounded-full bg-amber-500/10 text-amber-500 text-[10px] font-bold px-2 py-0.2">
+                          <span className="rounded-full bg-amber-500/10 text-amber-500 text-xs font-bold px-2 py-0.2">
                             Departure Day
                           </span>
                         )}
@@ -303,11 +304,11 @@ export function DaySchedulePanel({
                   <div className="flex items-center gap-3">
                     {/* Day Cost Total */}
                     <div className="text-right">
-                      <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                      <span className="text-xs text-muted-foreground uppercase font-semibold">
                         Day Total
                       </span>
                       <p className="text-sm font-black text-foreground">
-                        ${Number(day.totalDayCost).toFixed(2)}
+                        {formatINR(day.totalDayCost)}
                       </p>
                     </div>
 
@@ -350,7 +351,7 @@ export function DaySchedulePanel({
                     <p className="text-xs font-semibold text-foreground">
                       No activities planned for Day {day.dayNumber}
                     </p>
-                    <p className="text-[11px] text-muted-foreground max-w-xs mx-auto">
+                    <p className="text-xs text-muted-foreground max-w-xs mx-auto">
                       {day.stop
                         ? `Explore museums, culinary gems, and walking tours in ${day.stop.cityName}.`
                         : "Plan your transit or free discovery time."}

@@ -996,6 +996,25 @@ async function main() {
   console.log(
     "✈️ Seeded 4 diverse trips with stops, planned activities, and categorized expenses.",
   );
+
+  // ─── Localize all monetary values to Indian Rupees (₹) ─────────────────────
+  // Catalog values above are authored at USD scale for readability; convert
+  // every stored amount to realistic INR in a single atomic pass. Idempotent
+  // because seeding wipes and recreates these rows on every run.
+  const USD_TO_INR = 83;
+  await prisma.activity.updateMany({
+    data: { estimatedCost: { multiply: USD_TO_INR } },
+  });
+  await prisma.plannedActivity.updateMany({
+    data: { cost: { multiply: USD_TO_INR } },
+  });
+  await prisma.expense.updateMany({
+    data: { amount: { multiply: USD_TO_INR } },
+  });
+  console.log(
+    `💰 Converted all catalog & trip prices to INR (×${USD_TO_INR}).`,
+  );
+
   console.log("✅ Seeding completed successfully!");
 }
 

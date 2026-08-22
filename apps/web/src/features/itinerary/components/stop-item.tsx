@@ -11,6 +11,7 @@ import {
 import type { FullItineraryResponse } from "@template/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { costTier } from "@/lib/format";
 
 type ItineraryStop = FullItineraryResponse["stops"][number];
 
@@ -101,10 +102,7 @@ export function StopItem({
             <h4 className="text-base font-bold text-foreground truncate">
               {stop.city.name}
             </h4>
-            <Badge
-              tone="primary"
-              className="text-[10px] px-1.5 py-0 font-semibold"
-            >
+            <Badge tone="primary" className="text-xs px-1.5 py-0 font-semibold">
               <MapPin className="size-2.5 mr-0.5" />
               {stop.city.country}
             </Badge>
@@ -127,7 +125,7 @@ export function StopItem({
               {stop.activitiesCount === 1 ? "Activity" : "Activities"}
             </span>
             <span>•</span>
-            <span>Cost: {"$".repeat(stop.city.costIndex ?? 2)}</span>
+            <span>Cost: {costTier(stop.city.costIndex)}</span>
           </div>
         </div>
       </div>

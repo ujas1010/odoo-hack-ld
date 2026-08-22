@@ -30,7 +30,24 @@ apiClient.interceptors.response.use(
     let extractedMessage = "Something went wrong while talking to the API.";
 
     if (responseData) {
-      if (typeof responseData.message === "string") {
+      // Backend Zod validation errors: { message, issues: { fieldErrors, formErrors } }
+      const fieldErrors = responseData.issues?.fieldErrors as
+        | Record<string, string[] | undefined>
+        | undefined;
+      const formErrors = responseData.issues?.formErrors as
+        | string[]
+        | undefined;
+      const firstFieldError = fieldErrors
+        ? Object.values(fieldErrors).find(
+            (msgs) => msgs && msgs.length > 0,
+          )?.[0]
+        : undefined;
+
+      if (firstFieldError) {
+        extractedMessage = firstFieldError;
+      } else if (formErrors && formErrors[0]) {
+        extractedMessage = formErrors[0];
+      } else if (typeof responseData.message === "string") {
         extractedMessage = responseData.message;
       } else if (
         Array.isArray(responseData.errors) &&

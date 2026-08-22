@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useCity } from "../hooks/use-cities";
+import { costTier, formatINR } from "@/lib/format";
 
 interface CityDetailModalProps {
   cityId: string | null;
@@ -21,14 +22,7 @@ export function CityDetailModal({
 
   if (!isOpen || !cityId) return null;
 
-  const costLevel =
-    (city?.costIndex ?? 3) > 4
-      ? "$$$$"
-      : (city?.costIndex ?? 3) > 3
-        ? "$$$"
-        : (city?.costIndex ?? 3) > 2
-          ? "$$"
-          : "$";
+  const costLevel = costTier(city?.costIndex);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in">
@@ -137,7 +131,7 @@ export function CityDetailModal({
                 <div className="space-y-3 pt-2">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
                     <span>Curated Experiences in {city.name}</span>
-                    <span className="text-[11px] text-primary lowercase font-normal">
+                    <span className="text-xs text-primary lowercase font-normal">
                       {city.activities.length} available
                     </span>
                   </h3>
@@ -157,14 +151,14 @@ export function CityDetailModal({
                         <div className="flex-1 min-w-0 space-y-1">
                           <Badge
                             tone="secondary"
-                            className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0"
+                            className="text-xs uppercase font-bold tracking-wider px-1.5 py-0"
                           >
                             {act.category}
                           </Badge>
                           <h4 className="text-xs font-bold text-foreground line-clamp-1">
                             {act.name}
                           </h4>
-                          <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-0.5">
+                          <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5">
                             {act.durationMinutes && (
                               <span className="flex items-center gap-1">
                                 <Clock className="size-3" />
@@ -175,7 +169,7 @@ export function CityDetailModal({
                               </span>
                             )}
                             <span className="font-semibold text-primary">
-                              ${Number(act.estimatedCost).toFixed(2)}
+                              {formatINR(act.estimatedCost)}
                             </span>
                           </div>
                         </div>

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { ItineraryDayActivity } from "@template/shared";
 import { Badge } from "@/components/ui/badge";
+import { formatINR } from "@/lib/format";
 
 interface PlannedActivityCardProps {
   activity: ItineraryDayActivity;
@@ -109,20 +110,20 @@ export function PlannedActivityCard({
             </h4>
             <Badge
               tone={getCategoryTone(activity.category)}
-              className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0"
+              className="text-xs uppercase font-bold tracking-wider px-1.5 py-0"
             >
               {activity.category}
             </Badge>
 
             {hasConflict && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-500 border border-amber-500/40">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-500 border border-amber-500/40">
                 <AlertTriangle className="size-2.5" />
                 <span>{conflictReason || "Time Conflict"}</span>
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
             {activity.durationMinutes && (
               <span>
                 Duration: {Math.floor(activity.durationMinutes / 60)}h{" "}
@@ -133,12 +134,12 @@ export function PlannedActivityCard({
             )}
             <span>•</span>
             <span className="font-semibold text-primary">
-              Cost: ${Number(activity.cost).toFixed(2)}
+              Cost: {formatINR(activity.cost)}
             </span>
           </div>
 
           {activity.notes && (
-            <p className="text-[11px] text-muted-foreground line-clamp-1 italic flex items-center gap-1">
+            <p className="text-xs text-muted-foreground line-clamp-1 italic flex items-center gap-1">
               <FileText className="size-2.5 text-muted-foreground/70" />
               {activity.notes}
             </p>

@@ -1,56 +1,69 @@
 @import "tailwindcss";
-@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/montserrat";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Color system inspired by datawars.io — deep slate-navy surfaces with an
+ * indigo primary and violet secondary accent. Dark-first; the light theme is
+ * a tuned counterpart.
+ */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f4f6fb;
+  --foreground: #10131c;
   --surface: #ffffff;
-  --surface-muted: #e2e8f0;
-  --muted-foreground: #64748b;
-  --border: #d7e2f0;
-  --ring: #60a5fa;
+  --surface-muted: #e6e9f2;
+  --muted-foreground: #5a6478;
+  --border: #d5dbe8;
+  --ring: #5479f7;
 
-  --primary-light: #60a5fa;
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
+  --primary-light: #829dff;
+  --primary: #5479f7;
+  --primary-dark: #3d5fe0;
 
-  --secondary-light: #5eead4;
-  --secondary: #0f766e;
-  --secondary-dark: #115e59;
+  --secondary-light: #c4b0f5;
+  --secondary: #9e77ed;
+  --secondary-dark: #7c5cd6;
 
   --success-light: #6ee7b7;
   --success: #16a34a;
   --success-dark: #15803d;
 
   --warning-light: #fcd34d;
-  --warning: #d97706;
+  --warning: #e08a1e;
   --warning-dark: #b45309;
 
   --danger-light: #fca5a5;
-  --danger: #dc2626;
+  --danger: #e5484d;
   --danger-dark: #b91c1c;
 
   --neutral-light: #cbd5e1;
   --neutral: #475569;
-  --neutral-dark: #0f172a;
+  --neutral-dark: #10131c;
 
   --radius: 1rem;
 }
 
 .dark {
-  --background: #020617;
-  --foreground: #f8fafc;
-  --surface: #0f172a;
-  --surface-muted: #162235;
-  --muted-foreground: #94a3b8;
-  --border: #203149;
-  --ring: #60a5fa;
+  --background: #0b0e14;
+  --foreground: #f5faff;
+  --surface: #161b26;
+  --surface-muted: #1d2433;
+  --muted-foreground: #a6b0c3;
+  --border: #2a3444;
+  --ring: #5479f7;
+
+  --primary-light: #a7bbff;
+  --primary: #5479f7;
+  --primary-dark: #3d5fe0;
+
+  --secondary-light: #c4b0f5;
+  --secondary: #9e77ed;
+  --secondary-dark: #7c5cd6;
 }
 
 @theme inline {
-  --font-sans: "Outfit Variable", "Outfit", sans-serif;
+  --font-sans: "Montserrat Variable", "Montserrat", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -141,10 +154,14 @@
 
   html {
     @apply scroll-smooth;
+    /* Gentle global scale-up (~6.25%) so the whole rem-based system — text,
+       spacing, and component sizing — reads comfortably on desktop without
+       redesigning any single component. */
+    font-size: 106.25%;
   }
 
   body {
-    @apply min-h-screen bg-background font-sans text-foreground antialiased;
+    @apply min-h-screen bg-background font-sans text-[15px] text-foreground antialiased md:text-base;
     background-image:
       radial-gradient(
         circle at 15% 50%,
@@ -180,15 +197,15 @@
   }
 
   .page-title {
-    @apply text-3xl font-semibold tracking-tight md:text-4xl;
+    @apply text-3xl font-bold tracking-tight md:text-4xl lg:text-[2.75rem] lg:leading-tight;
   }
 
   .page-copy {
-    @apply max-w-2xl text-sm leading-6 text-muted-foreground md:text-base;
+    @apply max-w-2xl text-base leading-7 text-muted-foreground md:text-lg;
   }
 
   .input-shell {
-    @apply flex h-12 w-full rounded-lg border border-white/10 bg-white/5 dark:bg-black/20 backdrop-blur-md px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all;
+    @apply flex h-12 w-full rounded-lg border border-white/10 bg-white/5 dark:bg-black/20 backdrop-blur-md px-4 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all;
   }
 
   .sidebar-layout {
@@ -200,5 +217,107 @@
     .sidebar-layout {
       grid-template-columns: 260px 1fr;
     }
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Landing-page motion system — one small, reusable set of durations, easings,
+   and reveal patterns so all motion feels like a single coherent product.
+   Every effect is GPU-friendly (transform / opacity / filter only) and fully
+   disabled under prefers-reduced-motion.
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  --motion-fast: 150ms;
+  --motion-standard: 300ms;
+  --motion-entrance: 700ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes hero-image-settle {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@layer utilities {
+  /* Page-load entrance: starts hidden, reveals with an optional --delay stagger. */
+  .anim-reveal {
+    opacity: 0;
+    animation: reveal-up var(--motion-entrance) var(--ease-premium) forwards;
+    animation-delay: var(--delay, 0ms);
+    will-change: transform, opacity, filter;
+  }
+
+  /* Scroll-triggered reveal, paired with the useInView hook (adds .is-visible). */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(4px);
+    transition:
+      opacity var(--motion-entrance) var(--ease-premium),
+      transform var(--motion-entrance) var(--ease-premium),
+      filter var(--motion-entrance) var(--ease-premium);
+    transition-delay: var(--delay, 0ms);
+    will-change: transform, opacity;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+
+  /* One-time settle for the hero image (no looping). */
+  .anim-hero-image {
+    animation: hero-image-settle 1.4s var(--ease-premium) forwards;
+  }
+
+  /* Animated nav-link underline. */
+  .nav-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 2px;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: var(--primary);
+    border-radius: 9999px;
+    transition: transform var(--motion-standard) var(--ease-premium);
+  }
+  .nav-underline:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-reveal,
+  .reveal,
+  .anim-hero-image {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .nav-underline::after {
+    transition: none !important;
   }
 }

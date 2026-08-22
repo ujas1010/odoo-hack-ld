@@ -47,7 +47,8 @@ export function useToggleSavedDestination() {
     mutationFn: (cityId: string) => toggleSavedDestination(cityId),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: CITY_KEYS.saved() });
-      if (data.saved) {
+      queryClient.invalidateQueries({ queryKey: ["destinations", "saved"] });
+      if (data.isSaved) {
         toast.success("Destination added to your saved bookmarks!");
       } else {
         toast.success("Destination removed from saved bookmarks.");

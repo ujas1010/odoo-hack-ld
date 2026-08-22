@@ -5,5 +5,13 @@ export function Card({
   className,
   ...props
 }: PropsWithChildren<HTMLAttributes<HTMLDivElement>>) {
-  return <div className={cn("surface-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5", className)} {...props} />;
+  return (
+    <div
+      className={cn(
+        "surface-card p-6 lg:p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5",
+        className,
+      )}
+      {...props}
+    />
+  );
 }

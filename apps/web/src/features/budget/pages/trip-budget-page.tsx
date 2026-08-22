@@ -26,6 +26,7 @@ import { useFullItinerary } from "@/features/itinerary/hooks/use-itinerary";
 import { ItineraryHeader } from "@/features/itinerary/components/itinerary-header";
 import type { ExpenseResponse, CreateExpenseInput } from "@template/shared";
 import { webRoutes } from "@/config/routes";
+import { formatINR } from "@/lib/format";
 
 export function TripBudgetPage() {
   const { id: tripId } = useParams<{ id: string }>();
@@ -157,12 +158,12 @@ export function TripBudgetPage() {
                       <div className="flex items-center gap-2">
                         <Badge
                           tone="primary"
-                          className="text-[10px] uppercase font-bold px-2 py-0.5"
+                          className="text-xs uppercase font-bold px-2 py-0.5"
                         >
                           {exp.category}
                         </Badge>
                         {exp.date && (
-                          <span className="text-[11px] text-muted-foreground font-medium">
+                          <span className="text-xs text-muted-foreground font-medium">
                             {String(exp.date).slice(0, 10)}
                           </span>
                         )}
@@ -175,7 +176,7 @@ export function TripBudgetPage() {
 
                     <div className="flex items-center gap-3">
                       <span className="font-extrabold text-foreground text-sm">
-                        ${Number(exp.amount).toLocaleString()}
+                        {formatINR(exp.amount)}
                       </span>
 
                       <div className="flex items-center gap-1">

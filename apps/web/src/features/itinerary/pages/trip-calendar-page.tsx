@@ -13,6 +13,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useFullItinerary } from "../hooks/use-itinerary";
 import { ItineraryHeader } from "../components/itinerary-header";
 import { webRoutes } from "@/config/routes";
+import { formatINR } from "@/lib/format";
 
 export function TripCalendarPage() {
   const { id: tripId } = useParams<{ id: string }>();
@@ -72,7 +73,7 @@ export function TripCalendarPage() {
           <span className="text-xs font-semibold text-muted-foreground">
             Total Budget:{" "}
             <strong className="text-primary font-bold">
-              ${budget.total.toLocaleString()}
+              {formatINR(budget.total)}
             </strong>
           </span>
           <Link to={`/app/trips/${tripId}/builder`}>
@@ -108,7 +109,7 @@ export function TripCalendarPage() {
                   <span className="truncate">{day.stop.cityName}</span>
                 </div>
               ) : (
-                <div className="text-[11px] text-muted-foreground italic px-1">
+                <div className="text-xs text-muted-foreground italic px-1">
                   Transit / Open Destination
                 </div>
               )}
@@ -119,7 +120,7 @@ export function TripCalendarPage() {
                   {day.activities.map((act) => (
                     <div
                       key={act.id}
-                      className="flex items-center justify-between gap-1.5 rounded-xl bg-surface-muted/50 px-2.5 py-1.5 text-[11px] hover:bg-surface-muted transition-colors"
+                      className="flex items-center justify-between gap-1.5 rounded-xl bg-surface-muted/50 px-2.5 py-1.5 text-xs hover:bg-surface-muted transition-colors"
                     >
                       <div className="truncate flex items-center gap-1.5">
                         <span className="size-1.5 rounded-full bg-primary shrink-0" />
@@ -127,8 +128,8 @@ export function TripCalendarPage() {
                           {act.name}
                         </span>
                       </div>
-                      <span className="text-[11px] font-black text-success shrink-0">
-                        ${Number(act.cost).toLocaleString()}
+                      <span className="text-xs font-black text-success shrink-0">
+                        {formatINR(act.cost)}
                       </span>
                     </div>
                   ))}
@@ -136,7 +137,7 @@ export function TripCalendarPage() {
               ) : (
                 <div className="py-6 text-center">
                   <Compass className="size-6 text-muted-foreground/40 mx-auto mb-1" />
-                  <p className="text-[11px] text-muted-foreground italic">
+                  <p className="text-xs text-muted-foreground italic">
                     No activities
                   </p>
                 </div>
@@ -144,10 +145,10 @@ export function TripCalendarPage() {
             </div>
 
             {/* Footer Summary */}
-            <div className="pt-2.5 border-t border-border/40 flex items-center justify-between text-[11px] text-muted-foreground">
+            <div className="pt-2.5 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground">
               <span>{day.activities.length} planned</span>
               <span className="font-extrabold text-foreground">
-                ${day.totalDayCost.toLocaleString()}
+                {formatINR(day.totalDayCost)}
               </span>
             </div>
           </Card>
