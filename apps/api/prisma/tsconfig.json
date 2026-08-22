@@ -1,0 +1,9 @@
+{
+  "extends": "../../../packages/typescript-config/node.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"]
+  },
+  "include": ["seed.ts"]
+}
