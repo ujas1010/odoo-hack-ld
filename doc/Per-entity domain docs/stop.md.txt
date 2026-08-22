@@ -1,0 +1,116 @@
+---
+Title: GlobeTrotter Stop Entity
+Owner: unassigned
+Priority: High
+Dependencies: domain-model.md, db-schema.md, trip.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Stop Entity
+
+## Purpose
+This document describes the Stop entity: a specific City visited within a specific Trip, with arrival/departure dates and order. Stops turn a Trip into a multi-city itinerary. Persisted fields are canonical in [db-schema.md](./db-schema.md).
+
+## Scope
+Covers adding, editing, reordering, and deleting stops, and stop-level date validation. Does not cover City reference data (see [city.md](./city.md)) or scheduling activities (see [activity.md](./activity.md)).
+
+## Responsibilities
+- Link a Trip to a City with dates and order.
+- Enforce that stop dates fall within the trip range and do not overlap other stops.
+- Maintain stop ordering.
+
+## Dependencies
+- [domain-model.md](./domain-model.md) — Required Reading; Stop relationships and invariants.
+- [db-schema.md](./db-schema.md) — Required Reading; Stop fields and cascade.
+- [trip.md](./trip.md) — Required Reading; the parent Trip's date range.
+
+## Inputs
+- Add-stop payloads (city, arrival/departure dates, order) and reorder requests.
+
+## Outputs
+- Persisted Stop records ordered within a Trip.
+
+## Workflow
+Adding a stop validates the city and the requested dates against the trip and sibling stops.
+
+Caption: Add-stop validation flow
+
+```mermaid
+flowchart TD
+  A[Receive add-stop request] --> B{City exists?}
+  B -->|No| C[404 city not found]
+  B -->|Yes| D{Dates within trip range?}
+  D -->|No| E[400 out of trip range]
+  D -->|Yes| F{Overlaps another stop?}
+  F -->|Yes| G[400 overlapping stop]
+  F -->|No| H[Create Stop with order]
+  H --> I[Return stop]
+```
+
+Caption: Add-stop interaction
+
+```mermaid
+sequenceDiagram
+  participant Web as apps/web (itinerary feature)
+  participant API as apps/api (itinerary module)
+  participant DB as PostgreSQL (Stop)
+  Web->>API: POST /api/v1/trips/:tripId/stops {cityId, arrivalDate, departureDate}
+  API->>API: validate dates vs trip + siblings
+  API->>DB: insert Stop (order = next)
+  DB-->>API: created Stop
+  API-->>Web: success envelope with Stop
+```
+
+### Endpoints
+Under `trips/:tripId/stops` in the shared registry:
+- `POST` add stop, `PATCH /:stopId` edit, `DELETE /:stopId` delete (cascades planned activities), `PATCH order` reorder.
+
+## Internal Components
+- Part of `apps/api/src/modules/itinerary` (shared with planned activities).
+- Reorder handler updates `order` for affected stops in one transaction.
+
+## Data Models
+Add-stop request body (full Stop shape canonical in [db-schema.md](./db-schema.md#workflow)):
+
+```json
+{
+  "purpose": "Request body to add a Stop to a Trip.",
+  "schema": "AddStopRequest",
+  "required_fields": ["cityId", "arrivalDate", "departureDate"],
+  "optional_fields": ["order"],
+  "example": {
+    "cityId": "city_paris",
+    "arrivalDate": "2026-06-10",
+    "departureDate": "2026-06-14",
+    "order": 1
+  }
+}
+```
+
+## Sequence Diagram
+See the add-stop interaction under `## Workflow`.
+
+## Configuration
+- `order` is assigned as the next integer when omitted.
+
+## Edge Cases
+- Reordering stops may require shifting dependent dates; the client reconfirms dates after a reorder.
+- Deleting a stop cascades to its planned activities.
+- Two stops for the same city in one trip are allowed (a return visit) as long as dates do not overlap.
+
+## Error Handling
+Out-of-range or overlapping dates return `400` with a `details` array identifying the offending field.
+
+## Performance Considerations
+Stops are indexed by `tripId` and `cityId`; reordering is a bounded transaction over one trip's stops.
+
+## Future Improvements
+- Auto-fill departure dates from the next stop's arrival (Should-tier).
+- Optimal stop-ordering suggestion (Wow-tier).
+
+## Related Documents
+- [trip.md](./trip.md) — parent trip and date range
+- [city.md](./city.md) — the city a stop references
+- [activity.md](./activity.md) — activities scheduled within a stop

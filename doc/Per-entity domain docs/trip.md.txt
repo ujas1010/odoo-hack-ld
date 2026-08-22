@@ -1,0 +1,133 @@
+---
+Title: GlobeTrotter Trip Entity
+Owner: unassigned
+Priority: High
+Dependencies: domain-model.md, db-schema.md, api-contracts.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Trip Entity
+
+## Purpose
+This document describes the Trip entity's behavior: creation, editing, listing, deletion, and visibility. Trip is the hub of GlobeTrotter — every Stop, PlannedActivity, and Expense belongs to a Trip. Persisted fields are canonical in [db-schema.md](./db-schema.md); this document defines behavior and endpoints.
+
+## Scope
+Covers Trip CRUD and visibility management. Does not cover stops (see [stop.md](./stop.md)), scheduling (see [activity.md](./activity.md)), budget (see [expense.md](./expense.md)), or the public-share/copy mechanics (see [share.md](./share.md)).
+
+## Responsibilities
+- Own trip-level fields: name, description, date range, cover image, visibility.
+- Enforce trip-level invariants (valid date range, ownership scoping).
+- Act as the cascade root for stops, planned activities, and expenses.
+
+## Dependencies
+- [domain-model.md](./domain-model.md) — Required Reading; Trip's relationships.
+- [db-schema.md](./db-schema.md) — Required Reading; Trip fields and cascade rules.
+- [api-contracts.md](./api-contracts.md) — Required Reading; envelope and auth conventions.
+
+## Inputs
+- Trip create/update payloads (name, dates, description, cover image, visibility).
+
+## Outputs
+- Persisted Trip records scoped to the owner, and trip summaries for the dashboard and My Trips.
+
+## Workflow
+Trip creation validates the date range and owner, then persists an empty trip ready for stops.
+
+Caption: Trip creation validation flow
+
+```mermaid
+flowchart TD
+  A[Receive create-trip request] --> B{Authenticated?}
+  B -->|No| C[401 error]
+  B -->|Yes| D{startDate <= endDate?}
+  D -->|No| E[400 error: invalid date range]
+  D -->|Yes| F[Create Trip owned by user]
+  F --> G[Return trip in success envelope]
+```
+
+Caption: Trip creation interaction
+
+```mermaid
+sequenceDiagram
+  participant Web as apps/web (trips feature)
+  participant API as apps/api (trip module)
+  participant DB as PostgreSQL (Trip)
+  Web->>API: POST /api/v1/trips {name, startDate, endDate}
+  API->>API: validate (auth + Zod + date range)
+  API->>DB: insert Trip (ownerId = current user)
+  DB-->>API: created Trip
+  API-->>Web: success envelope with Trip
+  Web->>Web: navigate to itinerary builder
+```
+
+A Trip has a visibility lifecycle.
+
+Caption: Trip visibility states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Private
+  Private --> Public: publish (generate shareSlug)
+  Public --> Private: unpublish (clear/keep slug)
+  Private --> [*]: delete
+  Public --> [*]: delete (invalidate share)
+```
+
+### Endpoints
+Registered in `packages/shared/src/config/api-routes.ts` under `trips`:
+- `POST /api/v1/trips` — create
+- `GET /api/v1/trips` — list (owner-scoped, paginated)
+- `GET /api/v1/trips/:id` — read
+- `PATCH /api/v1/trips/:id` — update
+- `DELETE /api/v1/trips/:id` — delete (cascades)
+
+## Internal Components
+- Backend module `apps/api/src/modules/trip` (controller/service/routes/schema).
+- Trip summary projection used by the dashboard, computed from related counts.
+
+## Data Models
+Create-trip request body (full Trip shape is canonical in [db-schema.md](./db-schema.md#workflow)):
+
+```json
+{
+  "purpose": "Request body to create a new Trip.",
+  "schema": "CreateTripRequest",
+  "required_fields": ["name", "startDate", "endDate"],
+  "optional_fields": ["description", "coverImageUrl"],
+  "example": {
+    "name": "European Adventure 2026",
+    "startDate": "2026-06-10",
+    "endDate": "2026-06-25",
+    "description": "Three-city summer trip"
+  }
+}
+```
+
+## Sequence Diagram
+See the trip creation interaction under `## Workflow`.
+
+## Configuration
+- New trips default to `visibility: private`.
+- List responses are paginated per [api-contracts.md](./api-contracts.md).
+
+## Edge Cases
+- Editing `endDate` earlier than existing stop dates is rejected until the affected stops are adjusted.
+- Deleting a Trip cascades to stops, planned activities, and expenses, and invalidates any share slug.
+- A user may only read/update/delete trips they own; access to others' trips is limited to public share views (see [share.md](./share.md)).
+
+## Error Handling
+Invalid date ranges and ownership violations return the standard `ApiError` envelope (`400`/`403`).
+
+## Performance Considerations
+Trip lists are indexed by `ownerId` and paginated. Summary counts are computed per request; if the dashboard grows hot, cache the counts.
+
+## Future Improvements
+- Trip tags/categories and manual duplication (Should/Wow-tier).
+
+## Related Documents
+- [stop.md](./stop.md) — stops belonging to a trip
+- [expense.md](./expense.md) — budget derived from a trip
+- [share.md](./share.md) — publishing and copying a trip
+- [db-schema.md](./db-schema.md) — canonical Trip fields

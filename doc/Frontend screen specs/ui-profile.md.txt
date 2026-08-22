@@ -1,0 +1,73 @@
+---
+Title: GlobeTrotter Profile and Settings Screen
+Owner: unassigned
+Priority: Low
+Dependencies: user.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Profile and Settings Screen
+
+## Purpose
+This document specifies the profile/settings screen: editing profile information (name, photo, email), language preference, saved destinations, and account deletion. User behavior is canonical in [user.md](./user.md).
+
+## Scope
+Covers the profile/settings UI. Does not define user ownership rules or cascade behavior (see [user.md](./user.md)).
+
+## Responsibilities
+- Edit profile fields and language preference.
+- Manage the saved-destinations list.
+- Provide account deletion with confirmation.
+
+## Dependencies
+- [user.md](./user.md) — Required Reading; profile and saved-destination behavior.
+
+## Inputs
+- Profile edits and saved-destination actions.
+
+## Outputs
+- An updated profile and preferences.
+
+## Workflow
+Caption: Profile update interaction
+
+```mermaid
+sequenceDiagram
+  participant W as settings-page
+  participant API as profile endpoints
+  W->>API: PATCH /api/v1/profile {name, language, photoUrl}
+  API-->>W: updated user
+  W->>W: toast success, update store
+```
+
+## Internal Components
+- `apps/web/src/features/settings/pages/settings-page.tsx` (exists) — extended with profile fields and saved destinations.
+
+## Data Models
+Not applicable — user fields are canonical in [db-schema.md](./db-schema.md) and behavior in [user.md](./user.md).
+
+## Sequence Diagram
+See the profile update interaction under `## Workflow`.
+
+## Configuration
+- Default language `en`; currency preference feeds the budget screen.
+
+## Edge Cases
+- Account deletion is irreversible and cascades; it requires explicit confirmation.
+- Changing email must remain unique (`409` on conflict).
+
+## Error Handling
+Validation and conflict errors render inline via the `ApiError` envelope.
+
+## Performance Considerations
+Single-row profile reads/writes; saved-destinations list is indexed by user.
+
+## Future Improvements
+- Travel-interests profile for tailored suggestions (Wow-tier).
+
+## Related Documents
+- [user.md](./user.md) — profile and preferences behavior
+- [ui-budget.md](./ui-budget.md) — uses the currency preference
+- [ui-city-search.md](./ui-city-search.md) — source of saved destinations

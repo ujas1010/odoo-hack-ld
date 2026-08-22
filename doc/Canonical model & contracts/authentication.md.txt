@@ -1,0 +1,133 @@
+---
+Title: GlobeTrotter Authentication
+Owner: unassigned
+Priority: High
+Dependencies: api-contracts.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Authentication
+
+## Purpose
+This document is the canonical description of GlobeTrotter's authentication behavior: how users sign up, log in, and maintain a session, and how the API protects user-scoped resources. It defines behavior; the User data shape lives in [db-schema.md](./db-schema.md) and [user.md](./user.md).
+
+## Scope
+Covers signup, login, JWT issuance, session persistence, and route protection. Does not cover profile editing (see [user.md](./user.md)) or the generic contract envelope (see [api-contracts.md](./api-contracts.md)).
+
+## Responsibilities
+- Define the authentication flows and token model.
+- Establish how protected routes are guarded and how the client persists the session.
+- Record what exists in the repository versus what remains to build.
+
+## Dependencies
+- [api-contracts.md](./api-contracts.md) — Required Reading; auth endpoints follow the standard envelopes and header conventions.
+
+## Inputs
+- User credentials (email, password) at signup and login.
+
+## Outputs
+- A signed JWT access token and an authenticated, user-scoped session.
+
+## Workflow
+Login validates credentials, then issues a JWT the client stores and sends on subsequent requests.
+
+Caption: Login decision flow
+
+```mermaid
+flowchart TD
+  A[Receive credentials] --> B{Email exists?}
+  B -->|No| C[401 invalid credentials]
+  B -->|Yes| D{Password matches hash?}
+  D -->|No| C
+  D -->|Yes| E[Sign JWT with user id + role]
+  E --> F[Return token + user in success envelope]
+```
+
+Caption: Login interaction across client, API, and database
+
+```mermaid
+sequenceDiagram
+  participant Web as apps/web (auth feature)
+  participant API as apps/api (auth module)
+  participant DB as PostgreSQL (User)
+  Web->>API: POST /api/v1/auth/login {email, password}
+  API->>DB: find user by email
+  DB-->>API: user record (hashed password)
+  API->>API: verify password, sign JWT
+  API-->>Web: { token, user }
+  Web->>Web: store token in Zustand (persist)
+  Web->>API: subsequent requests with Bearer token
+```
+
+The client session is a small state machine.
+
+Caption: Client session lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Anonymous
+  Anonymous --> Authenticating: submit login/signup
+  Authenticating --> Authenticated: token received
+  Authenticating --> Anonymous: error
+  Authenticated --> Anonymous: logout or token expiry
+  Authenticated --> [*]
+```
+
+### Repository state
+- Login is scaffolded: `apps/api/src/modules/auth/*` and `apps/web/src/features/auth/*`, with `auth.login` already in the route registry and the Zustand `auth-store` persisting the token.
+- To build: signup endpoint + form, password reset, and email verification (Should-tier).
+
+## Internal Components
+- Backend: `modules/auth/{controller,service,routes,schema}.ts`, `middleware/require-auth.ts`.
+- Frontend: `features/auth/{api,components,hooks,pages,routes,schemas}`, `stores/auth-store.ts`, `features/auth/routes/protected-route.tsx`, Axios interceptors in `services/http/api-client.ts`.
+
+## Data Models
+JWT payload:
+
+```json
+{
+  "purpose": "Claims embedded in the signed access token.",
+  "schema": "AuthTokenPayload",
+  "required_fields": ["sub", "role", "iat", "exp"],
+  "optional_fields": ["email"],
+  "example": {
+    "sub": "user_001",
+    "role": "member",
+    "email": "traveler@example.com",
+    "iat": 1755820800,
+    "exp": 1755907200
+  }
+}
+```
+
+The `User` credential fields (`email`, `password` hash, `role`) are defined canonically in [db-schema.md](./db-schema.md#workflow) — not restated here.
+
+## Sequence Diagram
+See the login interaction sequence under `## Workflow`.
+
+## Configuration
+- JWT secret and expiry come from `apps/api/.env` (validated by the Zod env schema).
+- Token storage key is defined in `packages/shared/src/config/app.ts` (`storageKeys`).
+- Protected routes are declared `auth: true` in the shared route registry.
+
+## Edge Cases
+- Expired or invalid tokens return `401`; the Axios interceptor clears the session and redirects to login.
+- Signup with an existing email returns a `409` conflict via the standard error envelope.
+- The protected-route guard waits for store hydration before deciding, to avoid a flash of the login screen on refresh.
+
+## Error Handling
+Credential errors are deliberately generic (`invalid credentials`) to avoid revealing which field failed. All auth errors use the `ApiError` envelope from [api-contracts.md](./api-contracts.md).
+
+## Performance Considerations
+Passwords are hashed with a slow hash; token verification is stateless (no session table lookup), keeping protected requests cheap.
+
+## Future Improvements
+- Add refresh tokens for longer sessions.
+- Add OAuth (Google) and two-factor authentication (Wow-tier).
+
+## Related Documents
+- [api-contracts.md](./api-contracts.md) — envelopes and header these endpoints use
+- [user.md](./user.md) — the User entity these flows authenticate
+- [db-schema.md](./db-schema.md) — the User credential fields

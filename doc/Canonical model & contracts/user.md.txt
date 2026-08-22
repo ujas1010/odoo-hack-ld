@@ -1,0 +1,68 @@
+---
+Title: GlobeTrotter User Entity
+Owner: unassigned
+Priority: Medium
+Dependencies: domain-model.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter User Entity
+
+## Purpose
+This document describes the User entity's role, ownership responsibilities, and profile behavior. It defines what a User owns and can configure; the persisted fields are canonical in [db-schema.md](./db-schema.md) and are not restated here.
+
+## Scope
+Covers User ownership relationships, profile/preferences behavior, and saved destinations. Does not cover authentication flows (see [authentication.md](./authentication.md)) or the physical schema (see [db-schema.md](./db-schema.md)).
+
+## Responsibilities
+- Define what a User owns (Trips, SavedDestinations) and can edit (profile, preferences).
+- Establish account-deletion behavior.
+
+## Dependencies
+- [domain-model.md](./domain-model.md) — Required Reading; positions User in the entity model.
+
+## Inputs
+- Profile edits (name, photo, language) and saved-destination actions.
+
+## Outputs
+- An updated profile and the User's set of owned data.
+
+## Workflow
+A User authenticates (see [authentication.md](./authentication.md)), then owns and manages Trips and SavedDestinations. Profile edits update the User record; saved destinations bookmark Cities for quick reuse when adding Stops.
+
+### Ownership
+- Every Trip has exactly one owner User; all trip data is scoped to that User.
+- SavedDestinations belong to the User and reference shared City records.
+
+## Internal Components
+- Backend: profile behavior extends `modules/auth`; a `profile` route group is added to the registry.
+- Frontend: `features/settings` (exists) hosts profile and preferences.
+
+## Data Models
+The User's persisted fields (id, email, name, password hash, role, language, photoUrl, timestamps) are defined canonically in [db-schema.md](./db-schema.md#workflow). This document references that model rather than repeating it.
+
+## Sequence Diagram
+Not applicable — profile edits are simple CRUD; the auth interaction is covered in [authentication.md](./authentication.md).
+
+## Configuration
+- Default `language` is `"en"`; default `role` is `"member"`.
+
+## Edge Cases
+- Deleting an account cascades to the User's Trips (and their Stops, PlannedActivities, Expenses) and SavedDestinations, per the cascade rules in [db-schema.md](./db-schema.md).
+- Changing email must preserve uniqueness; a duplicate returns a `409` conflict.
+
+## Error Handling
+Profile validation errors use the standard `ApiError` envelope. Account deletion is irreversible and requires explicit confirmation on the client.
+
+## Performance Considerations
+Profile reads are single-row lookups by primary key; saved-destination lists are indexed by `userId`.
+
+## Future Improvements
+- Add a travel-interests profile to power tailored suggestions (Wow-tier).
+
+## Related Documents
+- [domain-model.md](./domain-model.md) — User's place in the model
+- [authentication.md](./authentication.md) — how a User authenticates
+- [db-schema.md](./db-schema.md) — canonical User fields and cascade rules

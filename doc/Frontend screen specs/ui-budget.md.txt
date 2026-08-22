@@ -1,0 +1,76 @@
+---
+Title: GlobeTrotter Budget and Cost Breakdown Screen
+Owner: unassigned
+Priority: Medium
+Dependencies: expense.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Budget and Cost Breakdown Screen
+
+## Purpose
+This document specifies the budget screen: a summarized financial view of a trip showing total cost, category breakdown, per-day average, and over-budget alerts. All figures are computed by the budget engine defined in [expense.md](./expense.md).
+
+## Scope
+Covers the budget display and expense entry UI. Does not define the calculation logic (see [expense.md](./expense.md)).
+
+## Responsibilities
+- Display total, per-category, and per-day figures with charts.
+- Allow entry/editing of expenses and an optional budget target.
+- Show alerts when the trip is over budget.
+
+## Dependencies
+- [expense.md](./expense.md) — Required Reading; the summary it renders and expense endpoints.
+
+## Inputs
+- The computed budget summary and user expense entries.
+
+## Outputs
+- A visual budget breakdown and updated expenses.
+
+## Workflow
+Caption: Budget load and expense-add interaction
+
+```mermaid
+sequenceDiagram
+  participant W as budget-page
+  participant API as budget/expense endpoints
+  W->>API: GET /api/v1/trips/:id/budget
+  API-->>W: summary (total, byCategory, perDay)
+  W->>API: POST /trips/:id/expenses (on add)
+  API-->>W: updated summary
+  W->>W: re-render charts + alerts
+```
+
+## Internal Components
+- `apps/web/src/features/budget/*` — summary cards, category chart, expense form (new).
+
+## Data Models
+Not applicable — the `BudgetSummary` shape is canonical in [expense.md](./expense.md#data-models).
+
+## Sequence Diagram
+See the budget interaction under `## Workflow`.
+
+## Configuration
+- Currency from user preferences (see [user.md](./user.md)).
+- Chart type (pie/bar) is a display choice.
+
+## Edge Cases
+- No budget target: show totals without over-budget alerts.
+- Over budget: prominent alert with the overage amount.
+
+## Error Handling
+Negative amounts blocked client-side; API errors toast via the `ApiError` envelope.
+
+## Performance Considerations
+Summary is a single computed endpoint; charts render from that payload.
+
+## Future Improvements
+- Forecasting and cheaper-alternative suggestions (Wow-tier).
+
+## Related Documents
+- [expense.md](./expense.md) — budget engine and expense entity
+- [ui-itinerary-builder.md](./ui-itinerary-builder.md) — where costs originate
+- [user.md](./user.md) — currency preference

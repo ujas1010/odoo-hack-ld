@@ -1,0 +1,77 @@
+---
+Title: GlobeTrotter Create and Edit Trip Form
+Owner: unassigned
+Priority: High
+Dependencies: trip.md, api-contracts.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Create and Edit Trip Form
+
+## Purpose
+This document specifies the form used to create and edit a trip (name, dates, description, optional cover photo). On successful creation the user enters the itinerary builder. Trip rules are canonical in [trip.md](./trip.md).
+
+## Scope
+Covers the trip form layout, validation, and submission. Does not cover the trip list (see [ui-trip-list.md](./ui-trip-list.md)) or stop management (see [ui-itinerary-builder.md](./ui-itinerary-builder.md)).
+
+## Responsibilities
+- Capture and validate trip fields client-side.
+- Create or update a trip and route to the builder on create.
+
+## Dependencies
+- [trip.md](./trip.md) — Required Reading; date-range invariant.
+- [api-contracts.md](./api-contracts.md) — Required Reading; create/update contracts.
+
+## Inputs
+- Trip name, start/end dates, description, optional cover image.
+
+## Outputs
+- A persisted trip and navigation to the itinerary builder.
+
+## Workflow
+The form is a small state machine across editing, submitting, and result.
+
+Caption: Trip form states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Editing
+  Editing --> Submitting: valid submit
+  Editing --> Editing: validation error
+  Submitting --> Success: trip saved
+  Submitting --> Editing: API error
+  Success --> [*]
+```
+
+## Internal Components
+- `apps/web/src/features/trips/pages/trip-form-page.tsx`, form components using React Hook Form + shared Zod schema (new).
+
+## Data Models
+Not applicable — the create/update request shapes are canonical in [trip.md](./trip.md#data-models).
+
+## Sequence Diagram
+Not applicable — a single POST/PATCH call; the create flow is covered in [trip.md](./trip.md#sequence-diagram). Form states are shown above.
+
+## Configuration
+- Cover photo upload is optional. <!-- ASSUMPTION: image upload target/storage is out of MVP scope; a URL field or deferred upload is acceptable. -->
+- Routes: `/trips/new` and `/trips/:id/edit` (protected).
+
+## Edge Cases
+- `endDate` before `startDate` is blocked client-side and server-side.
+- Editing dates narrower than existing stops warns the user (see [stop.md](./stop.md)).
+
+## Error Handling
+Field errors render inline; server errors use the `ApiError` envelope via toast.
+
+## Performance Considerations
+Lightweight form route; validation runs on the client before submit.
+
+## Future Improvements
+- Cover image upload with preview; AI-assisted trip templates (Wow-tier).
+
+## Related Documents
+- [trip.md](./trip.md) — trip rules and request shapes
+- [ui-itinerary-builder.md](./ui-itinerary-builder.md) — the next step after creation
+- [ui-trip-list.md](./ui-trip-list.md) — where saved trips appear

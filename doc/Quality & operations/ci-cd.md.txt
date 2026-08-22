@@ -1,0 +1,77 @@
+---
+Title: GlobeTrotter CI/CD
+Owner: unassigned
+Priority: Medium
+Dependencies: tech-stack.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter CI/CD
+
+## Purpose
+This document is the canonical description of GlobeTrotter's continuous integration pipeline, based on the GitHub Actions workflow already in the repository, plus the recommended addition of automated tests.
+
+## Scope
+Covers the CI pipeline stages and where tests plug in. Does not cover deployment steps (see [deployment.md](./deployment.md)).
+
+## Responsibilities
+- Define the pipeline stages run on every push/PR to `main`.
+- Specify where the test stages from [test-plan.md](./test-plan.md) are inserted.
+
+## Dependencies
+- [tech-stack.md](./tech-stack.md) — Required Reading; the tooling the pipeline runs.
+
+## Inputs
+- A pushed branch or pull request.
+
+## Outputs
+- A pass/fail pipeline result gating merges.
+
+## Workflow
+Caption: CI pipeline stages
+
+```mermaid
+flowchart LR
+  A[Install: pnpm + lockfile verify] --> B[Lint: ESLint all workspaces]
+  B --> C[Typecheck: tsc all workspaces]
+  C --> D[Test: unit + integration]
+  D --> E[Build: all packages + apps]
+  E --> F{All green?}
+  F -->|No| G[Block merge]
+  F -->|Yes| H[Allow merge]
+```
+
+The existing pipeline (`.github/workflows/ci.yml`) runs install → lint → typecheck → build. The recommended change is inserting the test stage (D) before build, per [test-plan.md](./test-plan.md).
+
+## Internal Components
+- `.github/workflows/ci.yml`, Turborepo task caching, Husky + lint-staged (local pre-commit).
+
+## Data Models
+Not applicable — process document.
+
+## Sequence Diagram
+Not applicable — the pipeline is shown as a flowchart under `## Workflow`.
+
+## Configuration
+- Triggers: push and pull request to `main`.
+- Node 22 / pnpm 10 per `.nvmrc` and the workspace config.
+
+## Edge Cases
+- Lockfile mismatch fails the install stage by design.
+- Pre-commit hooks catch lint/format issues before CI.
+
+## Error Handling
+Any failed stage blocks the merge; fix the underlying issue rather than skipping the stage.
+
+## Performance Considerations
+Turborepo caching skips unchanged workspaces, keeping CI fast.
+
+## Future Improvements
+- Add a test-coverage report and (optionally) a nightly performance job.
+
+## Related Documents
+- [deployment.md](./deployment.md) — what runs after a green pipeline
+- [test-plan.md](./test-plan.md) — the test stage inserted here
+- [tasks-checklist.md](./tasks-checklist.md) — the Definition of Done CI enforces

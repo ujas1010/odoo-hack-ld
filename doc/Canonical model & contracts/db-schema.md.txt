@@ -1,0 +1,229 @@
+---
+Title: GlobeTrotter Database Schema
+Owner: unassigned
+Priority: High
+Dependencies: domain-model.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Database Schema
+
+## Purpose
+This document is the canonical description of GlobeTrotter's database schema as expressed in Prisma. It defines the physical models, field types, relations, and constraints that realize the logical model. The live source of truth is `apps/api/prisma/schema.prisma`; this document explains and mirrors it.
+
+## Scope
+Covers Prisma models, types, relations, indexes, and cascade behavior for GlobeTrotter. Does not define entity semantics or invariants (see [domain-model.md](./domain-model.md)) or API payloads (see [api-contracts.md](./api-contracts.md)).
+
+## Responsibilities
+- Define the canonical Prisma models for GlobeTrotter.
+- Record foreign keys, uniqueness, indexes, and referential actions.
+- Keep in sync with `apps/api/prisma/schema.prisma`.
+
+## Dependencies
+- [domain-model.md](./domain-model.md) — Required Reading; the logical model this schema realizes.
+
+## Inputs
+- The logical domain model and the existing `User` Prisma model.
+
+## Outputs
+- A relational schema pushed via `pnpm db:push` / `pnpm db:migrate`.
+
+## Workflow
+GlobeTrotter models are added below the `// ── Add your models below this line ──` marker in `apps/api/prisma/schema.prisma`, following the existing `User` conventions: `cuid()` identifiers, `createdAt`/`updatedAt` timestamps. The existing `User` model is extended, not replaced.
+
+```prisma
+model User {
+  id                String             @id @default(cuid())
+  email             String             @unique
+  name              String
+  password          String
+  role              String             @default("member")
+  language          String             @default("en")
+  photoUrl          String?
+  trips             Trip[]
+  savedDestinations SavedDestination[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+}
+
+enum Visibility {
+  private
+  public
+}
+
+enum ExpenseCategory {
+  transport
+  accommodation
+  meals
+  activities
+  other
+}
+
+model Trip {
+  id            String            @id @default(cuid())
+  ownerId       String
+  owner         User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  startDate     DateTime
+  endDate       DateTime
+  coverImageUrl String?
+  visibility    Visibility        @default(private)
+  shareSlug     String?           @unique
+  stops         Stop[]
+  plannedItems  PlannedActivity[]
+  expenses      Expense[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([ownerId])
+}
+
+model City {
+  id                String             @id @default(cuid())
+  name              String
+  country           String
+  region            String?
+  costIndex         Int?
+  popularity        Int?
+  description       String?
+  imageUrl          String?
+  stops             Stop[]
+  activities        Activity[]
+  savedDestinations SavedDestination[]
+
+  @@index([name])
+  @@index([country])
+}
+
+model Stop {
+  id            String            @id @default(cuid())
+  tripId        String
+  trip          Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  cityId        String
+  city          City              @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  arrivalDate   DateTime
+  departureDate DateTime
+  order         Int
+  plannedItems  PlannedActivity[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([tripId])
+  @@index([cityId])
+}
+
+model Activity {
+  id              String            @id @default(cuid())
+  cityId          String
+  city            City              @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  name            String
+  category        String
+  estimatedCost   Decimal           @default(0)
+  durationMinutes Int?
+  description     String?
+  imageUrl        String?
+  plannedItems    PlannedActivity[]
+
+  @@index([cityId])
+  @@index([category])
+}
+
+model PlannedActivity {
+  id         String    @id @default(cuid())
+  tripId     String
+  trip       Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  stopId     String
+  stop       Stop      @relation(fields: [stopId], references: [id], onDelete: Cascade)
+  activityId String
+  activity   Activity  @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  date       DateTime
+  startTime  String?
+  order      Int
+  cost       Decimal   @default(0)
+  notes      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([tripId])
+  @@index([stopId])
+  @@index([activityId])
+}
+
+model Expense {
+  id        String          @id @default(cuid())
+  tripId    String
+  trip      Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  category  ExpenseCategory
+  amount    Decimal
+  date      DateTime?
+  note      String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([tripId])
+}
+
+model SavedDestination {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cityId    String
+  city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, cityId])
+  @@index([userId])
+}
+```
+
+## Internal Components
+- Enums `Visibility` and `ExpenseCategory` constrain trip privacy and expense typing.
+- The `shareSlug` unique field backs public sharing (see `share.md`, Planned).
+
+## Data Models
+Text shape of a persisted Stop record (relationships in [domain-model.md](./domain-model.md)):
+
+Caption: Shape of a Stop row
+
+```
+Stop
+├── id: string (cuid)
+├── tripId: string  → Trip.id
+├── cityId: string  → City.id
+├── arrivalDate: DateTime
+├── departureDate: DateTime
+├── order: number
+├── createdAt: DateTime
+└── updatedAt: DateTime
+```
+
+## Sequence Diagram
+Not applicable — a schema has no runtime call sequence.
+
+## Configuration
+- Datasource: PostgreSQL via `DATABASE_URL`.
+- Apply: `pnpm db:push` (dev) or `pnpm db:migrate` (versioned migrations).
+- `Decimal` is used for monetary fields to avoid floating-point drift.
+
+## Edge Cases
+- `onDelete: Restrict` on City/Activity relations prevents deleting reference data that is in use.
+- `onDelete: Cascade` on Trip/Stop relations removes dependent Stops, PlannedActivities, and Expenses.
+- `startTime` is stored as a `String` (for example `"10:00"`) rather than a full timestamp, since it is a wall-clock slot within a date. <!-- ASSUMPTION: wall-clock string is sufficient for MVP; revisit if timezone-aware scheduling is required. -->
+
+## Error Handling
+Constraint violations (duplicate `shareSlug`, restricted deletes) raise Prisma errors caught by the API's centralized error handler and mapped to the standard error format.
+
+## Performance Considerations
+Indexes on all foreign keys (`ownerId`, `tripId`, `stopId`, `cityId`, `activityId`) and on `City.name`/`City.country`/`Activity.category` support the primary list and search queries. Derived totals are computed in the budget service, not stored.
+
+## Future Improvements
+- Add a composite index on `PlannedActivity (stopId, date, order)` if day-view queries become hot.
+- Consider a `TransportLeg` model if inter-stop travel becomes first-class.
+
+## Related Documents
+- [domain-model.md](./domain-model.md) — the logical model this realizes
+- [api-contracts.md](./api-contracts.md) — payloads derived from these models
+- [trip.md](./trip.md) — Trip entity behavior (Planned)

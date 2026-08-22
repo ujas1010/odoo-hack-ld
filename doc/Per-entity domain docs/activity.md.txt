@@ -1,0 +1,121 @@
+---
+Title: GlobeTrotter Activity and Planned Activity
+Owner: unassigned
+Priority: High
+Dependencies: domain-model.md, db-schema.md, stop.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Activity and Planned Activity
+
+## Purpose
+This document describes two related concepts: the Activity catalog (shared reference data — things to do in a City) and the PlannedActivity (an instance of an Activity scheduled within a Trip's Stop on a specific date/time). An Activity is not part of an itinerary; a PlannedActivity is. Persisted fields are canonical in [db-schema.md](./db-schema.md).
+
+## Scope
+Covers activity search and the scheduling of planned activities into stops. Does not cover budget aggregation of activity costs (see [expense.md](./expense.md)) or visualization (see the `ui-*` docs).
+
+## Responsibilities
+- Provide searchable activity reference data per city.
+- Create, edit, reorder, and delete PlannedActivities within a stop.
+- Enforce that a planned activity's date and city match its stop.
+
+## Dependencies
+- [domain-model.md](./domain-model.md) — Required Reading; Activity vs PlannedActivity distinction.
+- [db-schema.md](./db-schema.md) — Required Reading; both entities' fields.
+- [stop.md](./stop.md) — Required Reading; the stop a planned activity attaches to.
+
+## Inputs
+- Activity search queries/filters; add-planned-activity payloads.
+
+## Outputs
+- Activity search results; persisted PlannedActivity records within a stop.
+
+## Workflow
+Scheduling a planned activity validates the date against the stop and the activity's city against the stop's city.
+
+Caption: Add planned-activity validation flow
+
+```mermaid
+flowchart TD
+  A[Receive add-planned-activity request] --> B{Activity exists?}
+  B -->|No| C[404 activity not found]
+  B -->|Yes| D{Activity city == stop city?}
+  D -->|No| E[400 activity not in stop city]
+  D -->|Yes| F{Date within stop range?}
+  F -->|No| G[400 date outside stop]
+  F -->|Yes| H[Create PlannedActivity with order + cost]
+  H --> I[Trigger budget recalculation]
+  I --> J[Return planned activity]
+```
+
+Caption: Add planned-activity interaction
+
+```mermaid
+sequenceDiagram
+  participant Web as apps/web (itinerary feature)
+  participant API as apps/api (itinerary module)
+  participant DB as PostgreSQL
+  Web->>API: POST /api/v1/trips/:tripId/stops/:stopId/activities {activityId, date, startTime}
+  API->>API: validate city match + date range
+  API->>DB: insert PlannedActivity (cost from Activity.estimatedCost)
+  DB-->>API: created PlannedActivity
+  API-->>Web: success envelope (budget marked stale)
+```
+
+### Endpoints
+- `GET /api/v1/activities?cityId=&category=` — search catalog (registry group `activities`).
+- `POST /api/v1/trips/:tripId/stops/:stopId/activities` — schedule.
+- `PATCH`/`DELETE /.../activities/:plannedActivityId` — edit/remove; `PATCH order` reorder within a day.
+
+## Internal Components
+- Activity catalog: `apps/api/src/modules/activity`.
+- PlannedActivity scheduling: part of `apps/api/src/modules/itinerary` (with stops).
+
+## Data Models
+Add-planned-activity request (full shapes canonical in [db-schema.md](./db-schema.md#workflow)):
+
+```json
+{
+  "purpose": "Request body to schedule an Activity into a Stop.",
+  "schema": "AddPlannedActivityRequest",
+  "required_fields": ["activityId", "date"],
+  "optional_fields": ["startTime", "order", "cost", "notes"],
+  "example": {
+    "activityId": "act_eiffel",
+    "date": "2026-06-10",
+    "startTime": "10:00",
+    "order": 1,
+    "cost": 30.0,
+    "notes": "Book tickets in advance"
+  }
+}
+```
+
+## Sequence Diagram
+See the add planned-activity interaction under `## Workflow`.
+
+## Configuration
+- A PlannedActivity's `cost` defaults from the Activity's `estimatedCost` and is user-overridable.
+- Deleting a PlannedActivity does not delete the shared Activity template.
+
+## Edge Cases
+- Two planned activities on the same day/time overlap; the client flags a conflict (rule-based smart feature).
+- Editing a stop's dates may push planned activities out of range; the client reconfirms affected items.
+- Removing the last planned activity of a day leaves an empty day (surfaced as an empty-day prompt in the UI).
+
+## Error Handling
+City mismatch and out-of-range dates return `400` with a `details` array. Deleting a referenced Activity template is restricted (`409`).
+
+## Performance Considerations
+PlannedActivities are indexed by `tripId`, `stopId`, and `activityId`. Day-view queries order by `date`, then `order`.
+
+## Future Improvements
+- Bulk import of planned activities for AI suggestions (see `ai-notes.md`, Planned).
+- Conflict and idle-day detection surfaced server-side.
+
+## Related Documents
+- [stop.md](./stop.md) — the stop a planned activity belongs to
+- [city.md](./city.md) — activities are offered per city
+- [expense.md](./expense.md) — how planned-activity costs feed the budget

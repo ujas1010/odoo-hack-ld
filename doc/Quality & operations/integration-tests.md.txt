@@ -1,0 +1,79 @@
+---
+Title: GlobeTrotter Integration Tests
+Owner: unassigned
+Priority: High
+Dependencies: test-plan.md, system-architecture.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Integration Tests
+
+## Purpose
+This document defines the end-to-end scenarios that exercise the full GlobeTrotter journey across frontend, API, and database, proving the connected data model works as one system.
+
+## Scope
+Covers cross-domain E2E scenarios. Does not cover isolated unit cases (see the per-domain test docs).
+
+## Responsibilities
+- Verify the core journey and cross-domain propagation (activity change → budget change).
+
+## Dependencies
+- [test-plan.md](./test-plan.md) — Required Reading; strategy and tooling.
+- [system-architecture.md](./system-architecture.md) — Required Reading; the domains exercised.
+
+## Inputs
+- A running stack with a seeded database.
+
+## Outputs
+- Pass/fail results for full journeys.
+
+## Workflow
+The primary scenario walks the demo journey end to end.
+
+Caption: Core end-to-end journey under test
+
+```mermaid
+flowchart LR
+  A[Login] --> B[Create Trip] --> C[Add Stops]
+  C --> D[Add Activities] --> E[See Budget update]
+  E --> F[Share Trip] --> G[Copy Trip as second user]
+```
+
+| # | Scenario | Expected |
+|---|---|---|
+| I1 | Full core journey (diagram above) | completes with correct data at each step |
+| I2 | Add activity updates budget total | budget reflects new cost |
+| I3 | Reorder stops updates itinerary + dates | consistent across views |
+| I4 | Delete trip cascades all children | no orphans remain |
+| I5 | Copy public trip | new independently owned trip; original unchanged |
+
+## Internal Components
+Not applicable — scenario catalog.
+
+## Data Models
+Not applicable — exercises canonical shapes end to end.
+
+## Sequence Diagram
+Not applicable — the journey is shown as a flowchart under `## Workflow`.
+
+## Configuration
+- Runs against a Dockerized test database migrated with `pnpm db:push`.
+
+## Edge Cases
+- Case I5 verifies the copy-ownership invariant across two user sessions.
+
+## Error Handling
+Failures capture the failing step and API response for diagnosis.
+
+## Performance Considerations
+E2E is limited to these scenarios to bound CI runtime.
+
+## Future Improvements
+- Add AI-suggestion import scenario when that feature lands.
+
+## Related Documents
+- [test-plan.md](./test-plan.md) — strategy
+- [system-architecture.md](./system-architecture.md) — domains exercised
+- [share.md](./share.md) — copy-ownership invariant

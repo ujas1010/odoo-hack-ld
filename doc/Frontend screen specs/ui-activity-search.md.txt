@@ -1,0 +1,77 @@
+---
+Title: GlobeTrotter Activity Search
+Owner: unassigned
+Priority: Medium
+Dependencies: activity.md, api-contracts.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Activity Search
+
+## Purpose
+This document specifies the activity discovery interface: browsing and selecting things to do in a stop's city, filtered by category, cost, or duration. Activity data is canonical in [activity.md](./activity.md).
+
+## Scope
+Covers the activity search UI and the add-to-day action (which creates a planned activity). Does not define activity/scheduling rules (see [activity.md](./activity.md)).
+
+## Responsibilities
+- Provide filters (category, cost, duration) and result cards with description/images.
+- Trigger planned-activity creation for a selected day within a stop.
+
+## Dependencies
+- [activity.md](./activity.md) — Required Reading; search and scheduling.
+- [api-contracts.md](./api-contracts.md) — Required Reading; endpoints and envelopes.
+
+## Inputs
+- The current stop/city, query text, and filters.
+
+## Outputs
+- A planned activity added to a specific day.
+
+## Workflow
+Caption: Activity search and schedule interaction
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant S as activity-search
+  participant API as activity + itinerary endpoints
+  U->>S: filter by category/cost
+  S->>API: GET /api/v1/activities?cityId=&category=
+  API-->>S: results
+  U->>S: Add to Day N
+  S->>API: POST /trips/:id/stops/:stopId/activities
+  API-->>S: planned activity
+```
+
+## Internal Components
+- `apps/web/src/features/activities/*` search component, embedded in the builder.
+
+## Data Models
+Not applicable — activity fields are canonical in [activity.md](./activity.md).
+
+## Sequence Diagram
+See the activity search interaction under `## Workflow`.
+
+## Configuration
+- Results scoped to the selected stop's city.
+
+## Edge Cases
+- Adding an activity to a day outside the stop range is blocked (see [activity.md](./activity.md)).
+- Overlapping times flag a conflict.
+
+## Error Handling
+City-mismatch and date errors from the API surface inline.
+
+## Performance Considerations
+Results cached per city + filter set.
+
+## Future Improvements
+- Images, availability hooks, bulk add (Should/Wow-tier).
+
+## Related Documents
+- [activity.md](./activity.md) — activity and planned-activity rules
+- [ui-itinerary-builder.md](./ui-itinerary-builder.md) — where this panel lives
+- [ui-budget.md](./ui-budget.md) — cost impact of added activities

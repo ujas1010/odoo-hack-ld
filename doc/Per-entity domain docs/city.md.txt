@@ -1,0 +1,94 @@
+---
+Title: GlobeTrotter City Entity
+Owner: unassigned
+Priority: Medium
+Dependencies: domain-model.md, db-schema.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter City Entity
+
+## Purpose
+This document describes the City entity and city search. Cities are shared reference data used when adding stops and browsing activities. A City is independent of any trip; a trip references a City only through a Stop. Persisted fields are canonical in [db-schema.md](./db-schema.md).
+
+## Scope
+Covers the city catalog and search/filter behavior. Does not cover stops (see [stop.md](./stop.md)) or activities (see [activity.md](./activity.md)).
+
+## Responsibilities
+- Store city metadata (country, region, cost index, popularity, image).
+- Provide search and filtering for the destination-discovery experience.
+
+## Dependencies
+- [domain-model.md](./domain-model.md) — Required Reading; City's role as reference data.
+- [db-schema.md](./db-schema.md) — Required Reading; City fields and restrict-on-delete.
+
+## Inputs
+- Search queries (name substring) and filters (country, region).
+
+## Outputs
+- Paginated lists of cities with metadata for selection.
+
+## Workflow
+City search filters the catalog by query and optional facets.
+
+Caption: City search flow
+
+```mermaid
+flowchart TD
+  A[Receive search request] --> B{Query or filters present?}
+  B -->|No| C[Return popular cities]
+  B -->|Yes| D[Match name + apply country/region filters]
+  D --> E[Return paginated results]
+```
+
+Caption: City search interaction
+
+```mermaid
+sequenceDiagram
+  participant Web as apps/web (cities feature)
+  participant API as apps/api (city module)
+  participant DB as PostgreSQL (City)
+  Web->>API: GET /api/v1/cities?query=par&country=FR
+  API->>DB: filtered city query (indexed)
+  DB-->>API: matching cities
+  API-->>Web: paginated success envelope
+```
+
+### Endpoints
+Under `cities` in the shared registry:
+- `GET /api/v1/cities` — search/list (public reference data)
+- `GET /api/v1/cities/:id` — read
+
+## Internal Components
+- Backend module `apps/api/src/modules/city`.
+- Seed data source for the catalog (static seed for MVP).
+
+## Data Models
+The full City shape is canonical in [db-schema.md](./db-schema.md#workflow); a search result item exposes a subset: `id`, `name`, `country`, `region`, `costIndex`, `imageUrl`.
+
+## Sequence Diagram
+See the city search interaction under `## Workflow`.
+
+## Configuration
+- Cities may be readable without authentication as reference data. <!-- ASSUMPTION: city catalog is public; confirm auth flag when registering the route. -->
+- Catalog seeded via a script (static dataset for MVP, per risk mitigation in the blueprint).
+
+## Edge Cases
+- Deleting a City is restricted while any Stop, Activity, or SavedDestination references it.
+- Empty search returns popular cities rather than an empty list, to aid discovery.
+
+## Error Handling
+Unknown city id returns `404`; restricted delete returns `409`.
+
+## Performance Considerations
+Indexed on `name` and `country`; results paginated. Reference data is cache-friendly.
+
+## Future Improvements
+- Autocomplete and cost/popularity sorting (Should-tier); map integration (Wow-tier).
+
+## Related Documents
+- [stop.md](./stop.md) — how a city becomes a stop
+- [activity.md](./activity.md) — activities offered in a city
+- [domain-model.md](./domain-model.md) — City as reference data

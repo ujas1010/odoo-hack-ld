@@ -1,0 +1,123 @@
+---
+Title: GlobeTrotter System Architecture
+Owner: unassigned
+Priority: High
+Dependencies: None
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter System Architecture
+
+## Purpose
+This document is the canonical description of GlobeTrotter's system-level architecture: the runtime pieces, the domains, and how they connect. Every other document references this file for system context rather than re-describing the whole system.
+
+## Scope
+Covers the monorepo topology, the runtime request path, and the domain decomposition. Does not define the database schema (see [db-schema.md](./db-schema.md)), the API contracts (see [api-contracts.md](./api-contracts.md)), or the mapping to concrete files (see [repository-map.md](./repository-map.md)).
+
+## Responsibilities
+- Define the canonical architecture diagram for GlobeTrotter.
+- Establish domain boundaries and their allowed interactions.
+- Fix the central domain hierarchy that all feature work must preserve.
+
+## Dependencies
+None — entry point document.
+
+## Inputs
+- Product requirements (GlobeTrotter problem statement) and the solution blueprint.
+
+## Outputs
+- A shared mental model of the system, referenced by all downstream docs.
+
+## Workflow
+GlobeTrotter is a single-page web application backed by a REST API and a relational database, delivered as a TypeScript monorepo. The web app calls the API over HTTP; the API validates input with shared schemas, applies domain logic in services, and persists through Prisma to PostgreSQL.
+
+Caption: GlobeTrotter system-level architecture (monorepo, runtime path, and data store)
+
+```mermaid
+graph TB
+  subgraph Client["apps/web — React SPA"]
+    UI[Screens and feature folders]
+    STORE[Zustand auth store]
+    QUERY[React Query cache]
+  end
+
+  subgraph Server["apps/api — Express API"]
+    ROUTES[Route aggregator]
+    MW[Auth + validation middleware]
+    MOD[Domain modules<br/>controller then service]
+    PRISMA[Prisma client]
+  end
+
+  subgraph Shared["packages/shared"]
+    CONTRACT[api-routes registry]
+    ZOD[Zod schemas + types]
+  end
+
+  DB[(PostgreSQL)]
+
+  UI -->|HTTP via Axios| ROUTES
+  ROUTES --> MW --> MOD --> PRISMA --> DB
+  UI -.imports.-> CONTRACT
+  UI -.imports.-> ZOD
+  MOD -.imports.-> CONTRACT
+  MOD -.imports.-> ZOD
+```
+
+### Domains
+Each domain owns a slice of behavior; all are anchored on the Trip entity.
+
+- **Authentication** — accounts, login/signup, sessions, JWT. Scopes all trip data to a user.
+- **Trip Management** — trip CRUD; parent of all trip data.
+- **Destination (City)** — city catalog and search; reference data.
+- **Itinerary Management** — stops and planned activities; the system core.
+- **Budget** — cost aggregation from planned activities and expenses.
+- **Visualization** — list, timeline, and calendar views; reads only, stores nothing.
+- **Sharing** — trip visibility, public links, and copy-trip duplication.
+- **Profile and Preferences** — user profile, saved destinations, settings.
+- **Admin/Analytics** — optional, read-only aggregates.
+
+### Allowed domain interactions
+- Authentication gates every other domain; trips are user-scoped.
+- Trip Management is the hub; Itinerary attaches stops and activities to a trip.
+- Itinerary reads City/Activity reference data and triggers Budget recalculation.
+- Visualization reads Itinerary and Budget; it never writes.
+- Sharing reads a full trip for public view and writes a new owned trip on copy.
+
+## Internal Components
+- `apps/web` — React 19 SPA (feature folders).
+- `apps/api` — Express 5 REST API (domain modules).
+- `packages/shared` — canonical contracts and validation schemas shared by both.
+- Supporting packages: `eslint-config`, `typescript-config`.
+See [repository-map.md](./repository-map.md) for the file-level mapping.
+
+## Data Models
+Not defined here. The central hierarchy is fixed as: User → Trip → Stop → PlannedActivity, with Activity and City as shared reference data feeding PlannedActivity and Stop, and Expense/Budget derived from the trip. The canonical schema lives in [db-schema.md](./db-schema.md) and [domain-model.md](./domain-model.md).
+
+## Sequence Diagram
+Not applicable at the system level — cross-component call sequences are documented per feature in the backend entity docs. See the runtime path in `## Workflow`.
+
+## Configuration
+- Web served on port `5173` (dev); API on `4000` (dev), base path `/api/v1`.
+- Environment variables validated by Zod at both `apps/web/src/config/env.ts` and `apps/api/src/config/env.ts`.
+- `DATABASE_URL` drives the Prisma datasource.
+
+## Edge Cases
+- A domain that needs data owned by another domain calls that domain's service; it does not query another domain's tables directly.
+- Visualization must degrade gracefully when a trip has stops but no activities.
+
+## Error Handling
+Errors surface through the API's centralized error handler (`apps/api/src/middleware/error-handler.ts`) and are rendered on the client via the React error boundary. Validation failures return standardized error responses defined in the contracts doc.
+
+## Performance Considerations
+Derived values (total cost, percent complete) are computed on read, not stored, to avoid stale data. Key foreign keys (`userId`, `tripId`, `stopId`) are indexed. Lists are paginated.
+
+## Future Improvements
+- Introduce a decoupled AI itinerary-suggestion service (see [ai-notes.md](./ai-notes.md)).
+- Add caching for city/activity reference data.
+
+## Related Documents
+- [repository-map.md](./repository-map.md) — maps these domains to concrete files
+- [domain-model.md](./domain-model.md) — the entity model behind these domains
+- [documentation-index.md](./documentation-index.md) — entry point and reading paths

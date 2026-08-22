@@ -1,0 +1,196 @@
+GlobeTrotter — 3-Developer Parallel Roadmap
+Developer roles (fixed across all phases)
+Dev	Role	Owns	Primary areas
+Dev 1	Backend & Data	apps/api modules, prisma/schema.prisma, packages/shared (routes + Zod)	Data model, contracts, trip/stop/city/activity/budget/share backends
+Dev 2	Frontend & UX	apps/web features, theme/, router/	All 12 screens + visualization views
+Dev 3	Platform, Full-stack slices & QA	infra, CI/CD, auth glue, seed data, testing	Foundation, auth infra, seed data, budget+sharing full-stack, all tests, AI/admin
+The 3 rules that make parallel work possible
+Contracts-first. At the start of each phase, Dev 1 registers the phase's routes in packages/shared/src/config/api-routes.ts + Zod schemas. This is the only hard dependency Dev 2 waits on — minutes, not days.
+Mock-first frontend. Dev 2 builds screens against the typed contract with React Query mock data, then flips to the live API when Dev 1's endpoint lands. Screens are never blocked waiting on a full backend.
+Seed data is a first-class task. Dev 3 owns the seeded City/Activity catalog. Without it, Dev 2's search screens and all integration tests are untestable — so it's scheduled before Phase 3, not during.
+Master roadmap — who owns which docs, per phase
+
+Legend: owns = implements from this spec. Everyone reads documentation-index.md → system-architecture.md → repository-map.md once, up front.
+
+Phase	Dev 1 — Backend & Data	Dev 2 — Frontend & UX	Dev 3 — Platform & QA
+0 · Setup	repository-map.md, DB bootstrap (DATABASE_URL, prisma)	tech-stack.md (web shell, theme, routing)	project-setup.md, ci-cd.md, deployment.md, roadmap.md, tasks-checklist.md, document-dependency-map.md, README patch, system-architecture.md
+1 · Auth + Dashboard	authentication.md (backend), user.md (backend), api-contracts.md (auth routes)	ui-login.md (add signup), ui-dashboard.md	auth infra (JWT, guard, store, interceptors), auth-tests.md
+2 · Trip + Itinerary core	domain-model.md, db-schema.md, trip.md, stop.md (backends)	ui-trip-list.md, ui-trip-form.md	trip-tests.md, contract review, seed cities/activities (prep)
+3 · Activities + Builder	city.md, activity.md (backends incl. PlannedActivity)	ui-city-search.md, ui-activity-search.md, ui-itinerary-builder.md	seed catalog (ship), city-tests.md, activity-tests.md
+4 · Budget	expense.md (budget engine backend)	ui-budget.md	budget-tests.md, budget engine full-stack support
+5 · Visualization	itinerary read endpoints (support)	ui-calendar.md, ui-timeline.md	ui-tests.md, shared React Query view hooks
+6 · Sharing	share.md (backend copy/duplication)	ui-share.md, ui-profile.md	sharing full-stack (co-own), share-tests.md (gap — see notes)
+7 · Advanced/AI + QA	admin-analytics.md (backend), ai-notes.md (import endpoint), index tuning	UI polish, responsive pass, admin/AI screens	integration-tests.md, performance-tests.md, monitoring.md, final deployment.md + ci-cd.md
+Per-developer track (sequence + required reading)
+🟦 Dev 1 — Backend & Data
+Phase	Owns (implements)	Must read first
+0	Prisma/DB bootstrap, repository-map.md	system-architecture.md, tech-stack.md
+1	Auth + user backends, register auth contracts	authentication.md, api-contracts.md
+2	domain-model.md, db-schema.md, trip + stop backends	domain-model.md, db-schema.md, api-contracts.md
+3	City + Activity + PlannedActivity backends	city.md, activity.md, db-schema.md
+4	Budget engine + Expense backend	expense.md, activity.md
+5	Itinerary read endpoints (support Dev 2)	stop.md, activity.md
+6	Share backend + copy-trip duplication	share.md, trip.md
+7	Admin aggregates, AI bulk-import endpoint	admin-analytics.md, ai-notes.md
+
+Dev 1 is the critical path in P1–P3. Freeze the schema at the end of P2.
+
+🟩 Dev 2 — Frontend & UX
+Phase	Owns (implements)	Must read first
+0	Web shell, theme, router, providers	system-architecture.md, repository-map.md
+1	Login/signup + dashboard screens	ui-login.md, ui-dashboard.md, api-contracts.md
+2	My Trips + trip create/edit form	ui-trip-list.md, ui-trip-form.md, trip.md
+3	City/activity search + itinerary builder (biggest screen)	ui-itinerary-builder.md, ui-city-search.md, ui-activity-search.md
+4	Budget & cost breakdown screen	ui-budget.md, expense.md
+5	Calendar + timeline views	ui-calendar.md, ui-timeline.md
+6	Share page + profile/settings	ui-share.md, ui-profile.md
+7	Responsive polish, admin/AI screens	ui-tests.md, admin-analytics.md
+
+Dev 2 always builds against the shared contract with mocks first, then swaps to live endpoints.
+
+🟨 Dev 3 — Platform, Full-stack slices & QA
+Phase	Owns (implements)	Must read first
+0	CI/CD, deploy scaffold, all Wave-0 process docs, dependency map	project-setup.md, ci-cd.md, deployment.md
+1	Auth infra (JWT, require-auth, auth store, protected route), auth tests	authentication.md, auth-tests.md
+2	Trip tests, start seeding cities/activities	trip-tests.md, test-plan.md
+3	Ship seed catalog, city/activity tests	city-tests.md, activity-tests.md
+4	Budget tests + budget engine full-stack support	budget-tests.md, expense.md
+5	UI tests, shared view-data hooks	ui-tests.md, test-plan.md
+6	Sharing full-stack (with Dev 1), share-tests.md	share.md, test-plan.md
+7	Integration + performance tests, monitoring, final deploy/CI, AI/admin plumbing	integration-tests.md, performance-tests.md, monitoring.md
+
+Dev 3 is the "unblocker + QA": foundation early, seed data mid, quality gate late.
+
+Critical path & where parallelism opens up
+flowchart LR
+  P0[P0 Setup<br/>all 3, foundation] --> P1[P1 Auth<br/>Dev1+Dev3 backend, Dev2 screens]
+  P1 --> P2[P2 Trip+DB<br/>Dev1 core, schema freeze]
+  P2 --> P3[P3 Activities+Builder<br/>Dev1 API, Dev2 builder, Dev3 seed]
+  P3 --> P4[P4 Budget]
+  P3 --> P5[P5 Visualization]
+  P4 --> P6[P6 Sharing]
+  P5 --> P6
+  P6 --> P7[P7 QA + AI/Admin]
+P1–P3 = mostly sequential on Dev 1 (auth → trip → activities). Dev 2 stays busy on screens via mocks; Dev 3 builds auth infra, tests, and seed data alongside.
+P4 and P5 run fully in parallel — Budget (Dev 1 + Dev 3) and Visualization (Dev 2) both only depend on P3 being done.
+P6 converges both branches; P7 is QA + wow-features.
+Sync gates (merge + demo checkpoints)
+Gate	When	Exit criteria
+G0	End P0	Stack runs locally, CI green, packages/shared cleaned of products placeholder
+G1	End P1	Signup/login works end-to-end; protected routes enforced
+G2	End P2	Trip CRUD live; Prisma schema frozen (no more breaking model changes)
+G3	End P3	Full journey to a populated itinerary works with seeded data
+G4	End P5	Budget + all 3 views working; demo-ready core
+G5	End P7	Integration + perf tests pass; deploy runbook verified
+Notes & one gap to close
+Gap: share-tests.md was never generated (the phase plan listed it; I folded copy-trip coverage into integration-tests.md). Assigned to Dev 3 in P6. Say the word and I'll generate docs/share-tests.md to complete the set.
+Load balance: Dev 1 is heaviest in P1–P4 (critical path), Dev 2 heaviest in P3 + P5, Dev 3 heaviest in P0 + P7. This is intentional — it keeps someone productive at every point on the chain.
+Every dev's per-task reading is the AI context profile from documentation-index.md (backend → architecture + repo-map + domain-model + api-contracts + entity doc; frontend → architecture + repo-map + the ui-* doc + api-contracts).
+
+Want me to:
+
+Save this as docs/team-roadmap.md (template-compliant, so it lives in the doc system), and/or
+Publish it as a shareable Artifact (a clean visual roadmap page your 3 devs can open), and/or
+Generate the missing share-tests.md?
+
+give me sepration of each md file in folader structer
+
+Per the locked decision (single root docs/ tree), every generated .md lives as a sibling directly under docs/ — this is what keeps all the ./file.md cross-references I wrote valid. Below the files are grouped by category for readability, but they are all one flat level (no subfolders). Moving any into a subfolder would break its relative links, so I've kept them flat.
+
+Full repository structure with docs placed
+odoo-hack-ld/
+│
+├── README.md                         # + GlobeTrotter section (Wave 0 patch)
+│
+├── docs/                             # ← THE documentation OS (single flat tree)
+│   │
+│   │  ── Entry points & architecture (Wave 0) ──
+│   ├── documentation-index.md        # start here: reading paths, task profiles
+│   ├── system-architecture.md        # canonical architecture
+│   ├── repository-map.md             # concept → real file mapping
+│   ├── document-dependency-map.md    # full Required/Optional/Related graph
+│   ├── tech-stack.md
+│   ├── project-setup.md
+│   ├── roadmap.md
+│   ├── tasks-checklist.md
+│   │
+│   │  ── Canonical model & contracts (Wave 1) ──
+│   ├── domain-model.md               # canonical logical model
+│   ├── db-schema.md                  # canonical Prisma schema
+│   ├── api-contracts.md              # canonical contracts (→ packages/shared)
+│   ├── authentication.md             # canonical auth behavior
+│   ├── user.md
+│   │
+│   │  ── Per-entity domain docs (Wave 2) ──
+│   ├── trip.md
+│   ├── stop.md
+│   ├── city.md
+│   ├── activity.md                   # Activity catalog + PlannedActivity
+│   ├── expense.md                    # Expense entity + budget engine
+│   ├── share.md                      # sharing + copy-trip
+│   │
+│   │  ── Frontend screen specs (Wave 3) ──
+│   ├── ui-login.md
+│   ├── ui-dashboard.md
+│   ├── ui-trip-list.md
+│   ├── ui-trip-form.md
+│   ├── ui-itinerary-builder.md
+│   ├── ui-city-search.md
+│   ├── ui-activity-search.md
+│   ├── ui-budget.md
+│   ├── ui-calendar.md
+│   ├── ui-timeline.md
+│   ├── ui-share.md
+│   ├── ui-profile.md
+│   │
+│   │  ── Quality & operations (Wave 4) ──
+│   ├── test-plan.md                  # canonical test strategy
+│   ├── auth-tests.md
+│   ├── trip-tests.md
+│   ├── city-tests.md
+│   ├── activity-tests.md
+│   ├── budget-tests.md
+│   ├── ui-tests.md
+│   ├── integration-tests.md
+│   ├── performance-tests.md
+│   ├── deployment.md
+│   ├── ci-cd.md
+│   ├── monitoring.md
+│   │
+│   │  ── Optional / wow-tier (Wave 5) ──
+│   ├── ai-notes.md
+│   └── admin-analytics.md
+│
+│   #  (not yet generated — offered earlier:)
+│   #  ├── team-roadmap.md            # the 3-dev roadmap
+│   #  └── share-tests.md             # the one gap flagged in Wave 4/6
+│
+├── apps/
+│   ├── api/                          # governed by: db-schema, api-contracts,
+│   │   ├── prisma/schema.prisma      #   authentication, trip, stop, city,
+│   │   └── src/modules/<domain>/     #   activity, expense, share, admin-analytics
+│   └── web/
+│       └── src/features/<feature>/   # governed by: all ui-*.md
+│
+└── packages/
+    └── shared/                       # governed by: api-contracts.md
+        ├── src/config/api-routes.ts  #   (canonical route registry)
+        └── src/schemas/              #   (canonical Zod schemas)
+
+Count: 45 files under docs/ + 1 README patch. Everything else (apps/, packages/, prisma/) already exists in the repo — the docs describe those folders, they don't relocate them.
+
+Which doc governs which code folder (the real separation for 3 devs)
+Doc(s)	Code location it governs	Owner
+db-schema.md	apps/api/prisma/schema.prisma	Dev 1
+api-contracts.md	packages/shared/src/config/api-routes.ts + schemas/	Dev 1
+authentication.md, user.md	apps/api/src/modules/auth + auth infra	Dev 1 / Dev 3
+trip.md, stop.md, activity.md	apps/api/src/modules/{trip,itinerary,activity}	Dev 1
+city.md	apps/api/src/modules/city	Dev 1
+expense.md	apps/api/src/modules/budget	Dev 1 / Dev 3
+share.md	apps/api/src/modules/share	Dev 1 / Dev 3
+admin-analytics.md, ai-notes.md	apps/api/src/modules/{admin,itinerary-import}	Dev 1
+all ui-*.md	apps/web/src/features/<feature>	Dev 2
+test-plan.md + *-tests.md	test suites across both apps	Dev 3
+deployment.md, ci-cd.md, monitoring.md	Dockerfile, .github/workflows/, railway.toml	Dev 3
+
+If you'd instead prefer physical subfolders inside docs/ (e.g. docs/architecture/, docs/backend/, docs/frontend/, docs/testing/, docs/ops/), I can regenerate the tree that way — but every ## Related Documents link and Dependencies: reference across all 45 files would need updating from ./x.md to ../group/x.md. Say the word and I'll produce the subfoldered version with all links corrected. Otherwise, want me to generate the two still-missing files (team-roadmap.md, share-tests.md) into this flat structure?

@@ -1,0 +1,79 @@
+---
+Title: GlobeTrotter Share and Public Itinerary Screen
+Owner: unassigned
+Priority: Medium
+Dependencies: share.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Share and Public Itinerary Screen
+
+## Purpose
+This document specifies the sharing UI and the public read-only itinerary page: publishing a trip, sharing its link, and letting other users view and copy it. Sharing/copy logic is canonical in [share.md](./share.md).
+
+## Scope
+Covers the publish controls, the public read-only view, and the copy-trip button. Does not define sharing mechanics (see [share.md](./share.md)).
+
+## Responsibilities
+- Let an owner publish/unpublish a trip and copy the share link.
+- Render a read-only public itinerary with no edit controls.
+- Offer authenticated viewers a "Copy Trip" action.
+
+## Dependencies
+- [share.md](./share.md) — Required Reading; publish, public view, and copy behavior.
+
+## Inputs
+- Owner publish actions; a public slug; a viewer's copy action.
+
+## Outputs
+- A share URL, a read-only page, and (on copy) navigation to the viewer's new trip.
+
+## Workflow
+Caption: Copy-trip interaction from the public view
+
+```mermaid
+sequenceDiagram
+  participant V as Viewer
+  participant P as public share-page
+  participant API as share endpoints
+  V->>P: open /share/:slug
+  P->>API: GET /api/v1/share/:slug
+  API-->>P: read-only trip projection
+  V->>P: Copy Trip (authenticated)
+  P->>API: POST /api/v1/trips/:id/copy
+  API-->>P: new trip id
+  P->>V: redirect to copied trip builder
+```
+
+## Internal Components
+- `apps/web/src/features/share/*` — publish toggle, share-link control, public page, copy button (new).
+
+## Data Models
+Not applicable — the public projection is described in [share.md](./share.md).
+
+## Sequence Diagram
+See the copy-trip interaction under `## Workflow`.
+
+## Configuration
+- Public route `/share/:slug` is unauthenticated and read-only.
+- Copy requires authentication; anonymous viewers are prompted to sign in.
+
+## Edge Cases
+- A slug for a now-private trip shows a "not available" page.
+- Copying redirects to the new, private, independently owned trip.
+
+## Error Handling
+`404` for unknown/unpublished slugs; `403` for unauthorized publish.
+
+## Performance Considerations
+Public view reads a single trip projection and excludes owner-private fields.
+
+## Future Improvements
+- Social share cards; community ratings (Wow-tier).
+
+## Related Documents
+- [share.md](./share.md) — sharing and copy mechanics
+- [trip.md](./trip.md) — visibility states
+- [ui-trip-list.md](./ui-trip-list.md) — where a copied trip appears

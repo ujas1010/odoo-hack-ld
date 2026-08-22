@@ -1,0 +1,103 @@
+---
+Title: GlobeTrotter Repository Map
+Owner: unassigned
+Priority: High
+Dependencies: system-architecture.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Repository Map
+
+## Purpose
+This document is the canonical bridge between GlobeTrotter's documented concepts and the real files in the `ujas1010/odoo-hack-ld` repository. It lets an AI agent translate a conceptual task ("add the Trip domain") into exact file paths, using the repository's existing patterns and generators.
+
+## Scope
+Covers the repository's directory conventions and the concept-to-path mapping for GlobeTrotter domains. Does not restate the architecture (see [system-architecture.md](./system-architecture.md)) or the schema (see [db-schema.md](./db-schema.md)).
+
+## Responsibilities
+- Record the repository's established structure and naming conventions.
+- Map each GlobeTrotter domain to its backend module, frontend feature, Prisma model, and contract location.
+- Identify integration points an agent must respect and files it should not casually modify.
+
+## Dependencies
+- [system-architecture.md](./system-architecture.md) — Required Reading; defines the domains mapped here.
+
+## Inputs
+- The repository file tree and its generator scripts.
+
+## Outputs
+- Concrete file paths for each domain, following existing patterns.
+
+## Workflow
+GlobeTrotter is built into an existing TypeScript monorepo. New domains follow the repository's generators rather than inventing structure.
+
+Caption: How a GlobeTrotter domain maps onto the monorepo's three layers
+
+```mermaid
+graph LR
+  D[GlobeTrotter domain] --> B[apps/api module<br/>modules/&lt;domain&gt;/*.ts]
+  D --> C[packages/shared<br/>schema + api-routes entry]
+  D --> F[apps/web feature<br/>features/&lt;feature&gt;/*]
+  D --> P[prisma/schema.prisma<br/>model]
+  C -.consumed by.-> B
+  C -.consumed by.-> F
+```
+
+### Backend pattern (`apps/api`)
+Each domain is one module: `src/modules/<domain>/<domain>.controller.ts`, `.service.ts`, `.routes.ts`, `.schema.ts`. Controllers handle requests; services hold business logic. Register the router in `src/routes/index.ts`. Generate with `pnpm gen:module`. Shared helpers: `lib/crud-factory.ts`, `lib/create-router.ts`, `lib/validate-request.ts`, `middleware/require-auth.ts`.
+
+### Frontend pattern (`apps/web`)
+Each screen is one feature: `src/features/<feature>/{api,components,hooks,pages,routes,schemas}`. State via Zustand (`stores/`), server state via React Query (`lib/create-crud-hooks.ts`), HTTP via `services/http/api-client.ts`. Generate with `pnpm gen:feature`. Files are kebab-case (for example `login-form.tsx`).
+
+### Contract pattern (`packages/shared`)
+Register every endpoint in `src/config/api-routes.ts` first, then implement backend, then consume on the frontend. Shared Zod schemas live in `src/schemas/`. This is the zero-drift contract layer.
+
+### Data pattern (`apps/api/prisma/schema.prisma`)
+Add each entity as a Prisma model below the `// ── Add your models below this line ──` marker. Identifiers use `cuid()`, matching the existing `User` model.
+
+### Concept-to-path map
+| Domain | Backend module | Frontend feature | Prisma model | Contract group |
+|---|---|---|---|---|
+| Authentication | `modules/auth` (exists — login only) | `features/auth` (exists) | `User` (exists) | `auth` (exists) |
+| Trip Management | `modules/trip` (new) | `features/trips` (new) | `Trip` (new) | `trips` (new) |
+| Destination (City) | `modules/city` (new) | `features/cities` (new) | `City` (new) | `cities` (new) |
+| Itinerary | `modules/itinerary` (new) | `features/itinerary` (new) | `Stop`, `PlannedActivity` (new) | `stops`, `activities` (new) |
+| Activity catalog | `modules/activity` (new) | `features/activities` (new) | `Activity` (new) | `activities` (new) |
+| Budget | `modules/budget` (new) | `features/budget` (new) | `Expense` (new) | `budget` (new) |
+| Sharing | `modules/share` (new) | `features/share` (new) | `Trip.visibility` + slug | `share` (new) |
+| Profile | extend `modules/auth` | `features/settings` (exists) | `User` fields | `profile` (new) |
+| Dashboard | `modules/dashboard` (exists) | `features/dashboard` (exists) | derived | `dashboard` (exists) |
+
+## Internal Components
+Existing scaffolding to reuse, not rebuild: `crud-factory.ts`, `create-router.ts`, `create-crud-hooks.ts`, `require-auth.ts`, `error-handler.ts`, the auth store, and the protected-route guard.
+
+## Data Models
+Not applicable — this document maps files, not data shapes. See [db-schema.md](./db-schema.md).
+
+## Sequence Diagram
+Not applicable — no runtime interaction is described here.
+
+## Configuration
+- Generators: `pnpm gen:module`, `pnpm gen:feature`.
+- Database scripts: `pnpm db:push`, `pnpm db:migrate`, `pnpm db:studio`.
+- Env examples: `apps/api/.env.example`, `apps/web/.env.example`.
+
+## Edge Cases
+- The leftover `products` example routes in `packages/shared/src/config/api-routes.ts` are template placeholders and should be removed as real GlobeTrotter routes are added.
+- `.agents/AGENTS.md` and `.agents/rules/` are existing AI-agent rules; preserve and extend them, do not overwrite (Documentation Standards Kit, do-not-delete rule).
+
+## Error Handling
+Do not bypass the centralized error handler or the shared validation helpers when adding modules — consistency of error responses depends on them.
+
+## Performance Considerations
+Reusing `crud-factory` and `create-crud-hooks` keeps new domains consistent and small, which keeps both code and documentation cheap to load.
+
+## Future Improvements
+- Add a generator flag that also scaffolds the matching `docs/` entry for a new domain.
+
+## Related Documents
+- [system-architecture.md](./system-architecture.md) — the domains mapped here
+- [api-contracts.md](./api-contracts.md) — the contract layer referenced above
+- [db-schema.md](./db-schema.md) — the Prisma models referenced above

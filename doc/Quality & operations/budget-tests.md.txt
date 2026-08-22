@@ -1,0 +1,72 @@
+---
+Title: GlobeTrotter Budget Tests
+Owner: unassigned
+Priority: Medium
+Dependencies: test-plan.md, expense.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Budget Tests
+
+## Purpose
+This document catalogs test cases for expense CRUD and the budget calculation engine, including totals, breakdowns, per-day averages, and over-budget detection. Strategy is in [test-plan.md](./test-plan.md); behavior in [expense.md](./expense.md).
+
+## Scope
+Covers budget computation correctness — the most calculation-sensitive area. Does not cover activity scheduling (see [activity-tests.md](./activity-tests.md)).
+
+## Responsibilities
+- Verify computed totals, category breakdowns, and alerts.
+
+## Dependencies
+- [test-plan.md](./test-plan.md) — Required Reading; strategy.
+- [expense.md](./expense.md) — Required Reading; expected computation.
+
+## Inputs
+- A trip with expenses and planned-activity costs.
+
+## Outputs
+- Pass/fail results for budget computation.
+
+## Workflow
+| # | Case | Expected |
+|---|---|---|
+| B1 | Total = planned-activity costs + expenses | correct sum |
+| B2 | Category breakdown sums to total | consistent |
+| B3 | Per-day average = total / trip days | correct division |
+| B4 | Single-day trip per-day average | divides by 1, not 0 |
+| B5 | Over budget when total > target | overBudget true |
+| B6 | No target set | overBudget false, totals shown |
+| B7 | Delete expense/planned activity | totals recomputed |
+| B8 | Negative amount | 400 rejected |
+| B9 | Decimal precision | no floating-point drift |
+
+## Internal Components
+Not applicable — test catalog.
+
+## Data Models
+Not applicable — asserts the `BudgetSummary` shape from [expense.md](./expense.md).
+
+## Sequence Diagram
+Not applicable — this is a test-case catalog, not a control-flow process.
+
+## Configuration
+- Uses fixed-cost fixtures for deterministic sums.
+
+## Edge Cases
+- Cases B4 and B9 are the primary correctness guards.
+
+## Error Handling
+Negative or malformed amounts return `400`.
+
+## Performance Considerations
+Assert aggregation happens in a bounded number of queries.
+
+## Future Improvements
+- Forecasting-accuracy cases when that feature lands.
+
+## Related Documents
+- [expense.md](./expense.md) — behavior under test
+- [test-plan.md](./test-plan.md) — strategy
+- [ui-budget.md](./ui-budget.md) — the screen exercised by E2E

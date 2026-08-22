@@ -1,0 +1,70 @@
+---
+Title: GlobeTrotter Activity Tests
+Owner: unassigned
+Priority: Medium
+Dependencies: test-plan.md, activity.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Activity Tests
+
+## Purpose
+This document catalogs test cases for activity search and planned-activity scheduling, including the city-match and date-range invariants. Strategy is in [test-plan.md](./test-plan.md); behavior in [activity.md](./activity.md).
+
+## Scope
+Covers activity catalog search and planned-activity CRUD. Does not cover budget aggregation (see [budget-tests.md](./budget-tests.md)).
+
+## Responsibilities
+- Verify scheduling validation and reference-data integrity.
+
+## Dependencies
+- [test-plan.md](./test-plan.md) — Required Reading; strategy.
+- [activity.md](./activity.md) — Required Reading; expected behavior.
+
+## Inputs
+- A seeded activity catalog and a trip with stops.
+
+## Outputs
+- Pass/fail results for activity behavior.
+
+## Workflow
+| # | Case | Expected |
+|---|---|---|
+| AC1 | Search activities by city + category | filtered results |
+| AC2 | Schedule activity within stop date range | 201, cost from template |
+| AC3 | Schedule activity outside stop range | 400 |
+| AC4 | Schedule activity whose city != stop city | 400 |
+| AC5 | Delete planned activity | template Activity unaffected |
+| AC6 | Override planned-activity cost | persisted override used in budget |
+| AC7 | Delete referenced Activity template | 409 restricted |
+
+## Internal Components
+Not applicable — test catalog.
+
+## Data Models
+Not applicable — reuses canonical shapes.
+
+## Sequence Diagram
+Not applicable — this is a test-case catalog, not a control-flow process.
+
+## Configuration
+- Seeded activities tied to seeded cities.
+
+## Edge Cases
+- Cases AC3/AC4 enforce the core scheduling invariants.
+
+## Error Handling
+Validation errors carry a `details` array; restricted delete returns `409`.
+
+## Performance Considerations
+Not applicable.
+
+## Future Improvements
+- Conflict-detection and bulk-import cases when added.
+
+## Related Documents
+- [activity.md](./activity.md) — behavior under test
+- [test-plan.md](./test-plan.md) — strategy
+- [budget-tests.md](./budget-tests.md) — cost impact of planned activities

@@ -1,0 +1,68 @@
+---
+Title: GlobeTrotter City Tests
+Owner: unassigned
+Priority: Low
+Dependencies: test-plan.md, city.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter City Tests
+
+## Purpose
+This document catalogs test cases for city search, filtering, and restrict-on-delete behavior. Strategy is in [test-plan.md](./test-plan.md); behavior in [city.md](./city.md).
+
+## Scope
+Covers city catalog search and reference-data integrity. Does not cover stops (see [trip-tests.md](./trip-tests.md)).
+
+## Responsibilities
+- Verify search, filtering, and deletion restrictions.
+
+## Dependencies
+- [test-plan.md](./test-plan.md) — Required Reading; strategy.
+- [city.md](./city.md) — Required Reading; expected behavior.
+
+## Inputs
+- A seeded city catalog.
+
+## Outputs
+- Pass/fail results for city behavior.
+
+## Workflow
+| # | Case | Expected |
+|---|---|---|
+| C1 | Search by name substring | matching cities returned |
+| C2 | Filter by country | only that country's cities |
+| C3 | Empty query | popular cities returned |
+| C4 | Delete a city referenced by a stop | 409 restricted |
+| C5 | Read unknown city id | 404 |
+
+## Internal Components
+Not applicable — test catalog.
+
+## Data Models
+Not applicable — reuses canonical shapes.
+
+## Sequence Diagram
+Not applicable — this is a test-case catalog, not a control-flow process.
+
+## Configuration
+- Deterministic seeded catalog for stable assertions.
+
+## Edge Cases
+- Case C4 protects reference-data integrity.
+
+## Error Handling
+Restricted delete returns `409`; unknown id returns `404`.
+
+## Performance Considerations
+Search cases may assert index usage on large seed sets (optional).
+
+## Future Improvements
+- Autocomplete/sort cases when added.
+
+## Related Documents
+- [city.md](./city.md) — behavior under test
+- [test-plan.md](./test-plan.md) — strategy
+- [ui-city-search.md](./ui-city-search.md) — the screen exercised by E2E

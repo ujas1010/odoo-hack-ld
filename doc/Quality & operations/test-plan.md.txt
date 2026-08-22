@@ -1,0 +1,95 @@
+---
+Title: GlobeTrotter Test Plan
+Owner: unassigned
+Priority: High
+Dependencies: tasks-checklist.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Test Plan
+
+## Purpose
+This document is the canonical testing strategy for GlobeTrotter: the test levels, tooling, coverage targets, and how tests map to each domain's acceptance criteria. Per-domain test documents reference this plan for strategy and add domain-specific cases.
+
+## Scope
+Covers unit, integration, end-to-end (E2E), and performance testing strategy across the monorepo. Does not list individual cases — those live in the per-domain test docs linked below.
+
+## Responsibilities
+- Define the test pyramid and which layer covers which concern.
+- Recommend tooling consistent with the Vite/TypeScript stack.
+- Define coverage targets and the pre-merge gate.
+
+## Dependencies
+- [tasks-checklist.md](./tasks-checklist.md) — Required Reading; the Definition of Done tests must satisfy.
+
+## Inputs
+- Each domain's invariants and edge cases (from the entity and UI docs).
+
+## Outputs
+- A consistent testing approach and a pass/fail gate for merges.
+
+## Workflow
+Tests run bottom-up: fast unit tests first, then API integration, then a thin E2E layer over the core journey.
+
+Caption: Test execution order in CI
+
+```mermaid
+flowchart TD
+  A[Lint + typecheck] --> B[Unit tests]
+  B --> C[API integration tests]
+  C --> D[E2E core-journey tests]
+  D --> E{All green?}
+  E -->|No| F[Fail merge]
+  E -->|Yes| G[Allow merge]
+```
+
+### Test levels
+- **Unit** — pure logic: budget calculation, date/overlap validation, Zod schema behavior.
+- **Integration (API)** — module endpoints against a test database: CRUD, auth guards, cascade behavior.
+- **E2E** — the core journey: login → create trip → add stop → add activity → see budget → share → copy.
+- **Performance** — targeted load on list/search endpoints (optional).
+
+### Tooling
+<!-- ASSUMPTION: no test runner is present in the repo yet; the following is the recommended stack, to be confirmed before implementation. -->
+- Unit + API: Vitest (fits Vite/TS), Supertest for HTTP.
+- Frontend components: React Testing Library.
+- E2E: Playwright.
+- Test DB: a disposable PostgreSQL (Docker) migrated with `pnpm db:push`.
+
+### Coverage targets
+- Business logic (budget, validation, sharing/copy): high coverage (the correctness-critical core).
+- Controllers/routes: covered by integration tests.
+- Presentational components: smoke-tested, not exhaustively.
+
+## Internal Components
+Per-domain test docs: [auth-tests.md](./auth-tests.md), [trip-tests.md](./trip-tests.md), [city-tests.md](./city-tests.md), [activity-tests.md](./activity-tests.md), [budget-tests.md](./budget-tests.md), [ui-tests.md](./ui-tests.md), [integration-tests.md](./integration-tests.md), [performance-tests.md](./performance-tests.md).
+
+## Data Models
+Not applicable — strategy document. Test fixtures reuse the canonical shapes in [db-schema.md](./db-schema.md).
+
+## Sequence Diagram
+Not applicable — the CI test order is shown as a flowchart under `## Workflow`.
+
+## Configuration
+- Tests run in CI after lint/typecheck (see [ci-cd.md](./ci-cd.md)).
+- Seed data: a small fixed set of cities and activities for deterministic tests.
+
+## Edge Cases
+- Cascade deletes (trip → stops → planned activities → expenses) require dedicated integration tests.
+- Copy-trip must be tested for independent ownership and shared reference-data reuse.
+
+## Error Handling
+Failing tests block merge (see [tasks-checklist.md](./tasks-checklist.md) Definition of Done).
+
+## Performance Considerations
+Unit tests dominate for speed; E2E is kept to the single core journey to bound CI time.
+
+## Future Improvements
+- Contract tests generated from the shared route registry.
+
+## Related Documents
+- [tasks-checklist.md](./tasks-checklist.md) — the Definition of Done
+- [ci-cd.md](./ci-cd.md) — where tests run
+- [integration-tests.md](./integration-tests.md) — end-to-end scenarios

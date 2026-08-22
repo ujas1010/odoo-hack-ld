@@ -1,0 +1,109 @@
+---
+Title: GlobeTrotter Sharing and Copy Trip
+Owner: unassigned
+Priority: Medium
+Dependencies: domain-model.md, trip.md, api-contracts.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Sharing and Copy Trip
+
+## Purpose
+This document describes trip sharing and copying: making a trip public via a shareable slug, serving a read-only public view, and duplicating a public trip into a new, independently owned trip. The copy is fully owned and editable by the copying user; the original is unchanged.
+
+## Scope
+Covers visibility publishing, the public read-only view, and copy-trip duplication. Trip visibility state itself is defined in [trip.md](./trip.md); this document covers the slug and copy mechanics.
+
+## Responsibilities
+- Generate and resolve a unique share slug for public trips.
+- Serve a read-only projection of a public trip to non-owners.
+- Duplicate a trip's stops, planned activities, and expenses under a new owner.
+
+## Dependencies
+- [domain-model.md](./domain-model.md) — Required Reading; the copy-ownership invariant.
+- [trip.md](./trip.md) — Required Reading; visibility states and Trip fields.
+- [api-contracts.md](./api-contracts.md) — Required Reading; envelopes and auth.
+
+## Inputs
+- A publish/unpublish request; a public slug for viewing; a copy request from an authenticated user.
+
+## Outputs
+- A share slug/URL; a read-only trip projection; a newly created owned trip on copy.
+
+## Workflow
+Publishing sets visibility to public and ensures a slug exists.
+
+Caption: Publish/unpublish flow
+
+```mermaid
+flowchart TD
+  A[Receive publish request] --> B{Requester owns trip?}
+  B -->|No| C[403 forbidden]
+  B -->|Yes| D{Slug exists?}
+  D -->|No| E[Generate unique shareSlug]
+  D -->|Yes| F[Keep slug]
+  E --> G[Set visibility = public]
+  F --> G
+  G --> H[Return share URL]
+```
+
+Copying duplicates the full trip graph under the new owner.
+
+Caption: Copy-trip interaction
+
+```mermaid
+sequenceDiagram
+  participant Web as apps/web (share feature)
+  participant API as apps/api (share module)
+  participant DB as PostgreSQL
+  Web->>API: POST /api/v1/trips/:id/copy (Bearer token)
+  API->>DB: load public Trip + Stops + PlannedActivities + Expenses
+  DB-->>API: original trip graph
+  API->>DB: insert new Trip (owner = current user, visibility = private)
+  API->>DB: insert duplicated Stops, PlannedActivities, Expenses (new ids)
+  DB-->>API: new trip graph
+  API-->>Web: success envelope with new trip id
+  Web->>Web: redirect to the copied trip's builder
+```
+
+### Endpoints
+Under `share` in the shared registry:
+- `POST /api/v1/trips/:id/share` — publish (returns slug/URL); `DELETE` to unpublish
+- `GET /api/v1/share/:slug` — public read-only view (no auth)
+- `POST /api/v1/trips/:id/copy` — copy (auth required)
+
+## Internal Components
+- Backend module `apps/api/src/modules/share`.
+- A duplication service that clones the trip graph in a single transaction, remapping ids while reusing shared City/Activity references.
+
+## Data Models
+Public trip projection (subset; full shapes canonical in [db-schema.md](./db-schema.md#workflow)): trip name/dates/description, ordered stops with cities, planned activities per day, and the budget summary — all read-only, with no owner-private fields.
+
+## Sequence Diagram
+See the copy-trip interaction under `## Workflow`.
+
+## Configuration
+- Slugs are unique (`Trip.shareSlug @unique`) and URL-safe.
+- Copied trips default to `visibility: private`.
+
+## Edge Cases
+- Copying reuses the same City and Activity records (reference data) but creates new Stop, PlannedActivity, and Expense rows.
+- Viewing a slug for a trip later made private returns `404`.
+- Deleting a public trip invalidates its slug.
+- A user copying their own public trip still gets an independent new trip.
+
+## Error Handling
+Publishing a trip you do not own returns `403`. An unknown or unpublished slug returns `404`. Copy on a non-public trip by a non-owner returns `403`.
+
+## Performance Considerations
+Duplication is a bounded transaction proportional to the trip's stop/activity count. Public views read a single trip graph and should not expose owner-only fields.
+
+## Future Improvements
+- Social-media share cards and community ratings (Wow-tier).
+
+## Related Documents
+- [trip.md](./trip.md) — visibility states and Trip fields
+- [domain-model.md](./domain-model.md) — the copy-ownership invariant
+- [ui-share.md](./ui-share.md) — share page and copy button (Planned)

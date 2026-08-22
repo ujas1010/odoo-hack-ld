@@ -1,0 +1,71 @@
+---
+Title: GlobeTrotter UI Tests
+Owner: unassigned
+Priority: Medium
+Dependencies: test-plan.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter UI Tests
+
+## Purpose
+This document catalogs frontend test cases: component behavior, itinerary view rendering, responsiveness, and key interactions. Strategy is in [test-plan.md](./test-plan.md).
+
+## Scope
+Covers component and view tests (React Testing Library) and responsive checks. Does not cover full E2E journeys (see [integration-tests.md](./integration-tests.md)).
+
+## Responsibilities
+- Verify screens render correct states and interactions behave.
+
+## Dependencies
+- [test-plan.md](./test-plan.md) — Required Reading; strategy and tooling.
+
+## Inputs
+- Rendered components with mocked API responses.
+
+## Outputs
+- Pass/fail results for UI behavior.
+
+## Workflow
+| # | Case | Expected |
+|---|---|---|
+| U1 | Login form validation | errors shown, submit blocked |
+| U2 | Empty trip list | empty-state with create action |
+| U3 | Itinerary builder adds stop | stop appears in list |
+| U4 | List/timeline/calendar toggle | same data, different layout |
+| U5 | Budget alert when over budget | alert visible |
+| U6 | Public share view | no edit controls rendered |
+| U7 | Responsive layout at mobile width | panels collapse correctly |
+| U8 | Protected route without session | redirects to login |
+
+## Internal Components
+Not applicable — test catalog.
+
+## Data Models
+Not applicable — mocks canonical response shapes.
+
+## Sequence Diagram
+Not applicable — this is a test-case catalog, not a control-flow process.
+
+## Configuration
+- Uses mocked API client; no live backend for component tests.
+
+## Edge Cases
+- Case U4 verifies views share one data source (no duplication).
+- Case U7 covers the responsive requirement from the problem statement.
+
+## Error Handling
+Error and empty states are asserted, not only happy paths.
+
+## Performance Considerations
+Not applicable at the component level.
+
+## Future Improvements
+- Visual regression tests for the itinerary views.
+
+## Related Documents
+- [test-plan.md](./test-plan.md) — strategy
+- [integration-tests.md](./integration-tests.md) — full journeys
+- [ui-itinerary-builder.md](./ui-itinerary-builder.md) — a primary screen under test
