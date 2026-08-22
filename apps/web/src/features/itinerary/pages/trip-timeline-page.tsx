@@ -1,10 +1,23 @@
 import { useParams, Link } from "react-router-dom";
-import { MapPin, ArrowLeft, Navigation } from "lucide-react";
+import {
+  MapPin,
+  ArrowLeft,
+  Navigation,
+  Utensils,
+  Landmark,
+  Compass,
+  ShoppingBag,
+  Sparkles,
+  Clock,
+  DollarSign,
+  AlertCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import { useFullItinerary } from "../hooks/use-itinerary";
+import { ItineraryHeader } from "../components/itinerary-header";
 import { webRoutes } from "@/config/routes";
 
 export function TripTimelinePage() {
@@ -13,152 +26,182 @@ export function TripTimelinePage() {
 
   if (isPending) {
     return (
-      <div className="flex min-h-96 items-center justify-center">
+      <div className="flex flex-col min-h-96 items-center justify-center gap-3">
         <Spinner size="lg" />
+        <p className="text-xs text-muted-foreground font-medium">
+          Assembling transit timeline...
+        </p>
       </div>
     );
   }
 
   if (isError || !itinerary) {
     return (
-      <Card className="p-8 text-center space-y-4 max-w-lg mx-auto">
-        <h3 className="text-xl font-bold">Could not load timeline</h3>
+      <div className="surface-card rounded-3xl p-10 text-center space-y-4 max-w-lg mx-auto">
+        <AlertCircle className="size-12 text-danger mx-auto" />
+        <h2 className="text-xl font-bold text-foreground">
+          Timeline Not Available
+        </h2>
+        <p className="text-xs text-muted-foreground">
+          Could not load the travel timeline for this trip.
+        </p>
         <Link to={webRoutes.trips}>
-          <Button variant="outline">Back to Trips</Button>
+          <Button size="sm">
+            <ArrowLeft className="size-3.5 mr-1.5" /> Return to My Trips
+          </Button>
         </Link>
-      </Card>
+      </div>
     );
   }
 
-  const { trip, days } = itinerary;
+  const { days, budget } = itinerary;
+
+  const getCategoryIcon = (category: string) => {
+    switch (category.toLowerCase()) {
+      case "food":
+      case "dining":
+      case "culinary":
+        return <Utensils className="size-4 text-warning" />;
+      case "culture":
+      case "history":
+      case "museum":
+        return <Landmark className="size-4 text-secondary" />;
+      case "shopping":
+        return <ShoppingBag className="size-4 text-accent" />;
+      case "adventure":
+      case "nature":
+        return <Compass className="size-4 text-success" />;
+      case "entertainment":
+      case "nightlife":
+        return <Sparkles className="size-4 text-primary-light" />;
+      default:
+        return <Navigation className="size-4 text-primary" />;
+    }
+  };
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-          <Link
-            to={webRoutes.trips}
-            className="hover:text-foreground flex items-center gap-1"
-          >
-            <ArrowLeft className="size-3.5" /> Back to My Trips
-          </Link>
-          <span>/</span>
-          <span className="text-foreground">{trip.name}</span>
+    <div className="space-y-8 max-w-5xl mx-auto pb-16 animate-fade-in">
+      {/* Header with Nav Tabs */}
+      <ItineraryHeader itinerary={itinerary} activeTab="timeline" />
+
+      {/* Timeline Stream Summary Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-surface border border-border/70 shadow-sm">
+        <div>
+          <h2 className="text-xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
+            <span>Chronological Journey Stream</span>
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Day-by-day transit, city transfers, and planned itinerary schedule.
+          </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/50 pb-4">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              Transit & Activity Timeline
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Chronological journey roadmap from departure to final return.
-            </p>
+        <div className="flex items-center gap-3 self-end sm:self-auto">
+          <div className="text-right">
+            <span className="text-[11px] text-muted-foreground block">
+              Activities Total
+            </span>
+            <span className="text-sm font-extrabold text-foreground">
+              ${(budget.byCategory?.activities || 0).toLocaleString()}
+            </span>
           </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              to={`/app/trips/${trip.id}/builder`}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground transition-all"
-            >
-              Builder
-            </Link>
-            <Link
-              to={`/app/trips/${trip.id}/timeline`}
-              className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm"
-            >
-              Timeline View
-            </Link>
-            <Link
-              to={`/app/trips/${trip.id}/calendar`}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground transition-all"
-            >
-              Calendar View
-            </Link>
-            <Link
-              to={`/app/trips/${trip.id}/budget`}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground transition-all"
-            >
-              Budget
-            </Link>
+          <div className="h-8 w-px bg-border/60" />
+          <div className="text-right">
+            <span className="text-[11px] text-muted-foreground block">
+              Estimated Spend
+            </span>
+            <span className="text-sm font-extrabold text-primary">
+              ${budget.total.toLocaleString()}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Timeline Stream */}
-      <div className="relative border-l-2 border-primary/30 ml-4 sm:ml-8 pl-6 sm:pl-8 space-y-8 pb-8">
+      {/* Timeline Roadmap */}
+      <div className="relative border-l-2 border-primary/25 ml-4 sm:ml-8 pl-6 sm:pl-10 space-y-10">
         {days.map((day) => (
           <div key={day.date} className="relative group space-y-4">
-            {/* Timeline Node Icon */}
-            <div className="absolute left-[-35px] sm:left-[-43px] top-1 flex size-8 sm:size-9 items-center justify-center rounded-full bg-surface border-2 border-primary text-primary font-bold text-xs shadow-md">
+            {/* Timeline Node Icon Badge */}
+            <div className="absolute left-[-37px] sm:left-[-53px] top-0 flex size-9 sm:size-10 items-center justify-center rounded-full bg-surface border-2 border-primary text-primary font-black text-xs shadow-lg transition-transform group-hover:scale-110">
               D{day.dayNumber}
             </div>
 
             {/* Day Header Card */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <h4 className="font-extrabold text-base text-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-muted/30 p-3.5 rounded-2xl border border-border/50">
+              <div className="flex items-center gap-2.5">
+                <h3 className="font-extrabold text-sm sm:text-base text-foreground">
                   {day.formattedDate}
-                </h4>
+                </h3>
                 {day.stop && (
-                  <Badge tone="primary" className="text-xs">
-                    <MapPin className="size-3 mr-1" />
+                  <Badge
+                    tone="primary"
+                    className="text-xs font-bold gap-1 shadow-xs"
+                  >
+                    <MapPin className="size-3" />
                     {day.stop.cityName}
                   </Badge>
                 )}
               </div>
-              <span className="text-xs font-bold text-success">
-                Day Cost: ${day.totalDayCost.toLocaleString()}
-              </span>
+
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {day.activities.length}{" "}
+                  {day.activities.length === 1 ? "activity" : "activities"}
+                </span>
+                <span className="text-xs font-bold text-success bg-success-light/15 px-2.5 py-1 rounded-xl">
+                  ${day.totalDayCost.toLocaleString()}
+                </span>
+              </div>
             </div>
 
-            {/* Activities for this day */}
+            {/* Activities Sequence */}
             {day.activities.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-3 pl-1 sm:pl-2">
                 {day.activities.map((act) => (
                   <Card
                     key={act.id}
-                    className="p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-border/60 hover:border-primary/40 transition-all shadow-sm"
+                    className="p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-border/60 hover:border-primary/50 hover:shadow-md transition-all bg-surface"
                   >
-                    <div className="flex items-center gap-3.5">
+                    <div className="flex items-start sm:items-center gap-3.5">
                       {act.imageUrl ? (
                         <img
                           src={act.imageUrl}
                           alt={act.name}
-                          className="size-12 rounded-xl object-cover shrink-0"
+                          className="size-14 rounded-2xl object-cover shrink-0 shadow-xs"
                         />
                       ) : (
-                        <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
-                          <Navigation className="size-5" />
+                        <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary shrink-0">
+                          {getCategoryIcon(act.category)}
                         </div>
                       )}
 
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <h5 className="font-bold text-sm text-foreground">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h4 className="font-bold text-sm text-foreground">
                             {act.name}
-                          </h5>
-                          <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground uppercase">
+                          </h4>
+                          <span className="rounded-lg bg-surface-muted px-2 py-0.5 text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider">
                             {act.category}
                           </span>
                         </div>
 
                         {act.notes && (
-                          <p className="text-xs text-muted-foreground italic">
-                            "{act.notes}"
+                          <p className="text-xs text-muted-foreground italic line-clamp-2">
+                            &quot;{act.notes}&quot;
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 self-end sm:self-center">
+                    <div className="flex items-center justify-between sm:justify-end gap-5 self-stretch sm:self-center border-t sm:border-t-0 border-border/40 pt-2 sm:pt-0">
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Clock className="size-3.5 text-primary" />
+                        <span>{act.startTime || "Flexible Time"}</span>
+                      </div>
+
                       <div className="text-right">
-                        <span className="text-xs text-muted-foreground block">
-                          {act.startTime || "Scheduled"}
-                        </span>
-                        <span className="text-sm font-bold text-foreground">
-                          ${Number(act.cost).toLocaleString()}
+                        <span className="text-sm font-black text-foreground flex items-center justify-end">
+                          <DollarSign className="size-3.5 text-success inline" />
+                          {Number(act.cost).toLocaleString()}
                         </span>
                       </div>
                     </div>
@@ -166,9 +209,17 @@ export function TripTimelinePage() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground italic pl-2">
-                Leisure & transit day. No fixed scheduled activities.
-              </p>
+              <div className="p-4 rounded-2xl border border-dashed border-border/70 text-xs text-muted-foreground italic pl-4 bg-surface-muted/20 flex items-center justify-between">
+                <span>
+                  Free leisure & transit day. No fixed scheduled activities.
+                </span>
+                <Link
+                  to={`/app/trips/${tripId}/builder`}
+                  className="text-xs font-semibold text-primary hover:underline not-italic"
+                >
+                  + Add activity in Builder
+                </Link>
+              </div>
             )}
           </div>
         ))}

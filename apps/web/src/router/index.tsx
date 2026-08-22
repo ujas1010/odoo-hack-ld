@@ -5,6 +5,7 @@ import { NotFoundPage } from "@/components/shared/not-found";
 import { ProtectedRoute } from "@/features/auth/routes/protected-route";
 import { LoginPage } from "@/features/auth/pages/login-page";
 import { DashboardPage } from "@/features/dashboard/pages/dashboard-page";
+import { ExplorePage } from "@/features/explore/pages/explore-page";
 import { HomePage } from "@/features/marketing/pages/home-page";
 import { SettingsPage } from "@/features/settings/pages/settings-page";
 import { TripListPage } from "@/features/trips/pages/trip-list-page";
@@ -38,11 +39,19 @@ export const router = createBrowserRouter([
             element: <DashboardPage />,
           },
           {
+            path: webRoutes.explore,
+            element: <ExplorePage />,
+          },
+          {
             path: webRoutes.trips,
             element: <TripListPage />,
           },
           {
-            path: webRoutes.tripBuilder,
+            path: webRoutes.tripDetail,
+            element: <ItineraryBuilderPage />,
+          },
+          {
+            path: webRoutes.itineraryBuilder,
             element: <ItineraryBuilderPage />,
           },
           {

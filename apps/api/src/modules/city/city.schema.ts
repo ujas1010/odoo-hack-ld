@@ -1,5 +1,5 @@
 import { cityListQuerySchema, cityResponseSchema } from "@template/shared";
-import type { CityListQuery, CityResponse } from "@template/shared";
+import type { CityListOutputQuery, CityResponse } from "@template/shared";
 
 export { cityListQuerySchema, cityResponseSchema };
-export type { CityListQuery, CityResponse };
+export type { CityListOutputQuery as CityListQuery, CityResponse };

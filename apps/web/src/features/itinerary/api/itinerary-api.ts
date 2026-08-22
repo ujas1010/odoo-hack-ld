@@ -1,22 +1,27 @@
-import { apiClient } from "@/services/http/api-client";
 import type {
-  FullItineraryResponse,
   AddStopInput,
   UpdateStopInput,
   StopResponse,
   AddPlannedActivityInput,
   UpdatePlannedActivityInput,
   PlannedActivityResponse,
-  CityResponse,
-  ActivityResponse,
+  FullItineraryResponse,
   AiSuggestedActivityItem,
 } from "@template/shared";
+import { apiClient } from "@/services/http/api-client";
 
+// ─── Hydrated Itinerary View ────────────────────────────────────────────────
 export async function fetchFullItinerary(
   tripId: string,
 ): Promise<FullItineraryResponse> {
   const { data } = await apiClient.get(`/trips/${tripId}/full-itinerary`);
   return data.data;
+}
+
+// ─── Stops CRUD ─────────────────────────────────────────────────────────────
+export async function fetchStops(tripId: string): Promise<StopResponse[]> {
+  const { data } = await apiClient.get(`/trips/${tripId}/stops`);
+  return data.data ?? [];
 }
 
 export async function addStop(
@@ -48,12 +53,23 @@ export async function deleteStop(
 
 export async function reorderStops(
   tripId: string,
-  stops: { id: string; order: number }[],
+  items: { id: string; order: number }[],
 ): Promise<void> {
   await apiClient.patch(`/trips/${tripId}/stops/reorder`, {
-    stops,
-    items: stops,
+    items,
+    stops: items,
   });
+}
+
+// ─── Planned Activities CRUD ────────────────────────────────────────────────
+export async function listPlannedActivities(
+  tripId: string,
+  stopId: string,
+): Promise<PlannedActivityResponse[]> {
+  const { data } = await apiClient.get(
+    `/trips/${tripId}/stops/${stopId}/activities`,
+  );
+  return data.data ?? [];
 }
 
 export async function addPlannedActivity(
@@ -91,32 +107,24 @@ export async function deletePlannedActivity(
   );
 }
 
-export async function searchCities(params?: {
-  search?: string;
-  country?: string;
-  sortBy?: "popularity" | "costIndex" | "name";
-}): Promise<CityResponse[]> {
-  const { data } = await apiClient.get("/cities", { params });
-  return data.data?.cities ?? data.data ?? [];
-}
-
-export async function searchActivities(params?: {
-  cityId?: string;
-  category?: string;
-  search?: string;
-}): Promise<ActivityResponse[]> {
-  const { data } = await apiClient.get("/activities", { params });
-  return data.data?.activities ?? data.data ?? [];
-}
-
-export async function fetchActivityCategories(): Promise<string[]> {
-  const { data } = await apiClient.get("/activities/categories");
-  return data.data ?? [];
-}
-
-export async function fetchAiSuggestions(
+export async function reorderPlannedActivities(
   tripId: string,
-): Promise<AiSuggestedActivityItem[]> {
-  const { data } = await apiClient.post(`/trips/${tripId}/ai-suggestions`);
-  return data.data?.suggestions ?? [];
+  stopId: string,
+  items: { id: string; order: number }[],
+): Promise<void> {
+  await apiClient.patch(`/trips/${tripId}/stops/${stopId}/activities/reorder`, {
+    items,
+  });
+}
+
+// ─── AI Suggestions Generator ───────────────────────────────────────────────
+export async function generateAiSuggestions(
+  tripId: string,
+  payload?: { interests?: string[]; pace?: "relaxed" | "moderate" | "packed" },
+): Promise<{ message: string; suggestions: AiSuggestedActivityItem[] }> {
+  const { data } = await apiClient.post(
+    `/trips/${tripId}/ai-suggestions`,
+    payload ?? {},
+  );
+  return data.data;
 }

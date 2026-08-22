@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Plus, ArrowLeft, Trash2, Edit } from "lucide-react";
+import {
+  Plus,
+  ArrowLeft,
+  Trash2,
+  Edit,
+  Receipt,
+  AlertCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -15,6 +22,8 @@ import {
   useUpdateExpense,
   useDeleteExpense,
 } from "../hooks/use-budget";
+import { useFullItinerary } from "@/features/itinerary/hooks/use-itinerary";
+import { ItineraryHeader } from "@/features/itinerary/components/itinerary-header";
 import type { ExpenseResponse, CreateExpenseInput } from "@template/shared";
 import { webRoutes } from "@/config/routes";
 
@@ -27,6 +36,7 @@ export function TripBudgetPage() {
     isError: isBudgetError,
   } = useTripBudget(tripId);
 
+  const { data: itinerary } = useFullItinerary(tripId);
   const { data: expenses, isPending: isExpensesPending } = useExpenses(tripId);
 
   const createExpenseMutation = useCreateExpense(tripId!);
@@ -40,20 +50,31 @@ export function TripBudgetPage() {
 
   if (isBudgetPending || isExpensesPending) {
     return (
-      <div className="flex min-h-96 items-center justify-center">
+      <div className="flex flex-col min-h-96 items-center justify-center gap-3">
         <Spinner size="lg" />
+        <p className="text-xs text-muted-foreground font-medium">
+          Loading financial tracking and receipts...
+        </p>
       </div>
     );
   }
 
   if (isBudgetError || !budget) {
     return (
-      <Card className="p-8 text-center space-y-4 max-w-lg mx-auto">
-        <h3 className="text-xl font-bold">Could not load trip budget</h3>
+      <div className="surface-card rounded-3xl p-10 text-center space-y-4 max-w-lg mx-auto">
+        <AlertCircle className="size-12 text-danger mx-auto" />
+        <h2 className="text-xl font-bold text-foreground">
+          Could Not Load Budget
+        </h2>
+        <p className="text-xs text-muted-foreground">
+          Unable to compute financial analytics for this trip.
+        </p>
         <Link to={webRoutes.trips}>
-          <Button variant="outline">Back to Trips</Button>
+          <Button size="sm">
+            <ArrowLeft className="size-3.5 mr-1.5" /> Return to My Trips
+          </Button>
         </Link>
-      </Card>
+      </div>
     );
   }
 
@@ -82,64 +103,16 @@ export function TripBudgetPage() {
   const allExpenses = expenses || [];
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
-      {/* Top Header */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-          <Link
-            to={webRoutes.trips}
-            className="hover:text-foreground flex items-center gap-1"
-          >
-            <ArrowLeft className="size-3.5" /> Back to My Trips
-          </Link>
-          <span>/</span>
-          <span className="text-foreground">{budget.tripName}</span>
-        </div>
+    <div className="space-y-8 max-w-6xl mx-auto pb-16 animate-fade-in">
+      {/* Header with Navigation Tabs */}
+      {itinerary && (
+        <ItineraryHeader itinerary={itinerary} activeTab="budget" />
+      )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/50 pb-4">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              Budget & Financial Tracking
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Automated total calculation including activities, lodging, food,
-              and transit receipts.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              to={`/app/trips/${tripId}/builder`}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground transition-all"
-            >
-              Builder
-            </Link>
-            <Link
-              to={`/app/trips/${tripId}/timeline`}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground transition-all"
-            >
-              Timeline View
-            </Link>
-            <Link
-              to={`/app/trips/${tripId}/calendar`}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground transition-all"
-            >
-              Calendar View
-            </Link>
-            <Link
-              to={`/app/trips/${tripId}/budget`}
-              className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm"
-            >
-              Budget & Expenses
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Budget Summary Cards */}
+      {/* Main Budget Summary Card */}
       <BudgetSummaryCard budget={budget} />
 
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid gap-8 lg:grid-cols-12 items-start">
         {/* Category Breakdown Progress Bars (5 cols) */}
         <div className="lg:col-span-5">
           <CategoryDistribution budget={budget} />
@@ -147,14 +120,16 @@ export function TripBudgetPage() {
 
         {/* Logged Expenses Table (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <Card className="p-6 rounded-3xl space-y-5">
+          <Card className="p-6 rounded-3xl space-y-5 border border-border/70 bg-surface shadow-sm">
             <div className="flex items-center justify-between border-b border-border/50 pb-4">
               <div>
-                <h4 className="font-bold text-lg text-foreground">
-                  Logged Manual Receipts
+                <h4 className="font-extrabold text-lg text-foreground flex items-center gap-2">
+                  <Receipt className="size-5 text-primary" />
+                  <span>Manual Receipts & Expenses</span>
                 </h4>
                 <p className="text-xs text-muted-foreground">
-                  {allExpenses.length} receipt entries logged for this trip.
+                  {allExpenses.length} receipts logged for accommodation,
+                  dining, or flights.
                 </p>
               </div>
 
@@ -164,9 +139,9 @@ export function TripBudgetPage() {
                   setEditingExpense(null);
                   setIsModalOpen(true);
                 }}
-                className="font-semibold shadow-md shadow-primary/20"
+                className="font-semibold shadow-md shadow-primary/20 text-xs"
               >
-                <Plus className="size-4" />
+                <Plus className="size-4 mr-1" />
                 <span>Log Expense</span>
               </Button>
             </div>
@@ -176,18 +151,18 @@ export function TripBudgetPage() {
                 {allExpenses.map((exp) => (
                   <div
                     key={exp.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-surface-muted/30 p-3.5 transition-all hover:bg-surface-muted/60"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-surface-muted/40 p-3.5 transition-all hover:bg-surface-muted/80"
                   >
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <Badge
                           tone="primary"
-                          className="text-[10px] capitalize px-2 py-0"
+                          className="text-[10px] uppercase font-bold px-2 py-0.5"
                         >
                           {exp.category}
                         </Badge>
                         {exp.date && (
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-[11px] text-muted-foreground font-medium">
                             {String(exp.date).slice(0, 10)}
                           </span>
                         )}
@@ -217,7 +192,7 @@ export function TripBudgetPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDeleteClick(exp.id)}
-                          className="size-7 p-0 text-danger hover:bg-danger-light/20"
+                          className="size-7 p-0 text-danger hover:bg-danger/15"
                           title="Delete receipt"
                         >
                           <Trash2 className="size-3.5" />
@@ -228,10 +203,11 @@ export function TripBudgetPage() {
                 ))}
               </div>
             ) : (
-              <div className="py-8 text-center space-y-2">
+              <div className="py-10 text-center space-y-2">
+                <Receipt className="size-8 text-muted-foreground/30 mx-auto" />
                 <p className="text-xs text-muted-foreground">
-                  No receipts logged yet. Click "+ Log Expense" to record
-                  flights, dining, or shopping receipts.
+                  No manual receipts logged yet. Click &quot;Log Expense&quot;
+                  to record flights, hotels, or dining tickets.
                 </p>
               </div>
             )}
