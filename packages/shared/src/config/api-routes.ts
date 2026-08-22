@@ -354,6 +354,13 @@ export const apiRoutes = {
       description:
         "Generate smart activity suggestions for a trip based on user interests, pace, and destination catalog.",
     },
+    assistant: {
+      path: "/ai/assistant",
+      method: "POST",
+      auth: true,
+      description:
+        "Conversational Trip Copilot. Sends the user's message plus their live travel data to an OpenRouter LLM and returns a natural-language reply.",
+    },
   },
 
   // ─── ADD NEW ROUTES BELOW THIS LINE ────────────────────────────────────────

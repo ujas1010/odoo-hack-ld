@@ -17,4 +17,5 @@ export * from "./schemas/admin";
 export * from "./schemas/ai-import";
 export * from "./schemas/batch-import";
 export * from "./schemas/ai-suggestion";
+export * from "./schemas/assistant";
 export * from "./types";

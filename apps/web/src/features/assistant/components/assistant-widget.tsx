@@ -1,32 +1,43 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Sparkles, X, Send, Compass, ArrowRight } from "lucide-react";
+import { useLocation } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
+import { Sparkles, X, Send, Compass } from "lucide-react";
+import type { AssistantMessage } from "@template/shared";
 import { cn } from "@/lib/cn";
-import { matchGuide, starterQuestions, type GuideEntry } from "../data/guide";
+import { sendAssistantMessage } from "../api/assistant-api";
 
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   text: string;
-  route?: string;
-  routeLabel?: string;
 }
 
 const WELCOME: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  text: "Hi! I'm your Trip Copilot 🧭 I can guide you through planning trips, adding cities & activities, budgeting in ₹, and sharing. What would you like to do?",
+  text: "Hi! I'm your Trip Copilot 🧭 Ask me anything about planning your trips, adding cities & activities, budgets (in ₹), or sharing — I can also answer questions about your own trips.",
 };
+
+const STARTER_QUESTIONS = [
+  "What's my next trip?",
+  "How do I add cities to a trip?",
+  "How does the budget work?",
+  "Suggest a destination for me",
+];
 
 let idSeq = 0;
 const nextId = () => `msg-${++idSeq}`;
 
 export function AssistantWidget() {
-  const navigate = useNavigate();
+  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const chatMutation = useMutation({
+    mutationFn: sendAssistantMessage,
+  });
 
   useEffect(() => {
     if (isOpen) {
@@ -35,33 +46,43 @@ export function AssistantWidget() {
         behavior: "smooth",
       });
     }
-  }, [messages, isOpen]);
+  }, [messages, isOpen, chatMutation.isPending]);
 
-  const respond = (query: string) => {
+  const respond = async (query: string) => {
     const trimmed = query.trim();
-    if (!trimmed) return;
+    if (!trimmed || chatMutation.isPending) return;
 
-    const userMsg: ChatMessage = {
-      id: nextId(),
-      role: "user",
-      text: trimmed,
-    };
-    const match: GuideEntry = matchGuide(trimmed);
-    const botMsg: ChatMessage = {
-      id: nextId(),
-      role: "assistant",
-      text: match.answer,
-      route: match.route,
-      routeLabel: match.routeLabel,
-    };
+    // Build history from the conversation so far (excluding the canned welcome).
+    const history: AssistantMessage[] = messages
+      .filter((m) => m.id !== "welcome")
+      .slice(-10)
+      .map((m) => ({ role: m.role, content: m.text }));
 
-    setMessages((prev) => [...prev, userMsg, botMsg]);
+    setMessages((prev) => [
+      ...prev,
+      { id: nextId(), role: "user", text: trimmed },
+    ]);
     setInput("");
-  };
 
-  const handleJump = (route: string) => {
-    navigate(route);
-    setIsOpen(false);
+    try {
+      const res = await chatMutation.mutateAsync({
+        message: trimmed,
+        history,
+        context: { route: location.pathname },
+      });
+      setMessages((prev) => [
+        ...prev,
+        { id: nextId(), role: "assistant", text: res.reply },
+      ]);
+    } catch (error) {
+      const message =
+        (error as { message?: string })?.message ??
+        "Sorry, I couldn't reach the assistant. Please try again.";
+      setMessages((prev) => [
+        ...prev,
+        { id: nextId(), role: "assistant", text: message },
+      ]);
+    }
   };
 
   return (
@@ -96,13 +117,15 @@ export function AssistantWidget() {
         >
           {/* Header */}
           <div className="flex items-center gap-3 border-b border-border bg-gradient-to-r from-primary/15 to-secondary/15 px-5 py-4">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/20 text-primary">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/20 text-primary">
               <Compass className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-foreground">Trip Copilot</p>
+              <p className="text-base font-bold text-foreground">
+                Trip Copilot
+              </p>
               <p className="text-xs text-muted-foreground">
-                Your travel planning guide
+                AI travel planning assistant
               </p>
             </div>
           </div>
@@ -129,25 +152,26 @@ export function AssistantWidget() {
                   )}
                 >
                   {msg.text}
-                  {msg.route && msg.routeLabel && (
-                    <button
-                      type="button"
-                      onClick={() => handleJump(msg.route!)}
-                      className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-primary/15 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/25"
-                    >
-                      {msg.routeLabel}
-                      <ArrowRight className="size-3.5" />
-                    </button>
-                  )}
                 </div>
               </div>
             ))}
+
+            {/* Typing indicator */}
+            {chatMutation.isPending && (
+              <div className="flex justify-start">
+                <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-sm bg-surface-muted px-4 py-3">
+                  <span className="size-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
+                  <span className="size-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s]" />
+                  <span className="size-2 animate-bounce rounded-full bg-muted-foreground" />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Suggestions (only before the user has asked anything) */}
-          {messages.length <= 1 && (
+          {messages.length <= 1 && !chatMutation.isPending && (
             <div className="flex flex-wrap gap-2 px-4 pb-3">
-              {starterQuestions.map((q) => (
+              {STARTER_QUESTIONS.map((q) => (
                 <button
                   key={q}
                   type="button"
@@ -171,14 +195,14 @@ export function AssistantWidget() {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about planning, budgets, sharing…"
-              className="h-10 flex-1 rounded-xl border border-border bg-surface-muted/50 px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20"
+              placeholder="Ask about planning, budgets, your trips…"
+              className="h-11 flex-1 rounded-xl border border-border bg-surface-muted/50 px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <button
               type="submit"
-              disabled={!input.trim()}
+              disabled={!input.trim() || chatMutation.isPending}
               aria-label="Send message"
-              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <Send className="size-4" />
             </button>
