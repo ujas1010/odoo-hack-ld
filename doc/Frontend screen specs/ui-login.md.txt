@@ -1,0 +1,81 @@
+---
+Title: GlobeTrotter Login and Signup Screen
+Owner: unassigned
+Priority: High
+Dependencies: authentication.md, api-contracts.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Login and Signup Screen
+
+## Purpose
+This document specifies the login and signup screen: the entry point where users authenticate to manage their travel plans. It defines layout, form behavior, and the auth endpoints consumed. Auth logic is canonical in [authentication.md](./authentication.md).
+
+## Scope
+Covers the login/signup UI and its form validation and submission. Does not define token handling or session logic (see [authentication.md](./authentication.md)).
+
+## Responsibilities
+- Present email/password login and a signup form with client-side validation.
+- Submit credentials and route to the dashboard on success.
+
+## Dependencies
+- [authentication.md](./authentication.md) — Required Reading; the flows this screen drives.
+- [api-contracts.md](./api-contracts.md) — Required Reading; request/response envelopes.
+
+## Inputs
+- Email, password, and (signup) name entered by the user.
+
+## Outputs
+- An authenticated session and navigation to the dashboard.
+
+## Workflow
+The form validates locally with Zod, then calls the auth endpoint.
+
+Caption: Login submission interaction
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant F as login-form (RHF + Zod)
+  participant API as auth endpoint
+  U->>F: enter credentials, submit
+  F->>F: validate with shared Zod schema
+  F->>API: POST /api/v1/auth/login
+  API-->>F: token + user
+  F->>F: store session, toast success
+  F->>U: redirect to dashboard
+```
+
+## Internal Components
+- `apps/web/src/features/auth/pages/login-page.tsx`, `components/login-form.tsx`, `hooks/use-login-form.ts` (exist).
+- To add: a signup form and a "Forgot Password" link.
+
+## Data Models
+Not applicable — request/response shapes are canonical in [authentication.md](./authentication.md) and the shared schemas.
+
+## Sequence Diagram
+See the login submission interaction under `## Workflow`.
+
+## Configuration
+- Route: the public auth route registered in `apps/web/src/router/index.tsx`.
+- Validation schemas: `features/auth/schemas/auth-schema.ts`.
+
+## Edge Cases
+- Invalid credentials show a single generic error, not per-field.
+- An already-authenticated user visiting login is redirected to the dashboard.
+- Signup with an existing email surfaces the `409` conflict as a form error.
+
+## Error Handling
+API errors render via react-hot-toast and inline form messages using the `ApiError` envelope.
+
+## Performance Considerations
+The form is a small, code-split route; no heavy assets on the auth screen.
+
+## Future Improvements
+- Social login and two-factor (Wow-tier).
+
+## Related Documents
+- [authentication.md](./authentication.md) — auth flows and session
+- [ui-dashboard.md](./ui-dashboard.md) — the destination after login

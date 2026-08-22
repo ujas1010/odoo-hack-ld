@@ -1,0 +1,127 @@
+---
+Title: GlobeTrotter Documentation Index
+Owner: unassigned
+Priority: High
+Dependencies: None
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Documentation Index
+
+## Purpose
+This document is the entry point to the GlobeTrotter documentation system. It tells any reader — human or AI coding agent — which documents exist, which document is the canonical source for each concept, and the minimum set of documents to load for a given task. It exists so that an agent given a task such as "implement trip creation" can determine its reading path without loading the entire documentation tree.
+
+## Scope
+Covers navigation of the documentation tree under `docs/` and the AI context-loading strategy for GlobeTrotter. Does not cover the Documentation Standards Kit itself (a separate, external authority) and does not restate architecture, data models, or contracts — those live in their canonical documents and are linked here.
+
+## Responsibilities
+- Serve as the single entry point (`Required Reading: None`) for the documentation tree.
+- List every documentation file and its canonical responsibility.
+- Define task-to-document loading profiles specific to GlobeTrotter.
+- Point to `document-dependency-map.md` for the full Required/Optional/Related graph.
+
+## Dependencies
+None — entry point document.
+
+## Inputs
+- A task type or question (for example: "build backend feature", "fix frontend bug", "write a new doc").
+
+## Outputs
+- A minimal, sufficient set of documents to load into context for that task.
+
+## Workflow
+An agent selects its reading path in five steps. The context-loading decision is shown below.
+
+Caption: How an AI agent selects its minimal reading path for a GlobeTrotter task
+
+```mermaid
+flowchart TD
+  A[Receive task] --> B{Identify task type}
+  B -->|Backend feature| C[Load backend profile]
+  B -->|Frontend feature| D[Load frontend profile]
+  B -->|New documentation| E[Load authoring profile]
+  C --> F[Add target doc's Required Reading<br/>from document-dependency-map.md]
+  D --> F
+  E --> F
+  F --> G{Required Reading sufficient?}
+  G -->|Yes| H[Proceed — do not load more]
+  G -->|No| I[Load only the specific Optional doc needed]
+  I --> H
+```
+
+### Document catalog
+Status column: Planned = not yet generated; Draft = generated, not reviewed.
+
+| Document | Canonical responsibility | Status |
+|---|---|---|
+| `documentation-index.md` | This index / entry point | Draft |
+| `system-architecture.md` | System-level architecture (canonical) | Draft |
+| `repository-map.md` | Concept → real repo file mapping (canonical bridge) | Draft |
+| `document-dependency-map.md` | Full Required/Optional/Related graph | Draft |
+| `tech-stack.md` | Canonical technology list | Draft |
+| `project-setup.md` | Local setup / run workflow | Draft |
+| `roadmap.md` | Phase plan and sequencing | Draft |
+| `tasks-checklist.md` | Cross-phase task and Definition-of-Done checklist | Draft |
+| `domain-model.md` | Canonical domain model and relationships | Planned |
+| `db-schema.md` | Canonical database schema (Prisma) | Planned |
+| `api-contracts.md` | Canonical API + data contracts (points to `packages/shared`) | Planned |
+| `authentication.md` | Canonical auth behavior | Planned |
+| `trip.md`, `stop.md`, `city.md`, `activity.md`, `expense.md`, `share.md` | Per-entity specs | Planned |
+| `ui-*.md` (12 files) | Per-screen frontend specs | Planned |
+| `test-plan.md`, `deployment.md`, `ci-cd.md`, `monitoring.md` | Quality and operations | Planned |
+| `ai-notes.md` | Optional AI itinerary-suggestion design | Planned |
+
+### Task profiles
+- **Backend feature** → `documentation-index.md`, `system-architecture.md`, `repository-map.md`, `domain-model.md`, `api-contracts.md`, plus the target entity doc. Exclude `ui-*.md`, `deployment.md`.
+- **Frontend feature** → `documentation-index.md`, `system-architecture.md`, `repository-map.md`, the target `ui-*.md`, `api-contracts.md`. Exclude backend entity internals unless the feature spans both.
+- **New documentation** → the five Documentation Standards Kit authoring files plus `document-dependency-map.md`.
+
+## Internal Components
+- Document catalog (table above).
+- Task profiles (list above).
+Both are maintained in this file as the tree grows.
+
+## Data Models
+The context-loading profile is the only data object this document defines.
+
+```json
+{
+  "purpose": "Defines the minimal set of documents an AI agent loads for a GlobeTrotter task type.",
+  "schema": "ContextLoadProfile",
+  "required_fields": ["task_type", "required", "excluded"],
+  "optional_fields": ["optional"],
+  "example": {
+    "task_type": "backend_feature",
+    "required": ["documentation-index.md", "system-architecture.md", "repository-map.md", "domain-model.md", "api-contracts.md"],
+    "optional": ["authentication.md"],
+    "excluded": ["ui-login.md", "deployment.md"]
+  }
+}
+```
+
+## Sequence Diagram
+Not applicable — this document describes a selection workflow, not calls between components. The selection flow is shown as a flowchart under `## Workflow`.
+
+## Configuration
+Task profiles above are the configuration surface. Add a new profile here when a new task category emerges (for example, "data seeding change").
+
+## Edge Cases
+- A cross-cutting feature (touches backend and frontend) loads both profiles but still excludes operations docs unless directly relevant.
+- If no profile matches, load only this index plus the target component's Required Reading from `document-dependency-map.md`, then ask the user before loading anything broader.
+
+## Error Handling
+If an agent needs a document outside its loaded profile mid-task, it loads that single file rather than reloading the whole tree.
+
+## Performance Considerations
+This index plus the dependency map are the primary token-saving mechanism for GlobeTrotter. Loading only Required Reading is expected to reduce context size by a large margin versus loading the full tree.
+
+## Future Improvements
+- Auto-generate the catalog table from each document's metadata header.
+- Automate profile selection from the files changed in a commit.
+
+## Related Documents
+- [system-architecture.md](./system-architecture.md) — the system this documentation describes
+- [document-dependency-map.md](./document-dependency-map.md) — full dependency graph consulted after this index
+- [repository-map.md](./repository-map.md) — maps documented concepts to real repository files

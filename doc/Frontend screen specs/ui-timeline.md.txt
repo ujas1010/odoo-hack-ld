@@ -1,0 +1,73 @@
+---
+Title: GlobeTrotter Timeline View
+Owner: unassigned
+Priority: Medium
+Dependencies: stop.md, activity.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Timeline View
+
+## Purpose
+This document specifies the timeline view: a chronological, day-by-day and city-by-city flow of the trip, highlighting moves between stops. It reads the same itinerary data as the builder and calendar and stores nothing of its own.
+
+## Scope
+Covers the timeline and day-list layout. Does not define itinerary data (see [stop.md](./stop.md), [activity.md](./activity.md)) or the calendar (see [ui-calendar.md](./ui-calendar.md)).
+
+## Responsibilities
+- Render stops in order with their days and activities in a vertical timeline.
+- Provide the day-list view (the MVP visualization).
+
+## Dependencies
+- [stop.md](./stop.md) — Required Reading; stop order and dates.
+- [activity.md](./activity.md) — Required Reading; per-day activities.
+
+## Inputs
+- The trip's ordered stops and planned activities.
+
+## Outputs
+- A chronological visualization of the itinerary.
+
+## Workflow
+Caption: Timeline data load interaction
+
+```mermaid
+sequenceDiagram
+  participant W as timeline-view
+  participant API as itinerary endpoints
+  W->>API: GET /api/v1/trips/:id (ordered stops + activities)
+  API-->>W: itinerary data
+  W->>W: render ordered day blocks per stop
+```
+
+## Internal Components
+- `apps/web/src/features/itinerary/components/day-view-list.tsx` and `timeline-view.tsx` (new).
+
+## Data Models
+Not applicable — reads canonical stop/activity data.
+
+## Sequence Diagram
+See the timeline load interaction under `## Workflow`.
+
+## Configuration
+- Day-list is the default MVP view; timeline and calendar are toggles.
+
+## Edge Cases
+- A stop transition where one stop's departure and the next stop's arrival misalign is highlighted.
+- Empty days appear as gaps with an add prompt.
+
+## Error Handling
+Load failures show a retry state.
+
+## Performance Considerations
+Shares the single itinerary fetch with other views.
+
+## Future Improvements
+- Animated timeline; map-based route view (Wow-tier).
+
+## Related Documents
+- [ui-calendar.md](./ui-calendar.md) — alternate visualization
+- [stop.md](./stop.md) — stop order and dates
+- [activity.md](./activity.md) — per-day activities

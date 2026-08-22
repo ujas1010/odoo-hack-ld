@@ -1,0 +1,115 @@
+---
+Title: GlobeTrotter AI Itinerary Suggestion
+Owner: unassigned
+Priority: Low
+Dependencies: system-architecture.md, activity.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter AI Itinerary Suggestion
+
+## Purpose
+This document describes the optional AI feature: given a trip's cities, dates, interests, and budget, the system suggests a draft itinerary of activities per day. The feature is a decoupled plugin — the core application works fully without it, and it writes suggestions back through the normal itinerary API.
+
+## Scope
+Covers the AI suggestion feature's architecture, data flow, and fallback behavior. Does not replace or modify the relational data flows (see [activity.md](./activity.md)) and is not required for any core journey.
+
+## Responsibilities
+- Produce a draft set of planned activities for a trip on request.
+- Insert accepted suggestions via the standard bulk-import endpoint.
+- Degrade gracefully to manual planning when unavailable.
+
+## Dependencies
+- [system-architecture.md](./system-architecture.md) — Required Reading; where a plugin service attaches.
+- [activity.md](./activity.md) — Required Reading; suggestions become planned activities under the same rules.
+
+## Inputs
+- Trip summary: cities, date range, interests, and budget.
+
+## Outputs
+- A proposed list of (stop, day, activity) items the user can accept or discard.
+
+## Workflow
+The suggestion service is separate from the core API. The frontend calls it, reviews the result with the user, then imports accepted items through the normal API.
+
+Caption: AI suggestion plugin attaches beside the core system
+
+```mermaid
+graph LR
+  WEB[apps/web<br/>Suggest my trip] --> AI[AI Suggestion Service<br/>internal TS service or external API]
+  AI --> WEB
+  WEB --> API[apps/api<br/>bulk itinerary import]
+  API --> DB[(PostgreSQL)]
+```
+
+Caption: Suggestion request and import flow with fallback
+
+```mermaid
+flowchart TD
+  A[User clicks Suggest my trip] --> B{AI service available?}
+  B -->|No| C[Disable feature, continue manual planning]
+  B -->|Yes| D[Send trip summary to AI service]
+  D --> E[Receive draft activities]
+  E --> F{User accepts?}
+  F -->|No| G[Discard]
+  F -->|Yes| H[POST /trips/:id/itinerary/import]
+  H --> I[Validate each item, create planned activities]
+```
+
+### Design principles
+- **Decoupled:** the core app never depends on the AI service to function.
+- **Standard write path:** accepted suggestions are created through validated planned-activity rules (city match, date range), not a side channel.
+- **Batch import:** a single endpoint accepts an array of items to populate multiple activities at once.
+
+## Internal Components
+- Frontend: a "Suggest my trip" action in the itinerary builder feature.
+- Backend: a bulk import endpoint (`POST /api/v1/trips/:id/itinerary/import`) registered in the shared registry.
+- Suggestion source: an internal TypeScript service or an external recommendation/LLM API. <!-- ASSUMPTION: exact provider is undecided; the interface below is provider-agnostic. -->
+
+## Data Models
+Bulk import request:
+
+```json
+{
+  "purpose": "Batch of suggested planned activities to import into a trip.",
+  "schema": "ItineraryImportRequest",
+  "required_fields": ["items"],
+  "optional_fields": ["source"],
+  "example": {
+    "source": "ai-suggestion",
+    "items": [
+      { "stopId": "stop_paris", "date": "2026-06-10", "activityId": "act_louvre", "startTime": "10:00" },
+      { "stopId": "stop_paris", "date": "2026-06-11", "activityId": "act_eiffel", "startTime": "14:00" }
+    ]
+  }
+}
+```
+
+Each imported item is validated with the same rules as a single planned activity (see [activity.md](./activity.md#data-models)).
+
+## Sequence Diagram
+Not applicable at the call level — the plugin attachment and import flow are shown as diagrams under `## Workflow`.
+
+## Configuration
+- Feature flag to enable/disable the suggestion action.
+- AI service endpoint/credentials in environment (never sent to the client).
+
+## Edge Cases
+- If the AI service is unavailable or returns invalid items, the feature is disabled for that session and manual planning continues.
+- Suggested items that fail validation (wrong city, out-of-range date) are skipped, and the user is told which were skipped.
+
+## Error Handling
+Import validates each item independently; partial success returns which items were created and which were rejected, using the standard envelopes.
+
+## Performance Considerations
+The AI call is out-of-band and must not block the core UI; suggestions load asynchronously with a loading state.
+
+## Future Improvements
+- Budget-aware suggestions and city-order optimization (Wow-tier).
+
+## Related Documents
+- [activity.md](./activity.md) — rules applied to imported items
+- [system-architecture.md](./system-architecture.md) — where the plugin attaches
+- [ui-itinerary-builder.md](./ui-itinerary-builder.md) — where the suggestion action lives

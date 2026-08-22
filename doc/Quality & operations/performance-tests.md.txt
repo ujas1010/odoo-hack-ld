@@ -1,0 +1,65 @@
+---
+Title: GlobeTrotter Performance Tests
+Owner: unassigned
+Priority: Low
+Dependencies: test-plan.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Performance Tests
+
+## Purpose
+This document defines optional performance checks for GlobeTrotter's read-heavy endpoints (city/activity search, trip lists) to confirm the app stays responsive at modest scale.
+
+## Scope
+Covers targeted load and query-efficiency checks. Does not cover functional correctness (see the other test docs).
+
+## Responsibilities
+- Verify list/search endpoints respond within target latency and use indexes.
+
+## Dependencies
+- [test-plan.md](./test-plan.md) — Required Reading; overall strategy.
+
+## Inputs
+- A database seeded with a larger dataset than functional tests use.
+
+## Outputs
+- Latency measurements and query plans.
+
+## Workflow
+| # | Check | Target |
+|---|---|---|
+| P1 | City search with large catalog | responds within target, uses name/country index |
+| P2 | Trip list pagination | constant-time per page |
+| P3 | Budget summary aggregation | bounded query count |
+
+## Internal Components
+Not applicable.
+
+## Data Models
+Not applicable.
+
+## Sequence Diagram
+Not applicable — measurement catalog, not a process.
+
+## Configuration
+- Optional; run outside the main CI gate to keep pipelines fast.
+
+## Edge Cases
+- Verify pagination avoids full-table scans as data grows.
+
+## Error Handling
+Not applicable — measurement, not assertion of behavior.
+
+## Performance Considerations
+This document is itself the performance concern; see index notes in [db-schema.md](./db-schema.md).
+
+## Future Improvements
+- Automate a nightly performance run if scale grows.
+
+## Related Documents
+- [test-plan.md](./test-plan.md) — strategy
+- [db-schema.md](./db-schema.md) — indexes under test
+- [monitoring.md](./monitoring.md) — production latency observation

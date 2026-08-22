@@ -1,0 +1,72 @@
+---
+Title: GlobeTrotter Authentication Tests
+Owner: unassigned
+Priority: Medium
+Dependencies: test-plan.md, authentication.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Authentication Tests
+
+## Purpose
+This document catalogs the test cases for authentication: signup, login, token handling, and route protection. Strategy is defined in [test-plan.md](./test-plan.md); behavior in [authentication.md](./authentication.md).
+
+## Scope
+Covers auth unit and integration cases. Does not cover profile editing (see [user.md](./user.md)).
+
+## Responsibilities
+- Verify credential validation, token issuance, and guard behavior.
+
+## Dependencies
+- [test-plan.md](./test-plan.md) — Required Reading; test strategy.
+- [authentication.md](./authentication.md) — Required Reading; expected behavior.
+
+## Inputs
+- Test credentials and tokens.
+
+## Outputs
+- Pass/fail results for auth behavior.
+
+## Workflow
+Cases map directly to the flows and edge cases in [authentication.md](./authentication.md).
+
+| # | Case | Expected |
+|---|---|---|
+| A1 | Signup with new email | 201, user created, token returned |
+| A2 | Signup with existing email | 409 conflict |
+| A3 | Login valid credentials | 200, valid JWT |
+| A4 | Login wrong password | 401 generic error |
+| A5 | Access protected route without token | 401 |
+| A6 | Access protected route with expired token | 401, client clears session |
+| A7 | Password stored hashed, never returned | hash absent from responses |
+
+## Internal Components
+Not applicable — test catalog.
+
+## Data Models
+Not applicable — reuses canonical shapes.
+
+## Sequence Diagram
+Not applicable — this is a test-case catalog, not a control-flow process.
+
+## Configuration
+- Uses a disposable test database with a seeded user for login cases.
+
+## Edge Cases
+- Case A6 verifies the Axios interceptor clears the session on `401`.
+
+## Error Handling
+Auth error responses must use the `ApiError` envelope.
+
+## Performance Considerations
+Not applicable.
+
+## Future Improvements
+- Add OAuth and 2FA cases when those features land.
+
+## Related Documents
+- [authentication.md](./authentication.md) — behavior under test
+- [test-plan.md](./test-plan.md) — strategy
+- [ui-login.md](./ui-login.md) — the screen exercised by E2E

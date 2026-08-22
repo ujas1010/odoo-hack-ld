@@ -1,0 +1,76 @@
+---
+Title: GlobeTrotter Dashboard Screen
+Owner: unassigned
+Priority: High
+Dependencies: trip.md, api-contracts.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Dashboard Screen
+
+## Purpose
+This document specifies the dashboard: the central hub shown after login, presenting upcoming trips, quick actions, recommended destinations, and budget highlights. It defines layout and the data it reads. Trip data is canonical in [trip.md](./trip.md).
+
+## Scope
+Covers the dashboard layout and its read-only summaries and navigation. Does not cover trip editing (see [ui-trip-form.md](./ui-trip-form.md)) or the full trip list (see [ui-trip-list.md](./ui-trip-list.md)).
+
+## Responsibilities
+- Show a welcome message and a summary of the user's trips.
+- Provide a "Plan New Trip" action and links into trips and discovery.
+- Surface budget highlights and planning progress.
+
+## Dependencies
+- [trip.md](./trip.md) — Required Reading; the trip summaries shown.
+- [api-contracts.md](./api-contracts.md) — Required Reading; the summary endpoint.
+
+## Inputs
+- The authenticated user's trip summaries and dashboard aggregates.
+
+## Outputs
+- A navigable overview and entry points into planning.
+
+## Workflow
+Caption: Dashboard load interaction
+
+```mermaid
+sequenceDiagram
+  participant W as dashboard-page
+  participant API as dashboard endpoint
+  W->>API: GET /api/v1/dashboard/summary
+  API-->>W: trip counts, next trip, budget highlights
+  W->>W: render cards + quick actions
+```
+
+## Internal Components
+- `apps/web/src/features/dashboard/pages/dashboard-page.tsx` (exists).
+- Cards: upcoming trips, recommended cities, budget snapshot, "Plan New Trip" button.
+
+## Data Models
+Not applicable — the summary shape is defined by the `dashboard` contract; trip fields are canonical in [trip.md](./trip.md).
+
+## Sequence Diagram
+See the dashboard load interaction under `## Workflow`.
+
+## Configuration
+- Route: protected route registered in the router.
+- Data fetched via a React Query hook.
+
+## Edge Cases
+- A new user with no trips sees an empty-state prompting trip creation.
+- Recommended destinations fall back to popular cities when no preferences exist.
+
+## Error Handling
+Load failures show a retry state; the app shell (header/sidebar) remains usable.
+
+## Performance Considerations
+A single summary endpoint avoids multiple round-trips; results are cached by React Query.
+
+## Future Improvements
+- Personalized recommendations and progress nudges (Should/Wow-tier).
+
+## Related Documents
+- [ui-trip-list.md](./ui-trip-list.md) — full list of trips
+- [ui-trip-form.md](./ui-trip-form.md) — creating a new trip
+- [trip.md](./trip.md) — trip summary data

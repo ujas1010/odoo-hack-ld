@@ -1,0 +1,72 @@
+---
+Title: GlobeTrotter Calendar View
+Owner: unassigned
+Priority: Medium
+Dependencies: activity.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Calendar View
+
+## Purpose
+This document specifies the calendar view of a trip itinerary: a month/day grid showing planned activities per day. It reads the same itinerary data as the builder and stores nothing of its own.
+
+## Scope
+Covers the calendar layout and day interactions. Does not define itinerary data (see [activity.md](./activity.md), [stop.md](./stop.md)) or the timeline view (see [ui-timeline.md](./ui-timeline.md)).
+
+## Responsibilities
+- Render trip days with their planned activities in a calendar grid.
+- Allow expanding a day and quick edits/reordering.
+
+## Dependencies
+- [activity.md](./activity.md) — Required Reading; planned-activity data shown.
+
+## Inputs
+- The trip's stops and planned activities.
+
+## Outputs
+- A calendar visualization and quick-edit actions.
+
+## Workflow
+Caption: Calendar data load interaction
+
+```mermaid
+sequenceDiagram
+  participant W as calendar-view
+  participant API as itinerary endpoints
+  W->>API: GET /api/v1/trips/:id (stops + planned activities)
+  API-->>W: itinerary data
+  W->>W: map activities to calendar cells
+```
+
+## Internal Components
+- `apps/web/src/features/itinerary/components/calendar-view.tsx` (new).
+
+## Data Models
+Not applicable — reads canonical planned-activity data (see [activity.md](./activity.md)).
+
+## Sequence Diagram
+See the calendar load interaction under `## Workflow`.
+
+## Configuration
+- View toggle shared with list/timeline; uses a proven date library.
+
+## Edge Cases
+- Days outside any stop render as empty/greyed.
+- Overlapping activities on a day are stacked with a conflict indicator.
+
+## Error Handling
+Load failure shows a retry state; the view never mutates data on its own beyond explicit edits.
+
+## Performance Considerations
+Renders from a single itinerary fetch shared across views; no duplicate data store.
+
+## Future Improvements
+- Drag-to-reorder across days (Should/Wow-tier).
+
+## Related Documents
+- [ui-timeline.md](./ui-timeline.md) — alternate visualization
+- [ui-itinerary-builder.md](./ui-itinerary-builder.md) — source of the data
+- [activity.md](./activity.md) — planned-activity data

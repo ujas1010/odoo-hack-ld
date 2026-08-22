@@ -1,0 +1,108 @@
+---
+Title: GlobeTrotter Tasks Checklist
+Owner: unassigned
+Priority: Medium
+Dependencies: roadmap.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Tasks Checklist
+
+## Purpose
+This document is the cross-phase task list and Definition of Done for GlobeTrotter. It exists so contributors and agents can track outstanding work and verify that a unit of work is genuinely complete before it is considered done.
+
+## Scope
+Covers task tracking and completion criteria across phases. Does not define detailed test cases (see `test-plan.md`, Planned).
+
+## Responsibilities
+- Enumerate the major tasks per phase.
+- Define the Definition of Done applied to every task.
+
+## Dependencies
+- [roadmap.md](./roadmap.md) — Required Reading; the phases these tasks belong to.
+
+## Inputs
+- The roadmap phases and each domain's acceptance criteria.
+
+## Outputs
+- A checklist that gates work as complete.
+
+## Workflow
+Every task passes the same completion gate before it is marked done.
+
+Caption: Definition-of-Done gate applied to each task
+
+```mermaid
+flowchart TD
+  A[Task implemented] --> B{Contract registered<br/>in api-routes + shared schema?}
+  B -->|No| A
+  B -->|Yes| C{Lint + typecheck pass?}
+  C -->|No| A
+  C -->|Yes| D{Acceptance criteria met?}
+  D -->|No| A
+  D -->|Yes| E{Docs updated?}
+  E -->|No| A
+  E -->|Yes| F[Done]
+```
+
+### Task list by phase
+- **Phase 0 — Setup**
+  - [ ] Wire `DATABASE_URL` into `apps/api/.env` and Zod env schema
+  - [ ] Remove leftover `products` example routes from `packages/shared`
+- **Phase 1 — Auth + Dashboard**
+  - [ ] Add signup endpoint and form (login already scaffolded)
+  - [ ] Add password reset flow
+  - [ ] Populate dashboard with real trip summaries
+- **Phase 2 — Trip + Itinerary core**
+  - [ ] `Trip` and `Stop` Prisma models
+  - [ ] Trip CRUD module + My Trips screen
+- **Phase 3 — Activities + Builder**
+  - [ ] `City`, `Activity`, `PlannedActivity` models + search
+  - [ ] Itinerary builder (add stop, assign activities, reorder)
+- **Phase 4 — Budget**
+  - [ ] `Expense` model + budget calculation service
+  - [ ] Budget summary screen with breakdown
+- **Phase 5 — Visualization**
+  - [ ] List, timeline, calendar views from shared data
+- **Phase 6 — Sharing**
+  - [ ] Trip visibility + share slug
+  - [ ] Copy-trip duplication
+- **Phase 7 — Advanced/AI + QA**
+  - [ ] Optional AI itinerary suggestion (decoupled)
+  - [ ] Full test suite + deployment steps
+
+### Definition of Done
+- [ ] Endpoint registered in `packages/shared` before implementation
+- [ ] `pnpm lint` and `pnpm typecheck` pass
+- [ ] Acceptance criteria for the domain met
+- [ ] Relevant `docs/` file updated and passes the documentation checklist
+
+## Internal Components
+Not applicable — this is a checklist, not a component.
+
+## Data Models
+Not applicable — planning document.
+
+## Sequence Diagram
+Not applicable — the completion gate is shown as a flowchart under `## Workflow`.
+
+## Configuration
+Not applicable.
+
+## Edge Cases
+- A task spanning frontend and backend is done only when both sides consume the same registered contract.
+
+## Error Handling
+Not applicable — planning document.
+
+## Performance Considerations
+Not applicable.
+
+## Future Improvements
+- Convert the Definition of Done into an automated pre-merge check.
+
+## Related Documents
+- [roadmap.md](./roadmap.md) — phases these tasks belong to
+- [documentation-index.md](./documentation-index.md) — reading paths for each task

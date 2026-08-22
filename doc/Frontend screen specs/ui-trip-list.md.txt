@@ -1,0 +1,77 @@
+---
+Title: GlobeTrotter My Trips Screen
+Owner: unassigned
+Priority: High
+Dependencies: trip.md, api-contracts.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter My Trips Screen
+
+## Purpose
+This document specifies the My Trips screen: a list of all trips the user has created, with summary data and view/edit/delete actions. Trip data is canonical in [trip.md](./trip.md).
+
+## Scope
+Covers the trip list layout, actions, and pagination/filtering. Does not cover the create/edit form (see [ui-trip-form.md](./ui-trip-form.md)).
+
+## Responsibilities
+- List the user's trips as cards with name, date range, destination count, and status.
+- Provide view, edit, and delete actions per trip.
+
+## Dependencies
+- [trip.md](./trip.md) — Required Reading; the trips listed and delete cascade.
+- [api-contracts.md](./api-contracts.md) — Required Reading; list pagination.
+
+## Inputs
+- The authenticated user's trips, optionally filtered/sorted.
+
+## Outputs
+- Navigation into a trip and lifecycle actions.
+
+## Workflow
+Caption: Trip list load and delete interaction
+
+```mermaid
+sequenceDiagram
+  participant W as trip-list-page
+  participant API as trips endpoint
+  W->>API: GET /api/v1/trips?page=1
+  API-->>W: paginated trips
+  W->>API: DELETE /api/v1/trips/:id (on confirm)
+  API-->>W: success (cascade applied)
+  W->>W: refetch list
+```
+
+## Internal Components
+- `apps/web/src/features/trips/pages/trip-list-page.tsx` and a trip-card component (new).
+- CRUD hooks via `lib/create-crud-hooks.ts`.
+
+## Data Models
+Not applicable — trip fields are canonical in [trip.md](./trip.md).
+
+## Sequence Diagram
+See the trip list interaction under `## Workflow`.
+
+## Configuration
+- Route: protected `/trips` in the router.
+- Status label (upcoming/ongoing/past) derived from dates on the client.
+
+## Edge Cases
+- Deleting a trip requires explicit confirmation because the delete cascades.
+- Empty list shows an empty-state with a create action.
+
+## Error Handling
+Failed deletes revert the optimistic removal and toast an error.
+
+## Performance Considerations
+List is paginated; cards render summary fields only.
+
+## Future Improvements
+- Filter/sort by date or status; trip tags (Should/Wow-tier).
+
+## Related Documents
+- [ui-trip-form.md](./ui-trip-form.md) — create/edit a trip
+- [ui-dashboard.md](./ui-dashboard.md) — trip highlights
+- [trip.md](./trip.md) — trip entity and delete cascade

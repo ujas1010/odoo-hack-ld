@@ -1,0 +1,123 @@
+---
+Title: GlobeTrotter Domain Model
+Owner: unassigned
+Priority: High
+Dependencies: system-architecture.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Domain Model
+
+## Purpose
+This document is the canonical logical model of GlobeTrotter's entities and their relationships. It defines what each entity means, how entities relate, and the invariants that every feature must preserve. It describes logical shapes only — physical types and columns live in [db-schema.md](./db-schema.md).
+
+## Scope
+Covers entities, cardinality, ownership, cascade rules, and business invariants. Does not define database types, indexes, or migrations (see [db-schema.md](./db-schema.md)) or API payloads (see [api-contracts.md](./api-contracts.md)).
+
+## Responsibilities
+- Define the canonical entity set and relationships.
+- Fix the conceptual distinctions the product depends on (City vs Stop, Activity vs PlannedActivity, copied trip ownership).
+- State the invariants and cascade rules downstream docs must honor.
+
+## Dependencies
+- [system-architecture.md](./system-architecture.md) — Required Reading; defines the domains these entities belong to.
+
+## Inputs
+- The problem statement's feature list and the solution blueprint's entity analysis.
+
+## Outputs
+- A shared logical model referenced by the schema, contracts, and every entity doc.
+
+## Workflow
+The model is centered on Trip. A User owns Trips; a Trip is composed of ordered Stops; each Stop holds PlannedActivities. City and Activity are shared reference data. Expenses and budget derive from the Trip.
+
+Caption: GlobeTrotter logical entity-relationship model
+
+```mermaid
+erDiagram
+  USER ||--o{ TRIP : owns
+  USER ||--o{ SAVED_DESTINATION : bookmarks
+  TRIP ||--o{ STOP : includes
+  CITY ||--o{ STOP : located_in
+  CITY ||--o{ SAVED_DESTINATION : referenced_by
+  CITY ||--o{ ACTIVITY : offers
+  STOP ||--o{ PLANNED_ACTIVITY : schedules
+  ACTIVITY ||--o{ PLANNED_ACTIVITY : templated_by
+  TRIP ||--o{ EXPENSE : incurs
+```
+
+### Entities
+- **User** — an account owner. Owns Trips and SavedDestinations.
+- **Trip** — a single travel plan owned by one User; holds name, date range, description, cover image, and visibility. The hub of the model.
+- **City** — shared reference data (country, region, cost index, popularity). Independent of any trip.
+- **Stop** — a specific City visited within a specific Trip, with arrival/departure dates and order. A Stop is the join of a Trip and a City; a City is not itself a Stop.
+- **Activity** — shared reference data: a thing to do in a City (category, estimated cost, duration). Independent of any trip.
+- **PlannedActivity** — an instance of an Activity scheduled in a Trip on a date/time, belonging to one Stop, with its own cost and order. An Activity is not itself part of an itinerary; a PlannedActivity is.
+- **Expense** — a cost line item on a Trip, categorized (transport, accommodation, meals, activities, other).
+- **SavedDestination** — a User's bookmark of a City.
+
+### Relationships and cardinality
+- User (1) → (N) Trip. Trip (1) → (N) Stop. Stop (1) → (N) PlannedActivity.
+- City (1) → (N) Stop. Activity (1) → (N) PlannedActivity. Trip (1) → (N) Expense.
+- User (1) → (N) SavedDestination → (1) City.
+
+### Invariants
+- A Stop's arrival/departure dates fall within its Trip's date range and do not overlap other Stops in the same Trip.
+- A PlannedActivity's date falls within its Stop's date range.
+- A PlannedActivity references an Activity located in the same City as its Stop.
+- Budget totals and completion percentage are computed on read, never stored.
+- Copying a public Trip creates a new Trip owned by the copying User, with duplicated Stops, PlannedActivities, and Expenses, referencing the same shared City/Activity records. The copy is independently owned and editable; the original is unchanged.
+
+## Internal Components
+Not applicable — this is a model, not a component.
+
+## Data Models
+Logical shape of the hub entity (physical types in [db-schema.md](./db-schema.md)):
+
+```json
+{
+  "purpose": "Logical representation of a Trip, the central planning entity.",
+  "schema": "Trip",
+  "required_fields": ["id", "ownerId", "name", "startDate", "endDate", "visibility"],
+  "optional_fields": ["description", "coverImageUrl", "shareSlug"],
+  "example": {
+    "id": "trip_001",
+    "ownerId": "user_001",
+    "name": "European Adventure 2026",
+    "startDate": "2026-06-10",
+    "endDate": "2026-06-25",
+    "description": "Three-city summer trip",
+    "coverImageUrl": null,
+    "visibility": "private",
+    "shareSlug": null
+  }
+}
+```
+
+## Sequence Diagram
+Not applicable — no runtime interaction is described here. Interactions are documented per feature in the entity docs.
+
+## Configuration
+Not applicable — planning model.
+
+## Edge Cases
+- Deleting a Trip cascades to its Stops, PlannedActivities, and Expenses.
+- Deleting a Stop cascades to its PlannedActivities.
+- Deleting a City or Activity is restricted while any Stop or PlannedActivity references it.
+- Reordering Stops adjusts `order` values and may shift dependent dates.
+
+## Error Handling
+Invariant violations (out-of-range dates, cross-city activities) are rejected at validation time and surfaced through the standard error format in [api-contracts.md](./api-contracts.md).
+
+## Performance Considerations
+Computing budget and progress on read avoids stale denormalized values. Reference data (City, Activity) is read-heavy and cache-friendly.
+
+## Future Improvements
+- Model transport legs between consecutive Stops as first-class entities if travel-time checks become richer.
+
+## Related Documents
+- [db-schema.md](./db-schema.md) — physical realization of this model
+- [system-architecture.md](./system-architecture.md) — domains these entities belong to
+- [trip.md](./trip.md) — the Trip entity in detail (Planned)

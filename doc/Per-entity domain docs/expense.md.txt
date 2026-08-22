@@ -1,0 +1,119 @@
+---
+Title: GlobeTrotter Expenses and Budget
+Owner: unassigned
+Priority: Medium
+Dependencies: domain-model.md, db-schema.md, activity.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Expenses and Budget
+
+## Purpose
+This document is the canonical description of the Expense entity and the budget calculation engine. It defines how costs are recorded and how the total, per-category, and per-day budget figures are computed. Budget totals are derived on read, never stored. Persisted Expense fields are canonical in [db-schema.md](./db-schema.md).
+
+## Scope
+Covers Expense CRUD and budget computation (totals, category breakdown, per-day averages, over-budget alerts). Does not cover how costs are displayed (see [ui-budget.md](./ui-budget.md), Planned) or planned-activity scheduling (see [activity.md](./activity.md)).
+
+## Responsibilities
+- Record trip expenses categorized as transport, accommodation, meals, activities, or other.
+- Compute the trip's total cost by combining Expenses with PlannedActivity costs.
+- Provide category and per-day breakdowns and over-budget signals.
+
+## Dependencies
+- [domain-model.md](./domain-model.md) — Required Reading; Expense's relationship to Trip.
+- [db-schema.md](./db-schema.md) — Required Reading; Expense fields and enum.
+- [activity.md](./activity.md) — Required Reading; PlannedActivity costs are a budget input.
+
+## Inputs
+- Expense entries; changes to PlannedActivity costs; an optional user-set budget target.
+
+## Outputs
+- A computed budget summary: total, per-category, per-day, and over/under-budget status.
+
+## Workflow
+The budget is recomputed whenever an expense or planned-activity cost changes.
+
+Caption: Budget recomputation flow
+
+```mermaid
+flowchart TD
+  A[Cost change: expense or planned activity] --> B[Sum PlannedActivity.cost for trip]
+  B --> C[Sum Expense.amount by category]
+  C --> D[Total = activities + other categories]
+  D --> E[Per-day = total / trip days]
+  E --> F{Total > budget target?}
+  F -->|Yes| G[Flag over-budget]
+  F -->|No| H[Return summary]
+  G --> H
+```
+
+Caption: Add-expense then recompute interaction
+
+```mermaid
+sequenceDiagram
+  participant Web as apps/web (budget feature)
+  participant API as apps/api (budget module)
+  participant DB as PostgreSQL
+  Web->>API: POST /api/v1/trips/:tripId/expenses {category, amount}
+  API->>DB: insert Expense
+  API->>DB: read Expenses + PlannedActivity costs for trip
+  DB-->>API: cost rows
+  API->>API: compute totals + breakdown
+  API-->>Web: budget summary
+```
+
+### Endpoints
+Under `budget`/`expenses` in the shared registry:
+- `POST /api/v1/trips/:tripId/expenses`, `PATCH`/`DELETE /.../expenses/:id`
+- `GET /api/v1/trips/:tripId/budget` — computed summary
+
+## Internal Components
+- `apps/api/src/modules/budget` with a budget-calculation service (the canonical computation logic).
+
+## Data Models
+Computed budget summary (Expense entity shape canonical in [db-schema.md](./db-schema.md#workflow)):
+
+```json
+{
+  "purpose": "Computed budget summary for a Trip, derived on read.",
+  "schema": "BudgetSummary",
+  "required_fields": ["tripId", "total", "byCategory", "perDayAverage", "overBudget"],
+  "optional_fields": ["budgetTarget"],
+  "example": {
+    "tripId": "trip_001",
+    "total": 1850.0,
+    "byCategory": { "transport": 400, "accommodation": 900, "meals": 300, "activities": 250, "other": 0 },
+    "perDayAverage": 123.33,
+    "budgetTarget": 2000.0,
+    "overBudget": false
+  }
+}
+```
+
+## Sequence Diagram
+See the add-expense then recompute interaction under `## Workflow`.
+
+## Configuration
+- Currency and default budget target come from user preferences (see [user.md](./user.md)).
+- Monetary values use `Decimal` per [db-schema.md](./db-schema.md).
+
+## Edge Cases
+- A trip with zero days (single-day) computes per-day average over one day, not zero.
+- Deleting a PlannedActivity or Expense triggers recomputation.
+- If no budget target is set, `overBudget` is always `false` and only informational totals are shown.
+
+## Error Handling
+Negative amounts are rejected (`400`). Computation errors never persist; the summary is always derived fresh.
+
+## Performance Considerations
+The summary aggregates two indexed reads (`Expense` and `PlannedActivity` by `tripId`). For large trips, aggregate in the database rather than in application memory.
+
+## Future Improvements
+- Smart budget forecasting and cheaper-alternative suggestions (Wow-tier).
+
+## Related Documents
+- [activity.md](./activity.md) — planned-activity costs feed the budget
+- [trip.md](./trip.md) — budget is scoped to a trip
+- [ui-budget.md](./ui-budget.md) — how the summary is displayed (Planned)

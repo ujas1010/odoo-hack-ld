@@ -1,0 +1,70 @@
+---
+Title: GlobeTrotter Trip Tests
+Owner: unassigned
+Priority: Medium
+Dependencies: test-plan.md, trip.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Trip Tests
+
+## Purpose
+This document catalogs test cases for trip creation, editing, listing, deletion, and ownership scoping. Strategy is in [test-plan.md](./test-plan.md); behavior in [trip.md](./trip.md).
+
+## Scope
+Covers trip CRUD and cascade behavior. Does not cover stops or budget (see [stop-tests via trip-tests], [budget-tests.md](./budget-tests.md)).
+
+## Responsibilities
+- Verify trip invariants, ownership scoping, and cascade delete.
+
+## Dependencies
+- [test-plan.md](./test-plan.md) — Required Reading; strategy.
+- [trip.md](./trip.md) — Required Reading; expected behavior.
+
+## Inputs
+- Test trips and users.
+
+## Outputs
+- Pass/fail results for trip behavior.
+
+## Workflow
+| # | Case | Expected |
+|---|---|---|
+| T1 | Create trip with valid dates | 201, owned by current user |
+| T2 | Create trip with endDate < startDate | 400 |
+| T3 | List trips returns only owner's trips | no cross-user leakage |
+| T4 | Update trip name/dates | 200, persisted |
+| T5 | Delete trip cascades stops/activities/expenses | related rows removed |
+| T6 | Access another user's trip | 403 |
+| T7 | Delete invalidates share slug | slug no longer resolves |
+
+## Internal Components
+Not applicable — test catalog.
+
+## Data Models
+Not applicable — reuses canonical shapes.
+
+## Sequence Diagram
+Not applicable — this is a test-case catalog, not a control-flow process.
+
+## Configuration
+- Requires seeded users and a test database.
+
+## Edge Cases
+- Case T5 is the primary cascade-integrity test.
+
+## Error Handling
+Ownership and validation errors use the `ApiError` envelope.
+
+## Performance Considerations
+Not applicable.
+
+## Future Improvements
+- Add filter/sort cases when those features land.
+
+## Related Documents
+- [trip.md](./trip.md) — behavior under test
+- [test-plan.md](./test-plan.md) — strategy
+- [share.md](./share.md) — slug invalidation on delete

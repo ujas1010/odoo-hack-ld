@@ -1,0 +1,84 @@
+---
+Title: GlobeTrotter Admin and Analytics Dashboard
+Owner: unassigned
+Priority: Low
+Dependencies: system-architecture.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Admin and Analytics Dashboard
+
+## Purpose
+This document describes the optional admin/analytics dashboard: a read-only interface for tracking platform usage such as user counts, trips created, and popular cities and activities. It reads aggregates from existing data and adds no new domain tables.
+
+## Scope
+Covers the read-only analytics dashboard and its aggregate queries. Does not add write operations, and is not required for any core user journey.
+
+## Responsibilities
+- Present aggregate platform metrics to admin users.
+- Compute aggregates from existing entities without denormalized storage.
+
+## Dependencies
+- [system-architecture.md](./system-architecture.md) — Required Reading; the domains aggregated.
+
+## Inputs
+- Existing User, Trip, City, Activity, and PlannedActivity records.
+
+## Outputs
+- Aggregate metrics and simple charts/tables for admins.
+
+## Workflow
+The dashboard requests aggregates from an admin-only, read-only endpoint.
+
+Caption: Admin analytics load interaction
+
+```mermaid
+sequenceDiagram
+  participant W as admin dashboard
+  participant API as admin analytics endpoint
+  participant DB as PostgreSQL
+  W->>API: GET /api/v1/admin/analytics (admin role required)
+  API->>DB: aggregate counts (users, trips, top cities/activities)
+  DB-->>API: aggregate rows
+  API-->>W: metrics payload
+  W->>W: render tables + charts
+```
+
+### Metrics
+- Total users and total trips.
+- Top cities by stop count; top activities by planned-activity count.
+- Trips created over time (basic trend).
+
+## Internal Components
+- Backend: an `admin` module with read-only aggregate queries, guarded by role.
+- Frontend: an admin feature, gated to users with the `admin` role.
+
+## Data Models
+Not applicable — reads aggregates of canonical entities; adds no schema. Role is the existing `User.role` field (see [db-schema.md](./db-schema.md)).
+
+## Sequence Diagram
+See the admin analytics interaction under `## Workflow`.
+
+## Configuration
+- Access requires `User.role == "admin"`; enforced by the auth guard.
+- Route registered under `admin` in the shared registry with `auth: true`.
+
+## Edge Cases
+- Non-admin access returns `403`.
+- Empty platform (no trips) shows zeroed metrics, not errors.
+
+## Error Handling
+Authorization failures use the standard `ApiError` envelope (`403`). Aggregate failures never mutate data.
+
+## Performance Considerations
+Aggregates run as database-side queries over indexed foreign keys; cache results if the dashboard is polled frequently.
+
+## Future Improvements
+- Real-time charts and trending-destinations widgets (Wow-tier).
+
+## Related Documents
+- [system-architecture.md](./system-architecture.md) — domains aggregated here
+- [db-schema.md](./db-schema.md) — the `role` field gating access
+- [authentication.md](./authentication.md) — role-based access enforcement

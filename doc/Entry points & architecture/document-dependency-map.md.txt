@@ -1,0 +1,150 @@
+---
+Title: GlobeTrotter Document Dependency Map
+Owner: unassigned
+Priority: High
+Dependencies: None
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Document Dependency Map
+
+## Purpose
+This document is the single navigable graph of which GlobeTrotter documents depend on which, split into Required, Optional, and Related tiers. It is the lookup an AI agent consults, after the index, to build the minimum reading path for any document.
+
+## Scope
+Covers documentation-to-documentation dependencies only. Does not cover code imports. Entries for documents not yet generated are marked Planned and will be filled as those files are created.
+
+## Responsibilities
+- Maintain the up-to-date dependency graph.
+- Keep each entry consistent with that document's own `Dependencies:` metadata field (metadata field = Required Reading).
+- Avoid Required-Reading cycles.
+
+## Dependencies
+None — this is the graph itself and consults every document's header.
+
+## Inputs
+- Each document's `Dependencies:` field and `## Related Documents` section.
+
+## Outputs
+- A consolidated three-tier graph.
+
+## Workflow
+The three tiers are Required Reading (read first), Optional Reading (depth only), and Related Documents (read after). The high-level shape of the Wave 0 and canonical layer is shown below.
+
+Caption: Required-Reading edges among core GlobeTrotter documents (arrow points to the prerequisite)
+
+```mermaid
+graph TD
+  IDX[documentation-index] 
+  ARCH[system-architecture]
+  REPO[repository-map] --> ARCH
+  TECH[tech-stack] --> ARCH
+  SETUP[project-setup] --> TECH
+  ROAD[roadmap] --> ARCH
+  TASKS[tasks-checklist] --> ROAD
+  DOMAIN[domain-model] --> ARCH
+  DB[db-schema] --> DOMAIN
+  API[api-contracts] --> REPO
+  AUTH[authentication] --> API
+```
+
+### Full map
+```
+### documentation-index.md
+Required Reading: None — entry point document
+Optional Reading: None
+Related Documents: system-architecture.md, document-dependency-map.md, repository-map.md
+
+### system-architecture.md
+Required Reading: None — entry point document
+Optional Reading: None
+Related Documents: repository-map.md, domain-model.md, documentation-index.md
+
+### repository-map.md
+Required Reading: system-architecture.md
+Optional Reading: None
+Related Documents: api-contracts.md, db-schema.md
+
+### document-dependency-map.md
+Required Reading: None — lookup/entry document
+Optional Reading: None
+Related Documents: documentation-index.md, documentation-metadata (kit)
+
+### tech-stack.md
+Required Reading: system-architecture.md
+Optional Reading: None
+Related Documents: project-setup.md, repository-map.md
+
+### project-setup.md
+Required Reading: tech-stack.md
+Optional Reading: repository-map.md
+Related Documents: roadmap.md, deployment.md (Planned)
+
+### roadmap.md
+Required Reading: system-architecture.md
+Optional Reading: None
+Related Documents: tasks-checklist.md, domain-model.md (Planned)
+
+### tasks-checklist.md
+Required Reading: roadmap.md
+Optional Reading: None
+Related Documents: test-plan.md (Planned)
+
+### domain-model.md  (Planned)
+Required Reading: system-architecture.md
+Optional Reading: None
+Related Documents: db-schema.md, trip.md, stop.md
+
+### db-schema.md  (Planned)
+Required Reading: domain-model.md
+Optional Reading: None
+Related Documents: api-contracts.md
+
+### api-contracts.md  (Planned)
+Required Reading: repository-map.md
+Optional Reading: domain-model.md
+Related Documents: authentication.md, trip.md
+
+### authentication.md  (Planned)
+Required Reading: api-contracts.md
+Optional Reading: db-schema.md
+Related Documents: ui-login.md, user profile
+```
+
+### How to maintain this map
+1. When a document is created, add its entry mirroring its metadata `Dependencies:` field.
+2. When dependencies change, update the header and this map in the same commit.
+3. Review this file at the end of each documentation wave.
+
+## Internal Components
+Not applicable.
+
+## Data Models
+Not applicable — the dependency entries are the content.
+
+## Sequence Diagram
+Not applicable.
+
+## Configuration
+Not applicable.
+
+## Edge Cases
+- Entry-point documents state `Required Reading: None`.
+- Documents marked Planned are placeholders; their entries are provisional until the file exists.
+
+## Error Handling
+If this map disagrees with a document's own header, the header wins and this map is corrected.
+
+## Performance Considerations
+Accurate Required-tier entries are the single biggest lever for reducing agent context cost, because Optional and Related are never auto-loaded.
+
+## Future Improvements
+- Auto-generate this map from document headers.
+- Render as a full graph diagram once the document count grows.
+
+## Related Documents
+- [documentation-index.md](./documentation-index.md) — entry point that consults this map
+- [system-architecture.md](./system-architecture.md) — top of the Required-Reading graph
+- [repository-map.md](./repository-map.md) — Required Reading for the contract/model docs

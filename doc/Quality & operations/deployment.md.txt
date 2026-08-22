@@ -1,0 +1,87 @@
+---
+Title: GlobeTrotter Deployment
+Owner: unassigned
+Priority: Medium
+Dependencies: tech-stack.md, project-setup.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Deployment
+
+## Purpose
+This document is the canonical guide to deploying GlobeTrotter: building production artifacts, provisioning the database, and running the API container. It uses the deployment assets already present in the repository.
+
+## Scope
+Covers production build and deploy of the API and web app. Does not cover the CI pipeline itself (see [ci-cd.md](./ci-cd.md)) or observability (see [monitoring.md](./monitoring.md)).
+
+## Responsibilities
+- Define the production build and container run steps.
+- Record required production environment variables.
+
+## Dependencies
+- [tech-stack.md](./tech-stack.md) — Required Reading; the runtime being deployed.
+- [project-setup.md](./project-setup.md) — Required Reading; the build commands reused here.
+
+## Inputs
+- A built monorepo and a provisioned PostgreSQL database.
+
+## Outputs
+- A running API container and served web assets.
+
+## Workflow
+Caption: Production deploy flow
+
+```mermaid
+flowchart TD
+  A[pnpm build all workspaces] --> B[Build API Docker image]
+  B --> C[Provision PostgreSQL]
+  C --> D[Apply migrations: pnpm db:migrate deploy]
+  D --> E[Run API container with prod env]
+  E --> F[Serve web build via static host/CDN]
+```
+
+Steps:
+1. Build: `pnpm build`.
+2. Build the API image: `docker build -f apps/api/Dockerfile -t globetrotter-api .` (multi-stage build present).
+3. Provision PostgreSQL and set `DATABASE_URL`.
+4. Apply migrations against production.
+5. Run the API container; serve the web build as static assets.
+
+## Internal Components
+- `apps/api/Dockerfile` (multi-stage), `docker-compose.yml`, and `railway.toml` (a Railway deploy target is present in the repo).
+
+## Data Models
+Not applicable — process document.
+
+## Sequence Diagram
+Not applicable — the deploy order is shown as a flowchart under `## Workflow`.
+
+## Configuration
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Production PostgreSQL connection |
+| JWT secret/expiry | Token signing (see [authentication.md](./authentication.md)) |
+| API port | Container listen port |
+| Web API base URL | Points the web build at the deployed API |
+
+<!-- ASSUMPTION: exact production env variable names follow the .env.example files; confirm before first deploy. -->
+
+## Edge Cases
+- Use `pnpm db:migrate deploy` (not `db:push`) in production to apply versioned migrations safely.
+- The web app must be built with the production API base URL baked in.
+
+## Error Handling
+A failed migration must halt the deploy; do not start the API against an unmigrated schema.
+
+## Performance Considerations
+The multi-stage Docker build produces a minimal image; static web assets should be served via CDN.
+
+## Future Improvements
+- Add a documented rollback procedure and blue/green deploy.
+
+## Related Documents
+- [ci-cd.md](./ci-cd.md) — pipeline that builds these artifacts
+- [monitoring.md](./monitoring.md) — observing the deployed system
+- [project-setup.md](./project-setup.md) — build commands reused here

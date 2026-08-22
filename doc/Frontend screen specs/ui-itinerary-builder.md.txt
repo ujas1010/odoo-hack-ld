@@ -1,0 +1,96 @@
+---
+Title: GlobeTrotter Itinerary Builder Screen
+Owner: unassigned
+Priority: High
+Dependencies: stop.md, activity.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Itinerary Builder Screen
+
+## Purpose
+This document specifies the itinerary builder: the core screen where the user adds stops (cities + dates) to a trip and schedules activities into each stop's days. It orchestrates city search, stop management, and activity scheduling.
+
+## Scope
+Covers the builder layout, stop and activity management interactions, and reordering. Does not define stop/activity rules (see [stop.md](./stop.md), [activity.md](./activity.md)) or alternate views (see [ui-calendar.md](./ui-calendar.md), [ui-timeline.md](./ui-timeline.md)).
+
+## Responsibilities
+- Add, edit, reorder, and delete stops within a trip.
+- Search and schedule activities into a selected stop's days.
+- Keep budget and progress indicators reactive to changes.
+
+## Dependencies
+- [stop.md](./stop.md) — Required Reading; stop rules and reordering.
+- [activity.md](./activity.md) — Required Reading; planned-activity scheduling.
+
+## Inputs
+- Trip context, city selections, and activity selections.
+
+## Outputs
+- A populated multi-city, day-wise itinerary persisted to the trip.
+
+## Workflow
+The builder moves between selecting a stop, adding a stop, and scheduling activities.
+
+Caption: Itinerary builder interaction states
+
+```mermaid
+stateDiagram-v2
+  [*] --> ViewingTrip
+  ViewingTrip --> AddingStop: Add Stop
+  AddingStop --> ViewingTrip: stop created
+  ViewingTrip --> StopSelected: select stop
+  StopSelected --> SchedulingActivity: Add Activity
+  SchedulingActivity --> StopSelected: activity added
+  StopSelected --> ViewingTrip: back
+```
+
+Caption: Schedule-activity interaction
+
+```mermaid
+sequenceDiagram
+  participant W as itinerary-builder
+  participant SS as city/activity search
+  participant API as itinerary endpoints
+  W->>SS: open activity search for stop
+  SS->>API: GET /api/v1/activities?cityId=
+  API-->>SS: activities
+  W->>API: POST /trips/:id/stops/:stopId/activities
+  API-->>W: planned activity (budget stale)
+  W->>W: refetch budget + progress
+```
+
+## Internal Components
+- `apps/web/src/features/itinerary/*` — builder page, stop list, day/activity panels (new).
+- Embeds [ui-city-search.md](./ui-city-search.md) and [ui-activity-search.md](./ui-activity-search.md) sub-panels.
+
+## Data Models
+Not applicable — stop/activity shapes are canonical in [stop.md](./stop.md) and [activity.md](./activity.md).
+
+## Sequence Diagram
+See the schedule-activity interaction under `## Workflow`.
+
+## Configuration
+- Route: `/trips/:id/builder` (protected).
+- Reordering uses simple move controls for MVP; drag-and-drop is a later enhancement.
+
+## Edge Cases
+- Empty days show an "add activity" prompt (rule-based smart feature).
+- Reordering stops prompts date reconfirmation.
+- Scheduling conflicts (overlapping times) are flagged inline.
+
+## Error Handling
+Validation errors from the API (out-of-range dates, city mismatch) surface on the relevant panel.
+
+## Performance Considerations
+Activity search results are cached per city; budget/progress refetch is debounced after rapid edits.
+
+## Future Improvements
+- Drag-and-drop stop/activity reordering; smart route ordering (Wow-tier).
+
+## Related Documents
+- [stop.md](./stop.md) — stop management rules
+- [activity.md](./activity.md) — scheduling rules
+- [ui-budget.md](./ui-budget.md) — reactive budget shown alongside

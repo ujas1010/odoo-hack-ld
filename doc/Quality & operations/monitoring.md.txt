@@ -1,0 +1,64 @@
+---
+Title: GlobeTrotter Monitoring
+Owner: unassigned
+Priority: Low
+Dependencies: deployment.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Monitoring
+
+## Purpose
+This document describes the canonical approach to observing GlobeTrotter in production: health checks, structured logging, and basic metrics. It builds on the logging and health assets already in the repository.
+
+## Scope
+Covers health, logging, and lightweight metrics. Does not cover deploy steps (see [deployment.md](./deployment.md)) or performance testing (see [performance-tests.md](./performance-tests.md)).
+
+## Responsibilities
+- Define what is monitored and how issues are surfaced.
+
+## Dependencies
+- [deployment.md](./deployment.md) — Required Reading; the deployed system being observed.
+
+## Inputs
+- Runtime logs, the health endpoint, and request metrics.
+
+## Outputs
+- Visibility into system health and errors.
+
+## Workflow
+- **Health:** the existing `/api/v1/health` endpoint provides a liveness signal for uptime checks.
+- **Logging:** Pino emits structured JSON logs in production (pretty in dev); errors flow through the centralized error handler.
+- **Metrics:** track request rate, error rate, and latency on key endpoints (city/activity search, trip list).
+
+## Internal Components
+- `apps/api/src/modules/health`, `apps/api/src/config/logger.ts` (Pino), `apps/api/src/middleware/error-handler.ts`.
+
+## Data Models
+Not applicable — operations document.
+
+## Sequence Diagram
+Not applicable — no multi-component call sequence to document.
+
+## Configuration
+- Log level and format set via environment (dev vs prod).
+- Point an uptime monitor at the health endpoint.
+
+## Edge Cases
+- A failing database connection should make the health check report unhealthy.
+
+## Error Handling
+Unhandled errors are logged with context by the centralized handler and surfaced to the monitoring destination.
+
+## Performance Considerations
+Structured JSON logging is low-overhead; avoid logging request bodies containing credentials.
+
+## Future Improvements
+- Integrate an error-tracking service and dashboards.
+
+## Related Documents
+- [deployment.md](./deployment.md) — the system being monitored
+- [performance-tests.md](./performance-tests.md) — pre-production latency checks
+- [authentication.md](./authentication.md) — why request bodies must not be logged verbatim

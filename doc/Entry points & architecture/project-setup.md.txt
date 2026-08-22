@@ -1,0 +1,89 @@
+---
+Title: GlobeTrotter Project Setup
+Owner: unassigned
+Priority: High
+Dependencies: tech-stack.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Project Setup
+
+## Purpose
+This document describes how to install, configure, and run GlobeTrotter locally from the existing monorepo, so a contributor or agent can reach a running web app and API before doing feature work.
+
+## Scope
+Covers local development setup and the run workflow. Does not cover production deployment (see `deployment.md`, Planned) or CI (see `ci-cd.md`, Planned).
+
+## Responsibilities
+- Provide the exact commands to bring the stack up locally.
+- Record required environment variables and the database bootstrap step.
+
+## Dependencies
+- [tech-stack.md](./tech-stack.md) — Required Reading; names the tools installed here.
+
+## Inputs
+- A clone of the repository and Node 22 + pnpm 10 installed.
+
+## Outputs
+- A running web app (`http://localhost:5173`) and API (`http://localhost:4000`).
+
+## Workflow
+Caption: Local setup and run sequence
+
+```mermaid
+flowchart TD
+  A[Install Node 22 + pnpm 10] --> B[pnpm install]
+  B --> C[Copy .env.example files]
+  C --> D{Database needed?}
+  D -->|Yes| E[pnpm db:start] --> F[pnpm db:push]
+  D -->|No| G[Skip DB]
+  F --> H[pnpm dev]
+  G --> H
+  H --> I[web on 5173, api on 4000]
+```
+
+Steps:
+1. Install prerequisites: Node 22 (see `.nvmrc`) and pnpm 10.
+2. Install dependencies: `pnpm install`.
+3. Create env files: copy `apps/web/.env.example` to `apps/web/.env` and `apps/api/.env.example` to `apps/api/.env`.
+4. Add `DATABASE_URL` to `apps/api/.env` and to the Zod env schema (`apps/api/src/config/env.ts`), then start the database with `pnpm db:start` and apply the schema with `pnpm db:push`.
+5. Run everything: `pnpm dev` (or `pnpm dev:web` / `pnpm dev:api` individually).
+
+## Internal Components
+- Generators: `pnpm gen:module` (API), `pnpm gen:feature` (web).
+- Database tooling: `pnpm db:studio`, `pnpm db:migrate`, `pnpm db:generate`.
+
+## Data Models
+Not applicable — process document. See [db-schema.md](./db-schema.md) for the schema pushed by `pnpm db:push`.
+
+## Sequence Diagram
+Not applicable — the setup order is shown as a flowchart under `## Workflow`.
+
+## Configuration
+| Variable | Location | Purpose |
+|---|---|---|
+| `DATABASE_URL` | `apps/api/.env` | PostgreSQL connection for Prisma |
+| API port | `apps/api/.env` | Defaults to 4000 |
+| Web env | `apps/web/.env` | API base URL and client config |
+
+<!-- ASSUMPTION: exact web/api env variable names are defined in the .env.example files; confirm against those files when writing feature docs. -->
+
+## Edge Cases
+- Running the API without `DATABASE_URL` set will fail Zod env validation at startup — this is intended.
+- If ports 5173 or 4000 are in use, override them via the respective `.env` files.
+
+## Error Handling
+Startup validation errors print a clear message from the Zod env schema; fix the `.env` file rather than disabling validation.
+
+## Performance Considerations
+`pnpm dev` runs web and API in parallel via Turborepo; first run is slower due to cold caches.
+
+## Future Improvements
+- Add a one-command bootstrap script that also seeds sample cities and activities.
+
+## Related Documents
+- [tech-stack.md](./tech-stack.md) — the tools installed here
+- [repository-map.md](./repository-map.md) — where the code these commands run lives
+- [roadmap.md](./roadmap.md) — what to build once the stack runs

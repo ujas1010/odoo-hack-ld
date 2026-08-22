@@ -1,0 +1,76 @@
+---
+Title: GlobeTrotter City Search
+Owner: unassigned
+Priority: Medium
+Dependencies: city.md, api-contracts.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter City Search
+
+## Purpose
+This document specifies the city search interface used to find and add cities to a trip, showing country, cost index, and popularity. City data is canonical in [city.md](./city.md).
+
+## Scope
+Covers the city search UI and "Add to Trip" action (which creates a stop). Does not define city data or stop creation rules (see [city.md](./city.md), [stop.md](./stop.md)).
+
+## Responsibilities
+- Provide a search field with country/region filters and result cards.
+- Trigger stop creation when a city is added to the current trip.
+
+## Dependencies
+- [city.md](./city.md) — Required Reading; search behavior and fields.
+- [api-contracts.md](./api-contracts.md) — Required Reading; the search endpoint.
+
+## Inputs
+- Query text and optional filters.
+
+## Outputs
+- A selected city, added as a stop to the trip.
+
+## Workflow
+Caption: City search and add interaction
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant S as city-search
+  participant API as city + itinerary endpoints
+  U->>S: type query / set filters
+  S->>API: GET /api/v1/cities?query=&country=
+  API-->>S: results
+  U->>S: Add to Trip
+  S->>API: POST /api/v1/trips/:id/stops {cityId,...}
+  API-->>S: stop created
+```
+
+## Internal Components
+- `apps/web/src/features/cities/*` search component, used standalone and inside the builder.
+
+## Data Models
+Not applicable — city result fields are canonical in [city.md](./city.md).
+
+## Sequence Diagram
+See the city search interaction under `## Workflow`.
+
+## Configuration
+- Query is debounced; empty query shows popular cities.
+
+## Edge Cases
+- Adding a city already present as a stop is allowed only if dates do not overlap (see [stop.md](./stop.md)).
+
+## Error Handling
+Search failures show a retry state; add failures surface stop-validation errors.
+
+## Performance Considerations
+Debounced queries and cached reference data reduce requests.
+
+## Future Improvements
+- Autocomplete, map preview (Should/Wow-tier).
+
+## Related Documents
+- [city.md](./city.md) — city data and search
+- [stop.md](./stop.md) — what "Add to Trip" creates
+- [ui-itinerary-builder.md](./ui-itinerary-builder.md) — where this panel is embedded

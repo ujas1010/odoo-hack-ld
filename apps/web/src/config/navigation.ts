@@ -1,30 +1,36 @@
 import type { LucideIcon } from "lucide-react";
-import { LayoutDashboard, LogIn, Settings } from "lucide-react";
-import { appRoutes } from "@template/shared";
+import { LayoutDashboard, Plane, Settings, LogIn } from "lucide-react";
+import { webRoutes } from "@/config/routes";
 
 export type NavigationItem = {
   title: string;
   href: string;
   icon: LucideIcon;
+  badge?: string;
 };
 
 export const privateNavigation: NavigationItem[] = [
   {
     title: "Dashboard",
-    href: appRoutes.dashboard,
+    href: webRoutes.dashboard,
     icon: LayoutDashboard,
   },
   {
-    title: "Settings",
-    href: appRoutes.settings,
+    title: "My Trips",
+    href: webRoutes.trips,
+    icon: Plane,
+  },
+  {
+    title: "Settings & Profile",
+    href: webRoutes.settings,
     icon: Settings,
   },
 ];
 
 export const publicNavigation: NavigationItem[] = [
   {
-    title: "Login",
-    href: appRoutes.login,
+    title: "Sign In",
+    href: webRoutes.login,
     icon: LogIn,
   },
 ];

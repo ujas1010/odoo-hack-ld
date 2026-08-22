@@ -1,0 +1,76 @@
+---
+Title: GlobeTrotter Technology Stack
+Owner: unassigned
+Priority: Medium
+Dependencies: system-architecture.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Technology Stack
+
+## Purpose
+This document is the canonical list of technologies GlobeTrotter uses, drawn from the existing repository. It exists so that no other document restates the stack and so that agents choose libraries already present rather than introducing new ones.
+
+## Scope
+Covers languages, frameworks, and tooling in the monorepo. Does not cover setup steps (see [project-setup.md](./project-setup.md)) or deployment specifics (see `deployment.md`, Planned).
+
+## Responsibilities
+- Record the authoritative technology choices.
+- Prevent drift toward unlisted libraries.
+
+## Dependencies
+- [system-architecture.md](./system-architecture.md) — Required Reading; provides the layers these technologies fill.
+
+## Inputs
+- The repository's `package.json` files and README.
+
+## Outputs
+- A single reference table of the stack.
+
+## Workflow
+Agents consult this table before adding a dependency. If a need is already met by a listed library, use it rather than adding another.
+
+| Layer | Technology |
+|---|---|
+| Language | TypeScript 5.9 (Node 22) |
+| Monorepo | pnpm workspaces + Turborepo |
+| Frontend | React 19, Vite 7, React Router 7, Zustand, React Query, Axios, React Hook Form, Zod, Tailwind CSS 4 |
+| Backend | Express 5, JWT auth, Zod env validation, Pino logging, Helmet |
+| Database | PostgreSQL via Prisma ORM |
+| Shared | `packages/shared` — Zod schemas, TypeScript types, `api-routes` registry, app config |
+| Tooling | ESLint 9 (flat config), Prettier, Husky + lint-staged |
+| Infrastructure | Docker multi-stage build, Docker Compose, GitHub Actions CI |
+
+## Internal Components
+- `packages/typescript-config` — shared TS presets (base, react, node, library).
+- `packages/eslint-config` — shared lint presets (base, react, node).
+
+## Data Models
+Not applicable — this is a technology reference, not a data document.
+
+## Sequence Diagram
+Not applicable — no interaction is described.
+
+## Configuration
+- Node version pinned in `.nvmrc`.
+- Formatting/linting enforced pre-commit via Husky.
+- Prisma datasource: PostgreSQL through `DATABASE_URL`.
+
+## Edge Cases
+- The repository originally shipped without an ORM wired into env; Prisma is present in `prisma/schema.prisma`, so `DATABASE_URL` must be added to `apps/api/.env` and the Zod env schema before running the API against a database.
+
+## Error Handling
+Not applicable — reference document.
+
+## Performance Considerations
+Turborepo caches lint/typecheck/build across workspaces, keeping CI and local builds fast.
+
+## Future Improvements
+- Pin exact versions in a lockfile summary here if version drift becomes an issue.
+
+## Related Documents
+- [system-architecture.md](./system-architecture.md) — where each technology sits
+- [project-setup.md](./project-setup.md) — how to install and run this stack
+- [repository-map.md](./repository-map.md) — where each technology's code lives

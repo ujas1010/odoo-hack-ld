@@ -1,0 +1,87 @@
+---
+Title: GlobeTrotter Roadmap
+Owner: unassigned
+Priority: High
+Dependencies: system-architecture.md
+Last Updated: 2026-08-22
+Status: Draft
+Phase: Planning
+---
+
+# GlobeTrotter Roadmap
+
+## Purpose
+This document defines the phased build order for GlobeTrotter and the dependencies between phases, so work proceeds on stable foundations and the team always has a demonstrable slice.
+
+## Scope
+Covers phase goals, ordering, and priority. Does not track granular tasks (see [tasks-checklist.md](./tasks-checklist.md)) or test scope (see `test-plan.md`, Planned).
+
+## Responsibilities
+- Establish the sequence of development phases.
+- Record each phase's goal, priority, and blocking dependency.
+
+## Dependencies
+- [system-architecture.md](./system-architecture.md) — Required Reading; the phases build out its domains.
+
+## Inputs
+- The problem statement feature list and the solution blueprint's dependency analysis.
+
+## Outputs
+- An agreed build order used to sequence documentation and implementation.
+
+## Workflow
+Phases are strictly ordered; each depends on the previous. Phase 0 setup is already largely satisfied by the existing template.
+
+Caption: Phase dependency order for GlobeTrotter
+
+```mermaid
+flowchart LR
+  P0[Phase 0<br/>Setup] --> P1[Phase 1<br/>Auth + Dashboard]
+  P1 --> P2[Phase 2<br/>Trip + Itinerary Core]
+  P2 --> P3[Phase 3<br/>Activities + Builder]
+  P3 --> P4[Phase 4<br/>Budget]
+  P4 --> P5[Phase 5<br/>Visualization]
+  P5 --> P6[Phase 6<br/>Sharing + Copy]
+  P6 --> P7[Phase 7<br/>Advanced/AI + QA]
+```
+
+| Phase | Goal | Priority | Blocking dependency |
+|---|---|---|---|
+| 0 | Setup and infrastructure (mostly satisfied by the template) | Must | None |
+| 1 | Authentication (add signup) and dashboard | Must | Phase 0 |
+| 2 | Trip and stop core data + My Trips | Must | Phase 1 |
+| 3 | City/Activity catalogs and itinerary builder | Must | Phase 2 |
+| 4 | Budget and expenses engine | Should | Phase 3 |
+| 5 | Visualization (list, timeline, calendar) | Should | Phase 3 |
+| 6 | Sharing and copy-trip | Should | Phases 2–5 |
+| 7 | Advanced/AI features and final QA | Wow/Should | Phases 0–6 |
+
+## Internal Components
+Each phase maps to one or more domains in [system-architecture.md](./system-architecture.md) and to documentation waves in [documentation-index.md](./documentation-index.md).
+
+## Data Models
+Not applicable — planning document.
+
+## Sequence Diagram
+Not applicable — phase order is shown as a flowchart under `## Workflow`.
+
+## Configuration
+Not applicable.
+
+## Edge Cases
+- Phase 0 is largely complete because the repository is a production-grade template; effort there is limited to wiring `DATABASE_URL` and adding GlobeTrotter env values.
+- Phase 1 authentication already has login scaffolding; the outstanding work is signup and password reset.
+
+## Error Handling
+Not applicable — planning document.
+
+## Performance Considerations
+Building in dependency order avoids rework: budget and visualization depend on activities existing first.
+
+## Future Improvements
+- Attach concrete dates once the team's working window is fixed.
+
+## Related Documents
+- [system-architecture.md](./system-architecture.md) — domains realized by these phases
+- [tasks-checklist.md](./tasks-checklist.md) — task-level breakdown of these phases
+- [documentation-index.md](./documentation-index.md) — documentation waves aligned to these phases
