@@ -1,8 +1,47 @@
-import { validateRequest } from "../../lib/validate-request.js";
 import { createRouter } from "../../lib/create-router.js";
-import { loginController } from "./auth.controller.js";
-import { loginInputSchema } from "./auth.schema.js";
+import { validateBody } from "../../lib/validate-request.js";
+import { requireAuth } from "../../middleware/require-auth.js";
+import {
+  changePasswordHandler,
+  getSavedDestinationsHandler,
+  loginHandler,
+  meHandler,
+  signupHandler,
+  toggleSavedDestinationHandler,
+  updateProfileHandler,
+} from "./auth.controller.js";
+import {
+  changePasswordInputSchema,
+  loginInputSchema,
+  signupInputSchema,
+  updateProfileInputSchema,
+} from "./auth.schema.js";
 
-export const authRouter = createRouter();
+const authRouter = createRouter();
 
-authRouter.post("/login", validateRequest(loginInputSchema), loginController);
+// Public routes
+authRouter.post("/signup", validateBody(signupInputSchema), signupHandler);
+authRouter.post("/login", validateBody(loginInputSchema), loginHandler);
+
+// Protected routes
+authRouter.get("/me", requireAuth, meHandler);
+authRouter.patch(
+  "/profile",
+  requireAuth,
+  validateBody(updateProfileInputSchema),
+  updateProfileHandler,
+);
+authRouter.post(
+  "/change-password",
+  requireAuth,
+  validateBody(changePasswordInputSchema),
+  changePasswordHandler,
+);
+authRouter.get("/saved-destinations", requireAuth, getSavedDestinationsHandler);
+authRouter.post(
+  "/saved-destinations/:cityId",
+  requireAuth,
+  toggleSavedDestinationHandler,
+);
+
+export { authRouter };

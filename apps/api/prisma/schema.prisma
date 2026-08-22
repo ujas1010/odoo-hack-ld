@@ -8,13 +8,145 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String
-  password  String
-  role      String   @default("member")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                String             @id @default(cuid())
+  email             String             @unique
+  name              String
+  password          String
+  role              String             @default("member")
+  language          String             @default("en")
+  photoUrl          String?
+  trips             Trip[]
+  savedDestinations SavedDestination[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
-// ── Add your models below this line ──
+enum Visibility {
+  private
+  public
+}
+
+enum ExpenseCategory {
+  transport
+  accommodation
+  meals
+  activities
+  other
+}
+
+model Trip {
+  id            String            @id @default(cuid())
+  ownerId       String
+  owner         User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  startDate     DateTime
+  endDate       DateTime
+  coverImageUrl String?
+  visibility    Visibility        @default(private)
+  shareSlug     String?           @unique
+  stops         Stop[]
+  plannedItems  PlannedActivity[]
+  expenses      Expense[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([ownerId])
+}
+
+model City {
+  id                String             @id @default(cuid())
+  name              String
+  country           String
+  region            String?
+  costIndex         Int?
+  popularity        Int?
+  description       String?
+  imageUrl          String?
+  stops             Stop[]
+  activities        Activity[]
+  savedDestinations SavedDestination[]
+
+  @@index([name])
+  @@index([country])
+}
+
+model Stop {
+  id            String            @id @default(cuid())
+  tripId        String
+  trip          Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  cityId        String
+  city          City              @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  arrivalDate   DateTime
+  departureDate DateTime
+  order         Int
+  plannedItems  PlannedActivity[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([tripId])
+  @@index([cityId])
+}
+
+model Activity {
+  id              String            @id @default(cuid())
+  cityId          String
+  city            City              @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  name            String
+  category        String
+  estimatedCost   Decimal           @default(0)
+  durationMinutes Int?
+  description     String?
+  imageUrl        String?
+  plannedItems    PlannedActivity[]
+
+  @@index([cityId])
+  @@index([category])
+}
+
+model PlannedActivity {
+  id         String    @id @default(cuid())
+  tripId     String
+  trip       Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  stopId     String
+  stop       Stop      @relation(fields: [stopId], references: [id], onDelete: Cascade)
+  activityId String
+  activity   Activity  @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  date       DateTime
+  startTime  String?
+  order      Int
+  cost       Decimal   @default(0)
+  notes      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([tripId])
+  @@index([stopId])
+  @@index([activityId])
+}
+
+model Expense {
+  id        String          @id @default(cuid())
+  tripId    String
+  trip      Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  category  ExpenseCategory
+  amount    Decimal
+  date      DateTime?
+  note      String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([tripId])
+}
+
+model SavedDestination {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cityId    String
+  city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, cityId])
+  @@index([userId])
+}
