@@ -6,6 +6,7 @@ import type {
   UpdatePlannedActivityInput,
   PlannedActivityResponse,
   FullItineraryResponse,
+  AiSuggestedActivityItem,
 } from "@template/shared";
 import { apiClient } from "@/services/http/api-client";
 
@@ -56,6 +57,7 @@ export async function reorderStops(
 ): Promise<void> {
   await apiClient.patch(`/trips/${tripId}/stops/reorder`, {
     items,
+    stops: items,
   });
 }
 
@@ -119,7 +121,7 @@ export async function reorderPlannedActivities(
 export async function generateAiSuggestions(
   tripId: string,
   payload?: { interests?: string[]; pace?: "relaxed" | "moderate" | "packed" },
-): Promise<{ message: string; suggestions: unknown[] }> {
+): Promise<{ message: string; suggestions: AiSuggestedActivityItem[] }> {
   const { data } = await apiClient.post(
     `/trips/${tripId}/ai-suggestions`,
     payload ?? {},

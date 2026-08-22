@@ -27,23 +27,26 @@ export const ITINERARY_KEYS = {
 };
 
 function getErrorMessage(err: unknown, fallback: string): string {
-  const errorObj = err as { response?: { data?: { message?: string } } };
-  return errorObj?.response?.data?.message || fallback;
+  const errorObj = err as {
+    message?: string;
+    response?: { data?: { message?: string } };
+  };
+  return errorObj?.response?.data?.message || errorObj?.message || fallback;
 }
 
-export function useFullItinerary(tripId: string) {
+export function useFullItinerary(tripId: string | undefined) {
   return useQuery({
-    queryKey: ITINERARY_KEYS.full(tripId),
-    queryFn: () => fetchFullItinerary(tripId),
+    queryKey: tripId ? ITINERARY_KEYS.full(tripId) : ITINERARY_KEYS.all,
+    queryFn: () => fetchFullItinerary(tripId!),
     enabled: Boolean(tripId),
     staleTime: 30 * 1000,
   });
 }
 
-export function useStops(tripId: string) {
+export function useStops(tripId: string | undefined) {
   return useQuery({
-    queryKey: ITINERARY_KEYS.stops(tripId),
-    queryFn: () => fetchStops(tripId),
+    queryKey: tripId ? ITINERARY_KEYS.stops(tripId) : ITINERARY_KEYS.all,
+    queryFn: () => fetchStops(tripId!),
     enabled: Boolean(tripId),
   });
 }
@@ -57,6 +60,8 @@ export function useAddStop(tripId: string) {
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.full(tripId) });
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.stops(tripId) });
       queryClient.invalidateQueries({ queryKey: ["trips"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["budget", tripId] });
       toast.success("Destination stop added successfully!");
     },
     onError: (err: unknown) => {
@@ -79,6 +84,7 @@ export function useUpdateStop(tripId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.full(tripId) });
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.stops(tripId) });
+      queryClient.invalidateQueries({ queryKey: ["budget", tripId] });
       toast.success("Stop dates updated successfully!");
     },
     onError: (err: unknown) => {
@@ -96,6 +102,8 @@ export function useDeleteStop(tripId: string) {
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.full(tripId) });
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.stops(tripId) });
       queryClient.invalidateQueries({ queryKey: ["trips"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["budget", tripId] });
       toast.success("Stop removed from itinerary.");
     },
     onError: (err: unknown) => {
@@ -113,7 +121,7 @@ export function useReorderStops(tripId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.full(tripId) });
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.stops(tripId) });
-      toast.success("Stops reordered successfully!");
+      toast.success("Stops sequence updated!");
     },
     onError: (err: unknown) => {
       toast.error(getErrorMessage(err, "Failed to reorder stops."));
@@ -121,15 +129,33 @@ export function useReorderStops(tripId: string) {
   });
 }
 
-export function useAddPlannedActivity(tripId: string, stopId: string) {
+export function useAddPlannedActivity(tripId: string, stopId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: AddPlannedActivityInput) =>
-      addPlannedActivity(tripId, stopId, payload),
+    mutationFn: (
+      args:
+        | AddPlannedActivityInput
+        | { stopId: string; payload: AddPlannedActivityInput },
+    ) => {
+      if ("stopId" in args && "payload" in args) {
+        return addPlannedActivity(tripId, args.stopId, args.payload);
+      }
+      if (!stopId) {
+        throw new Error("stopId is required to add planned activity");
+      }
+      return addPlannedActivity(
+        tripId,
+        stopId,
+        args as AddPlannedActivityInput,
+      );
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.full(tripId) });
       queryClient.invalidateQueries({ queryKey: ["trips"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["budget", tripId] });
+      toast.success("Activity scheduled!");
     },
     onError: (err: unknown) => {
       toast.error(getErrorMessage(err, "Failed to schedule activity."));
@@ -137,19 +163,33 @@ export function useAddPlannedActivity(tripId: string, stopId: string) {
   });
 }
 
-export function useUpdatePlannedActivity(tripId: string, stopId: string) {
+export function useUpdatePlannedActivity(tripId: string, stopId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({
+      stopId: targetStopId,
       plannedActivityId,
       payload,
     }: {
+      stopId?: string;
       plannedActivityId: string;
       payload: UpdatePlannedActivityInput;
-    }) => updatePlannedActivity(tripId, stopId, plannedActivityId, payload),
+    }) => {
+      const activeStopId = targetStopId || stopId;
+      if (!activeStopId) {
+        throw new Error("stopId is required to update planned activity");
+      }
+      return updatePlannedActivity(
+        tripId,
+        activeStopId,
+        plannedActivityId,
+        payload,
+      );
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.full(tripId) });
+      queryClient.invalidateQueries({ queryKey: ["budget", tripId] });
       toast.success("Activity details updated!");
     },
     onError: (err: unknown) => {
@@ -158,16 +198,31 @@ export function useUpdatePlannedActivity(tripId: string, stopId: string) {
   });
 }
 
-export function useDeletePlannedActivity(tripId: string, stopId: string) {
+export function useDeletePlannedActivity(tripId: string, stopId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (plannedActivityId: string) =>
-      deletePlannedActivity(tripId, stopId, plannedActivityId),
+    mutationFn: (
+      args: string | { stopId: string; plannedActivityId: string },
+    ) => {
+      if (typeof args === "object") {
+        return deletePlannedActivity(
+          tripId,
+          args.stopId,
+          args.plannedActivityId,
+        );
+      }
+      if (!stopId) {
+        throw new Error("stopId is required to delete planned activity");
+      }
+      return deletePlannedActivity(tripId, stopId, args);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ITINERARY_KEYS.full(tripId) });
       queryClient.invalidateQueries({ queryKey: ["trips"] });
-      toast.success("Activity removed from day schedule.");
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["budget", tripId] });
+      toast.success("Activity removed from schedule.");
     },
     onError: (err: unknown) => {
       toast.error(getErrorMessage(err, "Failed to delete activity."));

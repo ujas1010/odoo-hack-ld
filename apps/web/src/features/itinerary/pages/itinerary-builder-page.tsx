@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
 import { Spinner } from "@/components/ui/spinner";
 import {
   useFullItinerary,
@@ -157,7 +156,10 @@ export function ItineraryBuilderPage() {
     notes?: string | null;
   }) => {
     if (!activityDrawerState.stop) return;
-    await addActivityMutation.mutateAsync(payload);
+    await addActivityMutation.mutateAsync({
+      stopId: activityDrawerState.stop.id,
+      payload,
+    });
   };
 
   const handleUpdatePlannedActivitySubmit = async (
@@ -171,17 +173,18 @@ export function ItineraryBuilderPage() {
     },
   ) => {
     await updateActivityMutation.mutateAsync({
+      stopId,
       plannedActivityId,
       payload,
     });
   };
 
   const handleDeletePlannedActivity = (
-    _stopId: string,
+    stopId: string,
     plannedActivityId: string,
   ) => {
     if (window.confirm("Remove this activity from your schedule?")) {
-      deleteActivityMutation.mutate(plannedActivityId);
+      deleteActivityMutation.mutate({ stopId, plannedActivityId });
     }
   };
 
@@ -200,13 +203,11 @@ export function ItineraryBuilderPage() {
       {/* Itinerary Header */}
       <ItineraryHeader
         itinerary={itinerary}
+        activeTab="builder"
         onOpenAddStop={() => setIsCityDrawerOpen(true)}
         onEditTrip={() => setIsTripEditModalOpen(true)}
         onOpenAiSuggestions={() => {
           generateAiMutation.mutate({ pace: "moderate" });
-        }}
-        onOpenShareModal={() => {
-          toast.success("Share link copied to clipboard!");
         }}
       />
 
@@ -248,7 +249,7 @@ export function ItineraryBuilderPage() {
             onOpenActivityDrawer={handleOpenActivityDrawer}
             onEditActivity={(act) => setEditingActivity(act)}
             onDeleteActivity={handleDeletePlannedActivity}
-            onReorderActivities={(_stopId, items) =>
+            onReorderActivities={(stopId, items) =>
               reorderActivitiesMutation.mutate(items)
             }
             onOpenAddStop={() => setIsCityDrawerOpen(true)}

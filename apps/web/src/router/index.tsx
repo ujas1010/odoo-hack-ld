@@ -5,11 +5,15 @@ import { NotFoundPage } from "@/components/shared/not-found";
 import { ProtectedRoute } from "@/features/auth/routes/protected-route";
 import { LoginPage } from "@/features/auth/pages/login-page";
 import { DashboardPage } from "@/features/dashboard/pages/dashboard-page";
+import { ExplorePage } from "@/features/explore/pages/explore-page";
 import { HomePage } from "@/features/marketing/pages/home-page";
 import { SettingsPage } from "@/features/settings/pages/settings-page";
 import { TripListPage } from "@/features/trips/pages/trip-list-page";
-import { ExplorePage } from "@/features/explore/pages/explore-page";
 import { ItineraryBuilderPage } from "@/features/itinerary/pages/itinerary-builder-page";
+import { TripTimelinePage } from "@/features/itinerary/pages/trip-timeline-page";
+import { TripCalendarPage } from "@/features/itinerary/pages/trip-calendar-page";
+import { TripBudgetPage } from "@/features/budget/pages/trip-budget-page";
+import { PublicTripPage } from "@/features/share/pages/public-trip-page";
 
 export const router = createBrowserRouter([
   {
@@ -21,6 +25,10 @@ export const router = createBrowserRouter([
     element: <LoginPage />,
   },
   {
+    path: webRoutes.share,
+    element: <PublicTripPage />,
+  },
+  {
     element: <ProtectedRoute />,
     children: [
       {
@@ -29,6 +37,10 @@ export const router = createBrowserRouter([
           {
             path: webRoutes.dashboard,
             element: <DashboardPage />,
+          },
+          {
+            path: webRoutes.explore,
+            element: <ExplorePage />,
           },
           {
             path: webRoutes.trips,
@@ -43,8 +55,16 @@ export const router = createBrowserRouter([
             element: <ItineraryBuilderPage />,
           },
           {
-            path: webRoutes.explore,
-            element: <ExplorePage />,
+            path: webRoutes.tripTimeline,
+            element: <TripTimelinePage />,
+          },
+          {
+            path: webRoutes.tripCalendar,
+            element: <TripCalendarPage />,
+          },
+          {
+            path: webRoutes.tripBudget,
+            element: <TripBudgetPage />,
           },
           {
             path: webRoutes.settings,
