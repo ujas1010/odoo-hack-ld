@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { webRoutes } from "@/config/routes";
 import {
@@ -14,10 +15,56 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import { useDashboardSummary } from "@/features/dashboard/hooks/use-dashboard-summary";
+import { TripFormModal } from "@/features/trips/components/trip-form-modal";
+import { useCreateTrip } from "@/features/trips/hooks/use-trips";
+import type { CreateTripInput, TripResponse } from "@template/shared";
+import toast from "react-hot-toast";
 
 export function DashboardPage() {
   const { data, isPending, isError, error, isFetching, refetch } =
     useDashboardSummary();
+
+  const [isTripModalOpen, setIsTripModalOpen] = useState(false);
+  const [prefilledTrip, setPrefilledTrip] = useState<TripResponse | null>(null);
+
+  const createTripMutation = useCreateTrip();
+
+  const handleStartTripWithCity = (city: {
+    name: string;
+    country: string;
+    imageUrl?: string | null;
+  }) => {
+    const start = new Date();
+    const end = new Date();
+    end.setDate(start.getDate() + 7);
+
+    setPrefilledTrip({
+      id: "",
+      ownerId: "",
+      name: `Explore ${city.name} & Beyond`,
+      description: `Multi-city discovery starting in ${city.name}, ${city.country}.`,
+      coverImageUrl: city.imageUrl || null,
+      startDate: start.toISOString().split("T")[0]!,
+      endDate: end.toISOString().split("T")[0]!,
+      visibility: "private",
+      shareSlug: null,
+      createdAt: start.toISOString(),
+      updatedAt: start.toISOString(),
+    });
+
+    setIsTripModalOpen(true);
+  };
+
+  const handleCreateTripSubmit = async (formData: CreateTripInput) => {
+    try {
+      await createTripMutation.mutateAsync(formData);
+      toast.success("New trip created! Head to Itinerary Builder.");
+      setIsTripModalOpen(false);
+      setPrefilledTrip(null);
+    } catch {
+      toast.error("Failed to create trip.");
+    }
+  };
 
   if (isPending) {
     return (
@@ -29,7 +76,7 @@ export function DashboardPage() {
 
   if (isError || !data) {
     return (
-      <Card className="flex flex-col items-start gap-4 p-8">
+      <Card className="flex flex-col items-start gap-4 p-8 rounded-3xl">
         <div>
           <h2 className="text-xl font-bold text-foreground">
             Could not load dashboard data
@@ -40,7 +87,7 @@ export function DashboardPage() {
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => refetch()}>
-          <RefreshCw className="size-4" />
+          <RefreshCw className="size-4 mr-1.5" />
           <span>Retry Connection</span>
         </Button>
       </Card>
@@ -52,7 +99,7 @@ export function DashboardPage() {
     recentTrips && recentTrips.length > 0 ? recentTrips[0] : null;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-fade-in pb-12">
       {/* Top Greeting & Action Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -73,22 +120,25 @@ export function DashboardPage() {
             onClick={() => refetch()}
             disabled={isFetching}
             title="Refresh dashboard stats"
+            className="h-9"
           >
             <RefreshCw
               className={isFetching ? "size-4 animate-spin" : "size-4"}
             />
-            <span>Sync</span>
+            <span className="hidden sm:inline ml-1">Sync</span>
           </Button>
 
-          <Link to={webRoutes.trips}>
-            <Button
-              size="sm"
-              className="font-semibold shadow-md shadow-primary/20"
-            >
-              <Plus className="size-4" />
-              <span>New Journey</span>
-            </Button>
-          </Link>
+          <Button
+            size="sm"
+            onClick={() => {
+              setPrefilledTrip(null);
+              setIsTripModalOpen(true);
+            }}
+            className="font-semibold shadow-md shadow-primary/20 h-9"
+          >
+            <Plus className="size-4 mr-1" />
+            <span>New Journey</span>
+          </Button>
         </div>
       </div>
 
@@ -168,7 +218,7 @@ export function DashboardPage() {
                 <Link to={`/app/trips/${nextTrip.id}/builder`}>
                   <Button className="font-semibold shadow-lg shadow-primary/25">
                     <span>Open Itinerary</span>
-                    <ArrowRight className="size-4" />
+                    <ArrowRight className="size-4 ml-1.5" />
                   </Button>
                 </Link>
               </div>
@@ -187,12 +237,16 @@ export function DashboardPage() {
               activities.
             </p>
           </div>
-          <Link to={webRoutes.trips}>
-            <Button className="font-semibold shadow-md shadow-primary/20">
-              <Plus className="size-4" />
-              <span>Create Your First Trip</span>
-            </Button>
-          </Link>
+          <Button
+            onClick={() => {
+              setPrefilledTrip(null);
+              setIsTripModalOpen(true);
+            }}
+            className="font-semibold shadow-md shadow-primary/20"
+          >
+            <Plus className="size-4 mr-1" />
+            <span>Create Your First Trip</span>
+          </Button>
         </Card>
       )}
 
@@ -202,7 +256,7 @@ export function DashboardPage() {
           metrics.map((metric) => (
             <Card
               key={metric.id}
-              className="p-5 flex flex-col justify-between space-y-3 rounded-2xl"
+              className="p-5 flex flex-col justify-between space-y-3 rounded-2xl border border-border/70 shadow-xs"
             >
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -213,7 +267,7 @@ export function DashboardPage() {
               <p className="text-3xl font-extrabold tracking-tight text-foreground">
                 {metric.value}
               </p>
-              <p className="text-xs text-neutral flex items-center gap-1">
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
                 <Sparkles className="size-3 text-primary shrink-0" />
                 Live metric
               </p>
@@ -283,7 +337,7 @@ export function DashboardPage() {
             {popularDestinations.map((city) => (
               <Card
                 key={city.id}
-                className="group overflow-hidden rounded-2xl p-0 transition-all hover:-translate-y-1 hover:shadow-lg"
+                className="group overflow-hidden rounded-2xl p-0 transition-all hover:-translate-y-1 hover:shadow-lg border border-border/70"
               >
                 <div className="relative h-36 w-full overflow-hidden">
                   <img
@@ -312,17 +366,17 @@ export function DashboardPage() {
 
                 <div className="p-3.5 flex items-center justify-between">
                   <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-                    <Compass className="size-3 text-primary" /> Curated City
+                    <Compass className="size-3 text-primary" /> Curated Hub
                   </span>
-                  <Link to={webRoutes.trips}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 px-2 text-xs font-semibold text-primary hover:bg-primary/10"
-                    >
-                      Plan Trip +
-                    </Button>
-                  </Link>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleStartTripWithCity(city)}
+                    className="h-7 px-2 text-xs font-semibold text-primary hover:bg-primary/10"
+                  >
+                    Plan Trip +
+                  </Button>
                 </div>
               </Card>
             ))}
@@ -352,7 +406,7 @@ export function DashboardPage() {
             {recentTrips.map((trip) => (
               <Card
                 key={trip.id}
-                className="p-5 flex items-center justify-between gap-4 rounded-2xl"
+                className="p-5 flex items-center justify-between gap-4 rounded-2xl border border-border/70"
               >
                 <div className="flex items-center gap-3.5">
                   <img
@@ -377,13 +431,13 @@ export function DashboardPage() {
                   </div>
                 </div>
 
-                <Link to={webRoutes.trips}>
+                <Link to={`/app/trips/${trip.id}/builder`}>
                   <Button
                     variant="outline"
                     size="sm"
                     className="shrink-0 text-xs font-semibold"
                   >
-                    View
+                    Builder
                   </Button>
                 </Link>
               </Card>
@@ -391,6 +445,18 @@ export function DashboardPage() {
           </div>
         </div>
       )}
+
+      {/* Trip Creation Modal */}
+      <TripFormModal
+        isOpen={isTripModalOpen}
+        onClose={() => {
+          setIsTripModalOpen(false);
+          setPrefilledTrip(null);
+        }}
+        onSubmit={handleCreateTripSubmit}
+        initialData={prefilledTrip}
+        isLoading={createTripMutation.isPending}
+      />
     </div>
   );
 }

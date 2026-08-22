@@ -13,7 +13,6 @@ import {
   useUpdatePlannedActivity,
   useDeletePlannedActivity,
   useReorderPlannedActivities,
-  useGenerateAiSuggestions,
 } from "../hooks/use-itinerary";
 import { useUpdateTrip } from "../../trips/hooks/use-trips";
 import { ItineraryHeader } from "../components/itinerary-header";
@@ -82,7 +81,6 @@ export function ItineraryBuilderPage() {
     tripId,
     activeStopId,
   );
-  const generateAiMutation = useGenerateAiSuggestions(tripId);
 
   if (isLoading) {
     return (
@@ -206,9 +204,6 @@ export function ItineraryBuilderPage() {
         activeTab="builder"
         onOpenAddStop={() => setIsCityDrawerOpen(true)}
         onEditTrip={() => setIsTripEditModalOpen(true)}
-        onOpenAiSuggestions={() => {
-          generateAiMutation.mutate({ pace: "moderate" });
-        }}
       />
 
       {/* Main Builder Grid Layout */}
