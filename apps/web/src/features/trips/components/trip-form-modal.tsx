@@ -94,22 +94,22 @@ export function TripFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-xl rounded-3xl border border-white/20 bg-surface p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+      <div className="relative w-full max-w-xl rounded-2xl border border-white/10 bg-[#1D2129] p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border/50 pb-4">
+        <div className="flex items-center justify-between border-b border-white/5 pb-3.5">
           <div>
-            <h3 className="text-xl font-bold text-foreground">
+            <h3 className="font-heading text-lg font-bold text-[#F7F8FA]">
               {initialData ? "Edit Trip Details" : "Plan a New Journey"}
             </h3>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-[#A1A7B3]">
               Configure dates, route overview, and cover imagery.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-muted-foreground hover:bg-surface-muted transition-colors"
+            className="rounded-lg p-1.5 text-[#A1A7B3] hover:bg-white/5 hover:text-[#F7F8FA] transition-colors cursor-pointer"
           >
             <X className="size-5" />
           </button>
@@ -118,7 +118,7 @@ export function TripFormModal({
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
               Trip Title *
             </label>
             <Input
@@ -129,10 +129,10 @@ export function TripFormModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3.5">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                <Calendar className="size-3.5" /> Start Date *
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3] flex items-center gap-1">
+                <Calendar className="size-3 text-[#FFC87A]" /> Start Date *
               </label>
               <Input
                 type="date"
@@ -143,8 +143,8 @@ export function TripFormModal({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                <Calendar className="size-3.5" /> End Date *
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3] flex items-center gap-1">
+                <Calendar className="size-3 text-[#FFC87A]" /> End Date *
               </label>
               <Input
                 type="date"
@@ -156,11 +156,11 @@ export function TripFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
               Description / Notes
             </label>
             <textarea
-              className="w-full rounded-xl border border-white/10 bg-white/5 dark:bg-black/20 p-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+              className="w-full rounded-xl border border-white/10 bg-[#13181F] p-3 text-xs sm:text-sm text-[#F7F8FA] placeholder:text-[#6E7480] focus:border-[#FF6B3D] focus:ring-2 focus:ring-[#FF6B3D]/20 focus:outline-none"
               rows={3}
               placeholder="Brief summary of your travel vision, companions, or key goals..."
               value={description}
@@ -169,9 +169,9 @@ export function TripFormModal({
           </div>
 
           {/* Cover Picture Presets */}
-          <div className="space-y-2 pt-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-              <Image className="size-3.5" /> Select Cover Photo
+          <div className="space-y-2 pt-1">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3] flex items-center gap-1">
+              <Image className="size-3 text-[#FF6B3D]" /> Select Cover Photo
             </label>
             <div className="grid grid-cols-5 gap-2">
               {coverPresets.map((preset) => (
@@ -179,10 +179,10 @@ export function TripFormModal({
                   key={preset.label}
                   type="button"
                   onClick={() => setCoverImageUrl(preset.url)}
-                  className={`group relative h-16 rounded-xl overflow-hidden border-2 transition-all ${
+                  className={`group relative h-15 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
                     coverImageUrl === preset.url
-                      ? "border-primary ring-2 ring-primary/30 scale-105"
-                      : "border-transparent opacity-70 hover:opacity-100"
+                      ? "border-[#FF6B3D] ring-2 ring-[#FF6B3D]/30 scale-105"
+                      : "border-transparent opacity-65 hover:opacity-100"
                   }`}
                   title={preset.label}
                 >
@@ -197,19 +197,22 @@ export function TripFormModal({
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/50">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/5">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
+              size="sm"
               onClick={onClose}
               disabled={isLoading}
+              className="border-white/10 bg-[#13181F] text-xs"
             >
               Cancel
             </Button>
             <Button
               type="submit"
+              size="sm"
               disabled={isLoading}
-              className="font-semibold shadow-lg shadow-primary/25"
+              className="font-bold shadow-xs text-xs"
             >
               {isLoading
                 ? "Saving..."

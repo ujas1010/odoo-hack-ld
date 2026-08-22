@@ -104,9 +104,9 @@ export function ItineraryHeader({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-surface shadow-2xl space-y-0">
+    <div className="relative overflow-hidden rounded-2xl border border-white/5 bg-[#1D2129] shadow-xl space-y-0">
       {/* Cover Image Backdrop */}
-      <div className="relative h-48 sm:h-60 w-full overflow-hidden">
+      <div className="relative h-48 sm:h-56 w-full overflow-hidden">
         <img
           src={
             trip.coverImageUrl ||
@@ -115,13 +115,13 @@ export function ItineraryHeader({
           alt={trip.name}
           className="size-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1D2129] via-[#1D2129]/60 to-[#0B0D10]/40" />
 
         {/* Back Link */}
         <div className="absolute top-4 left-4 z-10">
           <Link
             to="/app/trips"
-            className="flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/80 transition-colors"
+            className="flex items-center gap-1.5 rounded-full bg-[#0B0D10]/70 px-3 py-1.5 text-xs font-semibold text-[#F7F8FA] backdrop-blur-md hover:bg-[#0B0D10] border border-white/10 transition-colors"
           >
             <ArrowLeft className="size-3.5" />
             <span>My Trips</span>
@@ -133,9 +133,9 @@ export function ItineraryHeader({
           <button
             type="button"
             onClick={handleShareClick}
-            className="flex items-center gap-1.5 rounded-full bg-black/60 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/80 transition-colors shadow-md"
+            className="flex items-center gap-1.5 rounded-full bg-[#0B0D10]/70 px-3.5 py-1.5 text-xs font-semibold text-[#F7F8FA] backdrop-blur-md hover:bg-[#0B0D10] border border-white/10 transition-colors shadow-sm cursor-pointer"
           >
-            <Share2 className="size-3.5 text-primary-light" />
+            <Share2 className="size-3.5 text-[#FF6B3D]" />
             <span>Share Trip</span>
           </button>
 
@@ -143,7 +143,7 @@ export function ItineraryHeader({
             <button
               type="button"
               onClick={onEditTrip}
-              className="flex items-center gap-1.5 rounded-full bg-black/60 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/80 transition-colors shadow-md"
+              className="flex items-center gap-1.5 rounded-full bg-[#0B0D10]/70 px-3.5 py-1.5 text-xs font-semibold text-[#F7F8FA] backdrop-blur-md hover:bg-[#0B0D10] border border-white/10 transition-colors shadow-sm cursor-pointer"
             >
               <Edit className="size-3.5" />
               <span className="hidden sm:inline">Edit Trip</span>
@@ -152,7 +152,7 @@ export function ItineraryHeader({
         </div>
 
         {/* Trip Title Overlay */}
-        <div className="absolute bottom-4 left-6 right-6 text-white space-y-2">
+        <div className="absolute bottom-4 left-6 right-6 text-white space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge
               tone={getStatusTone(status)}
@@ -160,22 +160,22 @@ export function ItineraryHeader({
             >
               {status}
             </Badge>
-            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-md flex items-center gap-1">
-              <Calendar className="size-3" />
+            <span className="rounded-full bg-[#0B0D10]/60 px-2.5 py-0.5 text-xs font-medium text-[#F7F8FA] backdrop-blur-md border border-white/10 flex items-center gap-1">
+              <Calendar className="size-3 text-[#FFC87A]" />
               {startDateStr} → {endDateStr}
             </span>
-            <span className="rounded-full bg-primary/80 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur-md flex items-center gap-1">
+            <span className="rounded-full bg-[#FF6B3D]/80 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur-md flex items-center gap-1">
               <Clock className="size-3" />
               {durationDays} Days
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight drop-shadow-md">
+          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F7F8FA]">
             {trip.name}
           </h1>
 
           {trip.description && (
-            <p className="text-xs sm:text-sm text-white/85 line-clamp-2 max-w-3xl">
+            <p className="text-xs sm:text-sm text-[#A1A7B3] line-clamp-1 max-w-3xl">
               {trip.description}
             </p>
           )}
@@ -183,7 +183,7 @@ export function ItineraryHeader({
       </div>
 
       {/* Navigation Tabs Bar */}
-      <div className="bg-surface border-t border-border/50 px-4 sm:px-6 pt-3 pb-0 flex items-center justify-between gap-4 overflow-x-auto scrollbar-none">
+      <div className="bg-[#1D2129] border-t border-white/5 px-4 sm:px-6 pt-3 pb-0 flex items-center justify-between gap-4 overflow-x-auto">
         <div className="flex items-center gap-1.5 sm:gap-2">
           {navTabs.map((tab) => {
             const Icon = tab.icon;
@@ -192,10 +192,10 @@ export function ItineraryHeader({
               <Link
                 key={tab.id}
                 to={tab.path}
-                className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-xl transition-all ${
+                className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
                   isActive
-                    ? "bg-primary text-white shadow-md shadow-primary/25"
-                    : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+                    ? "bg-[#FF6B3D] text-white shadow-md shadow-[#FF6B3D]/25"
+                    : "text-[#A1A7B3] hover:bg-white/5 hover:text-[#F7F8FA]"
                 }`}
               >
                 <Icon className="size-3.5 shrink-0" />
@@ -208,12 +208,12 @@ export function ItineraryHeader({
         {/* Action CTAs */}
         <div className="flex items-center gap-2 shrink-0 pb-3 sm:pb-0">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={handleAiClick}
-            className="text-xs font-semibold h-8"
+            className="text-xs font-semibold h-8 border-white/10 bg-[#13181F]"
           >
-            <Bot className="size-3.5 text-secondary mr-1" />
+            <Bot className="size-3.5 text-[#FFC87A] mr-1" />
             <span className="hidden sm:inline">AI Ideas</span>
           </Button>
 
@@ -221,7 +221,7 @@ export function ItineraryHeader({
             <Button
               size="sm"
               onClick={onOpenAddStop}
-              className="text-xs font-semibold shadow-md shadow-primary/20 h-8"
+              className="text-xs font-bold shadow-xs h-8"
             >
               <Plus className="size-3.5 mr-1" />
               <span>Add Stop</span>
@@ -231,14 +231,14 @@ export function ItineraryHeader({
       </div>
 
       {/* Header Route & Metrics Bar */}
-      <div className="p-4 sm:p-5 bg-surface-muted/30 flex flex-col md:flex-row md:items-center justify-between gap-3 border-t border-border/40 text-xs">
+      <div className="p-4 bg-[#13181F] flex flex-col md:flex-row md:items-center justify-between gap-3 border-t border-white/5 text-xs">
         {/* Destination stops route tags */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-bold text-muted-foreground uppercase tracking-wider text-xs">
+          <span className="font-bold text-[#6E7480] uppercase tracking-wider text-[11px]">
             Route:
           </span>
           {stops.length === 0 ? (
-            <span className="text-muted-foreground italic">
+            <span className="text-[#A1A7B3] italic text-xs">
               No destination stops added yet. Click &quot;Add Stop&quot; to plan
               your cities.
             </span>
@@ -246,12 +246,12 @@ export function ItineraryHeader({
             stops.map((stop, idx) => (
               <span
                 key={stop.id}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border/60 bg-surface px-2.5 py-1 font-semibold text-foreground shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/5 bg-[#1D2129] px-2.5 py-1 font-semibold text-[#F7F8FA] shadow-xs"
               >
-                <span className="flex size-4 items-center justify-center rounded-full bg-primary/20 text-xs font-extrabold text-primary">
+                <span className="flex size-4 items-center justify-center rounded-full bg-[#FF6B3D]/20 text-[10px] font-extrabold text-[#FF6B3D]">
                   {idx + 1}
                 </span>
-                <MapPin className="size-3 text-primary" />
+                <MapPin className="size-3 text-[#FF6B3D]" />
                 {stop.city.name}
               </span>
             ))
@@ -259,23 +259,23 @@ export function ItineraryHeader({
         </div>
 
         {/* Quick summary stats */}
-        <div className="flex items-center gap-4 text-muted-foreground self-end md:self-auto shrink-0 font-medium">
+        <div className="flex items-center gap-4 text-[#A1A7B3] self-end md:self-auto shrink-0 font-medium text-xs">
           <span>
-            <strong className="text-foreground font-bold">
+            <strong className="text-[#F7F8FA] font-bold">
               {progress.totalStops}
             </strong>{" "}
             Cities
           </span>
           <span>•</span>
           <span>
-            <strong className="text-primary font-bold">
+            <strong className="text-[#FF6B3D] font-bold">
               {progress.totalActivities}
             </strong>{" "}
             Activities
           </span>
           <span>•</span>
           <span>
-            <strong className="text-secondary font-bold">
+            <strong className="text-[#FFC87A] font-bold">
               {progress.scheduledDays}
             </strong>
             /{durationDays} Active Days

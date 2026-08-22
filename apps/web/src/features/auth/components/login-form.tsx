@@ -9,10 +9,8 @@ import {
   Mail,
   Lock,
   Sparkles,
-  Compass,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useAuthForm } from "@/features/auth/hooks/use-login-form";
 
@@ -31,23 +29,18 @@ export function LoginForm() {
   } = useAuthForm();
 
   return (
-    <Card className="w-full max-w-md space-y-6 p-8 rounded-3xl border border-white/20 shadow-2xl backdrop-blur-xl bg-surface/90">
-      {/* Top Header with Mode Tabs */}
+    <div className="w-full space-y-6 p-6 sm:p-10 flex flex-col justify-between">
+      {/* Mode Switcher Tabs */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            <Compass className="size-3.5" />
-            <span>GlobeTrotter Cloud</span>
-          </div>
-
-          <div className="flex rounded-xl bg-surface-muted p-1 text-xs font-semibold">
+          <div className="flex rounded-xl bg-[#13181F] p-1 text-xs font-semibold border border-white/10">
             <button
               type="button"
               onClick={() => setMode("login")}
-              className={`rounded-lg px-3 py-1 transition-all ${
+              className={`rounded-lg px-4 py-1.5 transition-all cursor-pointer text-xs font-bold ${
                 mode === "login"
-                  ? "bg-surface text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-[#FF6B3D] text-white shadow-md shadow-[#FF6B3D]/30"
+                  : "text-[#A1A7B3] hover:text-[#F7F8FA]"
               }`}
             >
               Sign In
@@ -55,22 +48,26 @@ export function LoginForm() {
             <button
               type="button"
               onClick={() => setMode("signup")}
-              className={`rounded-lg px-3 py-1 transition-all ${
+              className={`rounded-lg px-4 py-1.5 transition-all cursor-pointer text-xs font-bold ${
                 mode === "signup"
-                  ? "bg-surface text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-[#FF6B3D] text-white shadow-md shadow-[#FF6B3D]/30"
+                  : "text-[#A1A7B3] hover:text-[#F7F8FA]"
               }`}
             >
               Register
             </button>
           </div>
+
+          <span className="flex items-center gap-1 text-emerald-400 text-xs font-medium">
+            <ShieldCheck className="size-4" /> Secure JWT
+          </span>
         </div>
 
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#F7F8FA] tracking-tight">
             {mode === "login" ? "Welcome back" : "Create your account"}
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-[#A1A7B3]">
             {mode === "login"
               ? "Access your saved multi-city itineraries and dynamic budgets."
               : "Start planning your dream global journeys in minutes."}
@@ -80,30 +77,35 @@ export function LoginForm() {
 
       {/* 1-Click Quick Demo Accounts Bar */}
       {mode === "login" && (
-        <div className="space-y-2 rounded-2xl border border-primary/20 bg-primary/5 p-3.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-primary">
-            <span className="flex items-center gap-1">
-              <Sparkles className="size-3" /> Quick Demo Login (1-Click)
+        <div className="space-y-2 rounded-2xl border border-[#FF6B3D]/25 bg-[#FF6B3D]/5 p-3.5">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#FF6B3D]">
+            <span className="flex items-center gap-1.5 font-bold">
+              <Sparkles className="size-3.5 text-[#FFC87A]" /> 1-Click Demo
+              Accounts
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2 pt-1">
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
             <button
               type="button"
               onClick={() => handleQuickFill("demo")}
-              className="rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface-muted hover:border-primary/40 transition-all text-left truncate"
+              className="rounded-xl border border-white/10 bg-[#13181F] p-2.5 text-xs text-[#F7F8FA] hover:border-[#FF6B3D]/50 hover:bg-[#1D2129] transition-all text-left truncate cursor-pointer shadow-xs"
             >
-              <span className="block font-bold text-xs">Alex Rover</span>
-              <span className="block text-xs text-muted-foreground truncate">
+              <span className="block font-bold text-xs text-[#F7F8FA]">
+                Alex Rover
+              </span>
+              <span className="block text-[11px] text-[#A1A7B3] truncate">
                 Demo Traveler
               </span>
             </button>
             <button
               type="button"
               onClick={() => handleQuickFill("admin")}
-              className="rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface-muted hover:border-primary/40 transition-all text-left truncate"
+              className="rounded-xl border border-white/10 bg-[#13181F] p-2.5 text-xs text-[#F7F8FA] hover:border-[#FF6B3D]/50 hover:bg-[#1D2129] transition-all text-left truncate cursor-pointer shadow-xs"
             >
-              <span className="block font-bold text-xs">Eleanor Vance</span>
-              <span className="block text-xs text-muted-foreground truncate">
+              <span className="block font-bold text-xs text-[#F7F8FA]">
+                Eleanor Vance
+              </span>
+              <span className="block text-[11px] text-[#A1A7B3] truncate">
                 Admin Role
               </span>
             </button>
@@ -111,28 +113,28 @@ export function LoginForm() {
         </div>
       )}
 
-      {/* LOGIN FORM */}
+      {/* Form Area */}
       {mode === "login" ? (
         <form className="space-y-4" onSubmit={onLoginSubmit}>
           <div className="space-y-1.5">
             <label
-              className="text-xs font-semibold text-foreground"
+              className="text-xs font-bold uppercase tracking-wider text-[#A1A7B3]"
               htmlFor="login-email"
             >
               Email Address
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-3 size-4 text-muted-foreground" />
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-[#6E7480]" />
               <Input
                 id="login-email"
                 placeholder="name@example.com"
                 type="email"
-                className="pl-9 text-sm"
+                className="pl-11 h-11 text-sm bg-[#13181F] border-white/10 text-[#F7F8FA]"
                 {...loginForm.register("email")}
               />
             </div>
             {loginForm.formState.errors.email && (
-              <p className="text-xs text-danger">
+              <p className="text-xs text-rose-400">
                 {loginForm.formState.errors.email.message}
               </p>
             )}
@@ -140,24 +142,24 @@ export function LoginForm() {
 
           <div className="space-y-1.5">
             <label
-              className="text-xs font-semibold text-foreground"
+              className="text-xs font-bold uppercase tracking-wider text-[#A1A7B3]"
               htmlFor="login-password"
             >
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-3 size-4 text-muted-foreground" />
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-[#6E7480]" />
               <Input
                 id="login-password"
                 placeholder="••••••••"
                 type={showPassword ? "text" : "password"}
-                className="pl-9 pr-10 text-sm"
+                className="pl-11 pr-11 h-11 text-sm bg-[#13181F] border-white/10 text-[#F7F8FA]"
                 {...loginForm.register("password")}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A1A7B3] hover:text-[#F7F8FA] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="size-4" />
@@ -167,15 +169,15 @@ export function LoginForm() {
               </button>
             </div>
             {loginForm.formState.errors.password && (
-              <p className="text-xs text-danger">
+              <p className="text-xs text-rose-400">
                 {loginForm.formState.errors.password.message}
               </p>
             )}
           </div>
 
-          <label className="flex items-center gap-2.5 text-xs text-muted-foreground cursor-pointer pt-1">
+          <label className="flex items-center gap-2.5 text-xs text-[#A1A7B3] cursor-pointer pt-1">
             <input
-              className="size-4 rounded border border-border accent-primary"
+              className="size-4 rounded border border-white/10 accent-[#FF6B3D]"
               type="checkbox"
               {...loginForm.register("rememberMe")}
             />
@@ -183,14 +185,14 @@ export function LoginForm() {
           </label>
 
           <Button
-            className="w-full font-bold shadow-lg shadow-primary/25 rounded-xl h-11"
+            className="w-full font-bold shadow-lg shadow-[#FF6B3D]/25 rounded-xl h-12 text-sm sm:text-base mt-2"
             disabled={isPending}
             type="submit"
           >
             <span>
               {isPending ? "Authenticating..." : "Sign In to Workspace"}
             </span>
-            <ArrowRight className="size-4 ml-1" />
+            <ArrowRight className="size-4.5 ml-1.5" />
           </Button>
         </form>
       ) : (
@@ -198,23 +200,23 @@ export function LoginForm() {
         <form className="space-y-4" onSubmit={onSignupSubmit}>
           <div className="space-y-1.5">
             <label
-              className="text-xs font-semibold text-foreground"
+              className="text-xs font-bold uppercase tracking-wider text-[#A1A7B3]"
               htmlFor="signup-name"
             >
               Full Name
             </label>
             <div className="relative">
-              <User className="absolute left-3 top-3 size-4 text-muted-foreground" />
+              <User className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-[#6E7480]" />
               <Input
                 id="signup-name"
                 placeholder="Alex Rover"
                 type="text"
-                className="pl-9 text-sm"
+                className="pl-11 h-11 text-sm bg-[#13181F] border-white/10 text-[#F7F8FA]"
                 {...signupForm.register("name")}
               />
             </div>
             {signupForm.formState.errors.name && (
-              <p className="text-xs text-danger">
+              <p className="text-xs text-rose-400">
                 {signupForm.formState.errors.name.message}
               </p>
             )}
@@ -222,23 +224,23 @@ export function LoginForm() {
 
           <div className="space-y-1.5">
             <label
-              className="text-xs font-semibold text-foreground"
+              className="text-xs font-bold uppercase tracking-wider text-[#A1A7B3]"
               htmlFor="signup-email"
             >
               Email Address
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-3 size-4 text-muted-foreground" />
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-[#6E7480]" />
               <Input
                 id="signup-email"
                 placeholder="name@example.com"
                 type="email"
-                className="pl-9 text-sm"
+                className="pl-11 h-11 text-sm bg-[#13181F] border-white/10 text-[#F7F8FA]"
                 {...signupForm.register("email")}
               />
             </div>
             {signupForm.formState.errors.email && (
-              <p className="text-xs text-danger">
+              <p className="text-xs text-rose-400">
                 {signupForm.formState.errors.email.message}
               </p>
             )}
@@ -246,24 +248,24 @@ export function LoginForm() {
 
           <div className="space-y-1.5">
             <label
-              className="text-xs font-semibold text-foreground"
+              className="text-xs font-bold uppercase tracking-wider text-[#A1A7B3]"
               htmlFor="signup-password"
             >
               Password (min 8 characters)
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-3 size-4 text-muted-foreground" />
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-[#6E7480]" />
               <Input
                 id="signup-password"
                 placeholder="••••••••"
                 type={showPassword ? "text" : "password"}
-                className="pl-9 pr-10 text-sm"
+                className="pl-11 pr-11 h-11 text-sm bg-[#13181F] border-white/10 text-[#F7F8FA]"
                 {...signupForm.register("password")}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A1A7B3] hover:text-[#F7F8FA] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="size-4" />
@@ -273,35 +275,33 @@ export function LoginForm() {
               </button>
             </div>
             {signupForm.formState.errors.password && (
-              <p className="text-xs text-danger">
+              <p className="text-xs text-rose-400">
                 {signupForm.formState.errors.password.message}
               </p>
             )}
           </div>
 
           <Button
-            className="w-full font-bold shadow-lg shadow-primary/25 rounded-xl h-11"
+            className="w-full font-bold shadow-lg shadow-[#FF6B3D]/25 rounded-xl h-12 text-sm sm:text-base mt-2"
             disabled={isPending}
             type="submit"
           >
             <span>{isPending ? "Creating Account..." : "Create Account"}</span>
-            <ArrowRight className="size-4 ml-1" />
+            <ArrowRight className="size-4.5 ml-1.5" />
           </Button>
         </form>
       )}
 
       {/* Footer Navigation */}
-      <div className="pt-2 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground">
+      <div className="pt-4 border-t border-white/5 flex items-center justify-between text-xs text-[#A1A7B3]">
         <Link
-          className="font-medium text-primary hover:underline flex items-center gap-1"
+          className="font-semibold text-[#FF6B3D] hover:underline flex items-center gap-1"
           to={appRoutes.home}
         >
           ← Back to Home
         </Link>
-        <span className="flex items-center gap-1 text-success">
-          <ShieldCheck className="size-3.5" /> Secure JWT Flow
-        </span>
+        <span className="text-[#A1A7B3]">GlobeTrotter v1.0</span>
       </div>
-    </Card>
+    </div>
   );
 }

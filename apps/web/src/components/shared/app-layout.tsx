@@ -18,7 +18,7 @@ export function AppLayout() {
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col min-w-0">
         <AppHeader onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main className="flex-1 w-full max-w-[1700px] mx-auto px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
           <Outlet />
         </main>
       </div>

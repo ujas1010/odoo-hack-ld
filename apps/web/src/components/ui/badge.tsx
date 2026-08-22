@@ -2,12 +2,14 @@ import type { PropsWithChildren } from "react";
 import { cn } from "@/lib/cn";
 
 const toneMap = {
-  primary: "border-primary/15 bg-primary-light/20 text-primary-dark",
-  secondary: "border-secondary/15 bg-secondary-light/20 text-secondary-dark",
-  success: "border-success/15 bg-success-light/20 text-success-dark",
-  warning: "border-warning/15 bg-warning-light/20 text-warning-dark",
-  danger: "border-danger/15 bg-danger-light/20 text-danger-dark",
-  neutral: "border-neutral/15 bg-surface-muted text-neutral",
+  primary: "border-[#FF6B3D]/30 bg-[#FF6B3D]/15 text-[#FF6B3D]",
+  secondary: "border-[#FF6B38]/30 bg-[#FF6B38]/15 text-[#FF6B38]",
+  coral: "border-[#FF6B38]/40 bg-[#FF6B38]/20 text-[#FF6B38]",
+  amber: "border-[#FFC87A]/40 bg-[#FFC87A]/15 text-[#FFC87A]",
+  warning: "border-[#FFC87A]/40 bg-[#FFC87A]/15 text-[#FFC87A]",
+  success: "border-emerald-500/30 bg-emerald-500/15 text-emerald-400",
+  danger: "border-rose-500/30 bg-rose-500/15 text-rose-400",
+  neutral: "border-white/10 bg-[#13181F] text-[#A1A7B3]",
 } as const;
 
 type BadgeTone = keyof typeof toneMap;
@@ -20,7 +22,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide",
         toneMap[tone],
         className,
       )}

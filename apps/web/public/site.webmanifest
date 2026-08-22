@@ -1,0 +1,16 @@
+{
+  "name": "GlobeTrotter — Smart Multi-City Travel Planner",
+  "short_name": "GlobeTrotter",
+  "description": "Design multi-city journeys, schedule curated attractions, track expenses dynamically in INR (₹), and share travel itineraries.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0D10",
+  "theme_color": "#FF6B3D",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

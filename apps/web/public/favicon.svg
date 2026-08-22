@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Clean Pure White Rounded Container -->
+  <rect width="64" height="64" rx="16" fill="#FFFFFF" />
+  <rect width="62" height="62" x="1" y="1" rx="15" stroke="#E5E7EB" stroke-width="1.5" />
+
+  <!-- Outer Ring (Bold Black) -->
+  <circle cx="32" cy="32" r="21" stroke="#0B0D10" stroke-width="2.5" stroke-dasharray="4 2.5" />
+
+  <!-- Cardinal Tick Marks -->
+  <line x1="32" y1="6" x2="32" y2="10" stroke="#FF6B3D" stroke-width="3" stroke-linecap="round" />
+  <line x1="32" y1="54" x2="32" y2="58" stroke="#0B0D10" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="6" y1="32" x2="10" y2="32" stroke="#0B0D10" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="54" y1="32" x2="58" y2="32" stroke="#0B0D10" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Compass Needle - North (Bold Sunset Coral/Orange) -->
+  <polygon points="32,12 40,32 32,26" fill="#FF6B3D" />
+
+  <!-- Compass Needle - South (Crisp Solid Black) -->
+  <polygon points="32,52 24,32 32,38" fill="#0B0D10" />
+
+  <!-- Compass Needle - West -->
+  <polygon points="32,26 32,38 24,32" fill="#374151" />
+
+  <!-- Compass Needle - East -->
+  <polygon points="32,26 40,32 32,38" fill="#FFC87A" />
+
+  <!-- Center Pivot Pin -->
+  <circle cx="32" cy="32" r="4" fill="#FFFFFF" stroke="#0B0D10" stroke-width="2.5" />
+</svg>

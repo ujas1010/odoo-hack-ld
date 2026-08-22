@@ -88,35 +88,37 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-5xl w-full animate-fade-in pb-12">
+    <div className="space-y-8 w-full animate-fade-in pb-16">
       <div>
-        <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
+        <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground dark:text-[#F7F8FA]">
           Profile & Preferences
-        </h2>
-        <p className="text-sm text-muted-foreground">
+        </h1>
+        <p className="text-sm sm:text-base text-muted-foreground dark:text-[#A1A7B3] mt-1 font-medium">
           Manage your travel identity, security credentials, and bookmarked
           dream destinations.
         </p>
       </div>
 
       {/* 1. Profile Information Card */}
-      <Card className="p-6 md:p-8 rounded-3xl space-y-6">
-        <div className="flex items-center gap-3 border-b border-border/50 pb-4">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <User className="size-5" />
+      <Card className="p-6 md:p-7 rounded-2xl space-y-5 border border-white/5 bg-[#1D2129]">
+        <div className="flex items-center gap-3 border-b border-white/5 pb-4">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-[#FF6B3D]/10 text-[#FF6B3D]">
+            <User className="size-4.5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold">Personal Information</h3>
-            <p className="text-xs text-muted-foreground">
+            <h3 className="font-heading text-base font-bold text-[#F7F8FA]">
+              Personal Information
+            </h3>
+            <p className="text-xs text-[#A1A7B3]">
               Used for trip shares and collaborator identity.
             </p>
           </div>
         </div>
 
-        <form onSubmit={handleProfileSubmit} className="space-y-5">
+        <form onSubmit={handleProfileSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
                 Display Name
               </label>
               <Input
@@ -128,24 +130,24 @@ export function SettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
                 Email Address
               </label>
               <Input
                 value={profile?.email || ""}
                 disabled
-                className="opacity-70 cursor-not-allowed"
+                className="opacity-60 cursor-not-allowed bg-[#13181F]"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                <Globe className="size-3.5" /> Preferred Language
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3] flex items-center gap-1">
+                <Globe className="size-3 text-[#FFC87A]" /> Preferred Language
               </label>
               <select
-                className="w-full rounded-xl border border-white/10 bg-white/5 dark:bg-black/20 p-2.5 text-sm text-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+                className="w-full rounded-xl border border-white/10 bg-[#13181F] p-2.5 text-xs sm:text-sm text-[#F7F8FA] focus:border-[#FF6B3D] focus:ring-2 focus:ring-[#FF6B3D]/20 outline-none"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
               >
@@ -158,19 +160,19 @@ export function SettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
                 Account Role
               </label>
               <Input
                 value={profile?.role || "member"}
                 disabled
-                className="opacity-70 capitalize cursor-not-allowed"
+                className="opacity-60 capitalize cursor-not-allowed bg-[#13181F]"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
               Avatar Image URL
             </label>
             <Input
@@ -184,7 +186,7 @@ export function SettingsPage() {
             <Button
               type="submit"
               disabled={updateProfileMutation.isPending}
-              className="font-semibold shadow-md shadow-primary/20"
+              className="font-bold shadow-xs text-xs"
             >
               {updateProfileMutation.isPending
                 ? "Saving..."
@@ -195,14 +197,16 @@ export function SettingsPage() {
       </Card>
 
       {/* 2. Security & Password Change Card */}
-      <Card className="p-6 md:p-8 rounded-3xl space-y-6">
-        <div className="flex items-center gap-3 border-b border-border/50 pb-4">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Lock className="size-5" />
+      <Card className="p-6 md:p-7 rounded-2xl space-y-5 border border-white/5 bg-[#1D2129]">
+        <div className="flex items-center gap-3 border-b border-white/5 pb-4">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-[#FF6B3D]/10 text-[#FF6B3D]">
+            <Lock className="size-4.5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold">Security & Password</h3>
-            <p className="text-xs text-muted-foreground">
+            <h3 className="font-heading text-base font-bold text-[#F7F8FA]">
+              Security & Password
+            </h3>
+            <p className="text-xs text-[#A1A7B3]">
               Update your account password with bcrypt protection.
             </p>
           </div>
@@ -210,7 +214,7 @@ export function SettingsPage() {
 
         <form onSubmit={handlePasswordSubmit} className="space-y-4 max-w-md">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
               Current Password
             </label>
             <Input
@@ -223,7 +227,7 @@ export function SettingsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A7B3]">
               New Password (min 8 characters)
             </label>
             <Input
@@ -239,8 +243,8 @@ export function SettingsPage() {
           <Button
             type="submit"
             disabled={changePasswordMutation.isPending}
-            variant="outline"
-            className="font-semibold"
+            variant="secondary"
+            className="font-semibold text-xs border-white/10 bg-[#13181F]"
           >
             {changePasswordMutation.isPending
               ? "Updating..."
@@ -250,14 +254,16 @@ export function SettingsPage() {
       </Card>
 
       {/* 3. Saved Favorite Destinations Card */}
-      <Card className="p-6 md:p-8 rounded-3xl space-y-6">
-        <div className="flex items-center gap-3 border-b border-border/50 pb-4">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-secondary/10 text-secondary">
-            <Heart className="size-5" />
+      <Card className="p-6 md:p-7 rounded-2xl space-y-5 border border-white/5 bg-[#1D2129]">
+        <div className="flex items-center gap-3 border-b border-white/5 pb-4">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-[#FF6B38]/10 text-[#FF6B38]">
+            <Heart className="size-4.5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold">Saved Dream Destinations</h3>
-            <p className="text-xs text-muted-foreground">
+            <h3 className="font-heading text-base font-bold text-[#F7F8FA]">
+              Saved Dream Destinations
+            </h3>
+            <p className="text-xs text-[#A1A7B3]">
               Cities you have bookmarked for future itinerary creation.
             </p>
           </div>
@@ -266,13 +272,13 @@ export function SettingsPage() {
         {isDestPending ? (
           <Spinner />
         ) : savedDestinations && savedDestinations.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3.5 sm:grid-cols-2">
             {savedDestinations.map((saved) => {
               const city = saved.city;
               return (
                 <div
                   key={saved.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface-muted/40 p-3.5"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-[#13181F] p-3"
                 >
                   <div className="flex items-center gap-3">
                     <img
@@ -281,14 +287,14 @@ export function SettingsPage() {
                         "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=300&q=80"
                       }
                       alt={city.name}
-                      className="size-12 rounded-xl object-cover"
+                      className="size-11 rounded-lg object-cover"
                     />
                     <div>
-                      <h4 className="font-bold text-sm text-foreground">
+                      <h4 className="font-heading font-bold text-sm text-[#F7F8FA]">
                         {city.name}
                       </h4>
-                      <p className="text-xs text-muted-foreground flex items-center gap-1">
-                        <MapPin className="size-3 text-primary" />{" "}
+                      <p className="text-xs text-[#A1A7B3] flex items-center gap-1">
+                        <MapPin className="size-3 text-[#FF6B3D]" />{" "}
                         {city.country}
                       </p>
                     </div>
@@ -299,17 +305,17 @@ export function SettingsPage() {
                     size="sm"
                     onClick={() => removeSavedMutation.mutate(saved.cityId)}
                     disabled={removeSavedMutation.isPending}
-                    className="text-danger hover:bg-danger-light/20 p-2"
+                    className="text-rose-400 hover:bg-rose-500/10 p-2 h-8 w-8"
                     title="Remove from saved"
                   >
-                    <Trash2 className="size-4" />
+                    <Trash2 className="size-3.5" />
                   </Button>
                 </div>
               );
             })}
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground py-4 text-center">
+          <p className="text-xs text-[#A1A7B3] py-4 text-center">
             No saved destinations yet. Explore cities in the dashboard to
             bookmark favorites.
           </p>
@@ -317,20 +323,22 @@ export function SettingsPage() {
       </Card>
 
       {/* 4. Danger Zone: Delete Account */}
-      <Card className="p-6 md:p-8 rounded-3xl space-y-4 border-danger/30 bg-danger-light/5">
+      <Card className="p-6 md:p-7 rounded-2xl space-y-3.5 border-rose-500/20 bg-rose-500/5">
         <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-danger/10 text-danger">
-            <AlertTriangle className="size-5" />
+          <div className="flex size-9 items-center justify-center rounded-xl bg-rose-500/10 text-rose-400">
+            <AlertTriangle className="size-4.5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-danger">Danger Zone</h3>
-            <p className="text-xs text-muted-foreground">
+            <h3 className="font-heading text-base font-bold text-rose-400">
+              Danger Zone
+            </h3>
+            <p className="text-xs text-[#A1A7B3]">
               Permanently delete your user account and all owned trip data.
             </p>
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-[#A1A7B3] leading-relaxed">
           Once you delete your account, there is no going back. All trips,
           stops, scheduled activities, and recorded expenses will be permanently
           removed from the cloud database.
@@ -341,7 +349,7 @@ export function SettingsPage() {
           variant="outline"
           onClick={handleDeleteAccount}
           disabled={deleteAccountMutation.isPending}
-          className="border-danger/40 text-danger hover:bg-danger hover:text-white font-semibold text-xs"
+          className="border-rose-500/30 text-rose-400 hover:bg-rose-500 hover:text-white font-semibold text-xs"
         >
           {deleteAccountMutation.isPending
             ? "Deleting..."
