@@ -26,11 +26,30 @@ apiClient.interceptors.response.use(
       useAuthStore.getState().clearSession();
     }
 
+    const responseData = error.response?.data;
+    let extractedMessage = "Something went wrong while talking to the API.";
+
+    if (responseData) {
+      if (typeof responseData.message === "string") {
+        extractedMessage = responseData.message;
+      } else if (
+        Array.isArray(responseData.errors) &&
+        responseData.errors.length > 0
+      ) {
+        const firstErr = responseData.errors[0];
+        extractedMessage =
+          typeof firstErr === "string"
+            ? firstErr
+            : firstErr?.message || JSON.stringify(firstErr);
+      } else if (typeof responseData.error === "string") {
+        extractedMessage = responseData.error;
+      }
+    } else if (error.message) {
+      extractedMessage = error.message;
+    }
+
     const normalizedError: ApiError = {
-      message:
-        error.response?.data?.message ??
-        error.message ??
-        "Something went wrong while talking to the API.",
+      message: extractedMessage,
       statusCode: error.response?.status,
     };
 

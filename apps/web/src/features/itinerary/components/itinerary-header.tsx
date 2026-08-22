@@ -19,6 +19,7 @@ import type { FullItineraryResponse } from "@template/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShareModal } from "@/features/share/components/share-modal";
+import { AiSuggestionsModal } from "./ai-suggestions-modal";
 
 interface ItineraryHeaderProps {
   itinerary: FullItineraryResponse;
@@ -39,6 +40,7 @@ export function ItineraryHeader({
 }: ItineraryHeaderProps) {
   const { trip, durationDays, stops, progress } = itinerary;
   const [isInternalShareOpen, setIsInternalShareOpen] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
   const startDateStr = String(trip.startDate).slice(0, 10);
   const endDateStr = String(trip.endDate).slice(0, 10);
@@ -90,6 +92,14 @@ export function ItineraryHeader({
       onOpenShareModal();
     } else {
       setIsInternalShareOpen(true);
+    }
+  };
+
+  const handleAiClick = () => {
+    if (onOpenAiSuggestions) {
+      onOpenAiSuggestions();
+    } else {
+      setIsAiModalOpen(true);
     }
   };
 
@@ -197,17 +207,15 @@ export function ItineraryHeader({
 
         {/* Action CTAs */}
         <div className="flex items-center gap-2 shrink-0 pb-3 sm:pb-0">
-          {onOpenAiSuggestions && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onOpenAiSuggestions}
-              className="text-xs font-semibold h-8"
-            >
-              <Bot className="size-3.5 text-secondary mr-1" />
-              <span className="hidden sm:inline">AI Generator</span>
-            </Button>
-          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleAiClick}
+            className="text-xs font-semibold h-8"
+          >
+            <Bot className="size-3.5 text-secondary mr-1" />
+            <span className="hidden sm:inline">AI Ideas</span>
+          </Button>
 
           {onOpenAddStop && (
             <Button
@@ -283,6 +291,14 @@ export function ItineraryHeader({
         tripName={trip.name}
         shareSlug={trip.shareSlug}
         isPublic={trip.visibility === "public" || Boolean(trip.shareSlug)}
+      />
+
+      {/* AI Suggestions Modal */}
+      <AiSuggestionsModal
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        tripId={trip.id}
+        stops={stops}
       />
     </div>
   );
