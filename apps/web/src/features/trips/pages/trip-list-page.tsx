@@ -61,7 +61,11 @@ export function TripListPage() {
     );
   }
 
-  const allTrips = trips || [];
+  const allTrips: TripResponse[] = Array.isArray(trips)
+    ? trips
+    : Array.isArray((trips as unknown as { items?: TripResponse[] })?.items)
+      ? (trips as unknown as { items: TripResponse[] }).items
+      : [];
 
   // Filter trips
   const filteredTrips = allTrips.filter((trip) => {

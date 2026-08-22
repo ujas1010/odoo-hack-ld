@@ -8,7 +8,11 @@ import { apiClient } from "@/services/http/api-client";
 
 export async function fetchTrips(): Promise<TripResponse[]> {
   const { data } = await apiClient.get(apiRoutes.trips.list.path);
-  return data.data?.trips ?? data.data ?? [];
+  if (Array.isArray(data.data)) return data.data;
+  if (Array.isArray(data.data?.items)) return data.data.items;
+  if (Array.isArray(data.data?.trips)) return data.data.trips;
+  if (Array.isArray(data)) return data;
+  return [];
 }
 
 export async function fetchTripById(id: string): Promise<TripResponse> {

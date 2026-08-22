@@ -89,7 +89,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-4xl">
+    <div className="space-y-8 max-w-5xl w-full animate-fade-in pb-12">
       <div>
         <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
           Profile & Preferences
