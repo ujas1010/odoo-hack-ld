@@ -259,18 +259,22 @@ export function DashboardPage() {
               key={metric.id}
               className="p-5 flex flex-col justify-between space-y-3 rounded-2xl border border-border/70 shadow-xs"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {metric.label}
                 </p>
-                <Badge tone={metric.tone}>{metric.trend}</Badge>
+                <span
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: `var(--${metric.tone})` }}
+                  aria-hidden
+                />
               </div>
               <p className="text-3xl font-extrabold tracking-tight text-foreground">
                 {metric.value}
               </p>
-              <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <Sparkles className="size-3 text-primary shrink-0" />
-                Live metric
+              <p className="text-xs text-muted-foreground flex items-start gap-1.5">
+                <Sparkles className="size-3 text-primary shrink-0 mt-0.5" />
+                <span className="line-clamp-2">{metric.trend}</span>
               </p>
             </Card>
           ))

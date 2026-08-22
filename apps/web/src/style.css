@@ -1,56 +1,69 @@
 @import "tailwindcss";
-@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/montserrat";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Color system inspired by datawars.io — deep slate-navy surfaces with an
+ * indigo primary and violet secondary accent. Dark-first; the light theme is
+ * a tuned counterpart.
+ */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f4f6fb;
+  --foreground: #10131c;
   --surface: #ffffff;
-  --surface-muted: #e2e8f0;
-  --muted-foreground: #64748b;
-  --border: #d7e2f0;
-  --ring: #60a5fa;
+  --surface-muted: #e6e9f2;
+  --muted-foreground: #5a6478;
+  --border: #d5dbe8;
+  --ring: #5479f7;
 
-  --primary-light: #60a5fa;
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
+  --primary-light: #829dff;
+  --primary: #5479f7;
+  --primary-dark: #3d5fe0;
 
-  --secondary-light: #5eead4;
-  --secondary: #0f766e;
-  --secondary-dark: #115e59;
+  --secondary-light: #c4b0f5;
+  --secondary: #9e77ed;
+  --secondary-dark: #7c5cd6;
 
   --success-light: #6ee7b7;
   --success: #16a34a;
   --success-dark: #15803d;
 
   --warning-light: #fcd34d;
-  --warning: #d97706;
+  --warning: #e08a1e;
   --warning-dark: #b45309;
 
   --danger-light: #fca5a5;
-  --danger: #dc2626;
+  --danger: #e5484d;
   --danger-dark: #b91c1c;
 
   --neutral-light: #cbd5e1;
   --neutral: #475569;
-  --neutral-dark: #0f172a;
+  --neutral-dark: #10131c;
 
   --radius: 1rem;
 }
 
 .dark {
-  --background: #020617;
-  --foreground: #f8fafc;
-  --surface: #0f172a;
-  --surface-muted: #162235;
-  --muted-foreground: #94a3b8;
-  --border: #203149;
-  --ring: #60a5fa;
+  --background: #0b0e14;
+  --foreground: #f5faff;
+  --surface: #161b26;
+  --surface-muted: #1d2433;
+  --muted-foreground: #a6b0c3;
+  --border: #2a3444;
+  --ring: #5479f7;
+
+  --primary-light: #a7bbff;
+  --primary: #5479f7;
+  --primary-dark: #3d5fe0;
+
+  --secondary-light: #c4b0f5;
+  --secondary: #9e77ed;
+  --secondary-dark: #7c5cd6;
 }
 
 @theme inline {
-  --font-sans: "Outfit Variable", "Outfit", sans-serif;
+  --font-sans: "Montserrat Variable", "Montserrat", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
