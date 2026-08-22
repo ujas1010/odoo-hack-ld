@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { AppHeader } from "@/components/shared/app-header";
 import { AppSidebar } from "@/components/shared/app-sidebar";
+import { AssistantWidget } from "@/features/assistant/components/assistant-widget";
 
 export function AppLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -21,6 +22,9 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      {/* Global guided assistant — available on every authenticated screen */}
+      <AssistantWidget />
     </div>
   );
 }
